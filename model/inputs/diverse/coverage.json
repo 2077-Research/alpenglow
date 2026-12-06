@@ -1,0 +1,74 @@
+{
+  "anchor_window": [
+    1796299200,
+    1796300100
+  ],
+  "client_link_source": "same_site",
+  "client_to_observer_km": 0.0,
+  "client_to_observer_us": 0,
+  "geo_as_of": null,
+  "links": {
+    "atlas_both": 107328,
+    "atlas_one": 2530,
+    "historical_proxy": 141784,
+    "same_proxy_assumed": 1870,
+    "self": 504
+  },
+  "links_by_region": {
+    "Africa": {
+      "atlas_both": 17073,
+      "atlas_one": 212,
+      "historical_proxy": 24407,
+      "same_proxy_assumed": 560,
+      "self": 84
+    },
+    "Asia": {
+      "atlas_both": 17656,
+      "atlas_one": 207,
+      "historical_proxy": 24291,
+      "same_proxy_assumed": 98,
+      "self": 84
+    },
+    "Europe": {
+      "atlas_both": 24357,
+      "atlas_one": 909,
+      "historical_proxy": 16978,
+      "same_proxy_assumed": 8,
+      "self": 84
+    },
+    "North America": {
+      "atlas_both": 14451,
+      "atlas_one": 806,
+      "historical_proxy": 26975,
+      "same_proxy_assumed": 20,
+      "self": 84
+    },
+    "Oceania": {
+      "atlas_both": 18642,
+      "atlas_one": 224,
+      "historical_proxy": 22762,
+      "same_proxy_assumed": 624,
+      "self": 84
+    },
+    "South America": {
+      "atlas_both": 15149,
+      "atlas_one": 172,
+      "historical_proxy": 26371,
+      "same_proxy_assumed": 560,
+      "self": 84
+    }
+  },
+  "nodes": 504,
+  "observer": 0,
+  "oneway_u32_le_sha256": "c2528e761930e7eeb0b4a2daad83bc682af8eb324afcc77e8721dfad4d0c59b3",
+  "stake_as_of": null,
+  "stake_join": null,
+  "status_epoch": null,
+  "weighted_pair_share": {
+    "atlas_both": 0.42252456538170824,
+    "atlas_one": 0.009960002519526329,
+    "historical_proxy": 0.5581695641219451,
+    "same_proxy_assumed": 0.007361740992693374,
+    "self": 0.001984126984126984
+  }
+}

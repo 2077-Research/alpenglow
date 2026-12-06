@@ -1,0 +1,639 @@
+validator,stake,region,country,metro,site,latitude,longitude,identity
+0,116489474521637,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,11AMA4mnNbsrPQeuoNN7uiZVJZtqEzQHrTfa5vnbcjk
+1,181361411826722,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,1KXvrkPXwkGF6NK1zyzVuJqbXfpenPVPP6hoiK9bsK3
+2,73164851579336,Europe,Germany,Ottobrunn,Ottobrunn,48.0749,11.6529,1Link6hB1NpkCwJt3ZtpQKZszKauhEcKgiWjaU8PRDG
+3,198040357482672,North America,Canada,Toronto,Toronto,43.6509,-79.3618,1ggyZGbYtEo1WrV1kmXfnvhPeSPxrYAXoDBeApnszLT
+4,59189466248717,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,1i1yPyh843bTfi5qPgqozTbDcEX65rUNEFcUT2KAs2i
+5,756840517628277,North America,United States,Dallas,Dallas,32.7767,-96.797,6XKqyUVUcpe3CNucjF6gk5zonJDqNGvob6kaTy4Ps1U
+6,213281944295645,Europe,United Kingdom,Edinburgh,Edinburgh,55.9711,-3.17953,8pyp3vfVPRziYdAYEyqkwytdBbdVbQmHqfQAVDcRV3w
+7,503920927660243,North America,United States,Chicago,Chicago,41.8833,-87.6324,8x5Tti54yDZ3PwqPTYHtDf8FWcuDWHApxsPk2bJ1to4
+8,409141481822678,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,9xcXe4WRAfbVoVgQmFD5xgFHioL9dD7c74pQZ7PeczT
+9,133635987586310,South America,Brazil,Vila Sarapui,Vila Sarapui,-22.7518,-43.2988,CARBN9PY1Qej1aCg4885pfoYH8EHfjWuMy59pVa48ky
+10,128971793918640,South America,Brazil,São Paulo,São Paulo,-23.5558,-46.6396,FoXyHJXdQGK2eHoTjSAzHq4hzxWdJvpGgyzrtPS9eAk
+11,205069850104832,North America,United States,San Jose,San Jose,37.3387,-121.885,Fudp7uPDYNYQRxoq1Q4JiwJnzyxhVz37bGqRki3PBzS
+12,447584230345192,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,HW4zorvt6xDwhU36RqjcWNwU8YMj9tiqnAafBKW4cqV
+13,8883101897571717,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,JUPiTERkf97eKN222JwY7bkpWuJnwqKtT44fsbJfhkr
+14,299345190758900,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,Je6ckvDiPr7zKz49JVXFuhXRFLS3W57WnksbS2G8tbP
+15,74954906984574,Europe,The Netherlands,Haarlem,Haarlem,52.3947,4.66399,KAW1LjxH73tRBd1XsaqsRsgeERFkg4WpdXUSqR4QjkW
+16,74876558950692,Europe,The Netherlands,Haarlem,Haarlem,52.3947,4.66399,KAoSp3EudGqUBXv46tQoDwbZxSm3iXa9wM2aF4ySbJJ
+17,10056173050406,Asia,Japan,Tokyo,Tokyo,35.694,139.754,KESTR4VhkALtPjwn4QLEErMB6vEmi8nyDo8JRqJ7KsH
+18,409457142891519,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,LA1NEzryoih6CQW3gwQqJQffK2mKgnXcjSQZSRpM3wc
+19,658730842643,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,LFGGGJtnBLvq78DyMz1gTeedM6f8owck76qHThDABBC
+20,128692421938435,North America,United States,Chicago,Chicago,41.8833,-87.6324,Lake8NXDThihebhxS3Js7mFnj9fthmus93zEdsFNrsL
+21,40092091012094,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,LandXx5ebB8Bo1hJXNoUJtju3SM25YJKHUoAmYQU6tJ
+22,660969002266387,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,LeDbQ99QT342j9S5YdyXLrsq2Gu3T3dMGajExdAuE3V
+23,644482266224633,Europe,United Kingdom,London,London,51.5202,-0.07313019999999999,LeapzTYnLnD19fbZiSToNFDfCCRJkxj4uL7htqa7cRL
+24,102061590328973,Asia,Hong Kong,Tsuen Wan,Tsuen Wan,22.3699,114.114,LiFiDJwJjW98MB8wxcnXpafKYsuz1hwpUkuszkERiX6
+25,149020387558056,Europe,Bulgaria,Sofia,Sofia,42.7034,23.2999,LimeA3gMLb2SjxrKbP7NsWk1UwTZrw4B6Ctc9dmVU6E
+26,74883304998952,Europe,The Netherlands,Rotterdam,Rotterdam,51.8926,4.42053,LitxAVo3RnYXD2sX1TyRJxfnKy48amXgyGiysPZjZwE
+27,112556730613324,North America,United States,New York,New York,40.7128,-74.006,LodeuWMHPiPj2PUHUyca2bkpFv9HyzR3gaDBmGJ9TSS
+28,80012818949730,North America,United States,Salt Lake City,Salt Lake City,40.7608,-111.891,Lua1fxRRHCnjVAYdfGyv2GbUsRHGM2DN2wgpWuF2WSb
+29,151461032204830,Europe,United Kingdom,London,London,51.5072,-0.127586,LunaowJnt875WWoqDkhHhE93SNYHa6tfFNVn1rqc57c
+30,777470661889540,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,LwXL9d7Ug3fYPABPLGqw2irN2HJtKVXuVz4zi7DXxTs
+31,178662793984866,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,MARiKM3t7pDCyXtvLq24ErWDAvYu84yXqCthkR1GS33
+32,181158697715392,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,MBVyz9s72WSfUmbr1S8fgHjDJQkPs1Q4Wxi6A2Mees9
+33,192391854892817,Asia,Japan,Tokyo,Tokyo,35.6092,139.73,MCFmmmXdzTKjBEoMggi8JGFJmd856uYSowuH2sCU5kx
+34,86440630023115,South America,Brazil,Vila Sarapui,Vila Sarapui,-22.7518,-43.2988,MFLKSo4XDfrBf4FByx76zYM2dXSWcigag7ec2bCHTR4
+35,110807520969938,Asia,Singapore,Singapore,Singapore,1.27892,103.854,MagiCBYNPD9iTBXqiFybAFCREQzG6MSM4LmFLXQZxuV
+36,13539104903135,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,MargusJeV9bkePFLWbbzRNsMVo3Re6h9wKB5Ago8Tfj
+37,31317756637607,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,Mwz8VgAEnPtfqS62r3ixrFiMJwnNfEwR141CGnsTo5k
+38,87702367755554,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,N43JWBg42ZoUFMkHsRUVbP7wGVdxaHKanqaF9BBNiFC
+39,67487756400864,Asia,Singapore,Singapore,Singapore,1.27892,103.854,NATsUSZGohWw8xtLdxG4yus21UCkaes4FLfM2eqKbRk
+40,111467585509893,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,NLMSHTjmSiRxGJPs3uaqtsFBC2dTGYwK41U18Nmw5kH
+41,171808812235341,Europe,Germany,Berlin,Berlin,52.52,13.405,NdMV1C3XMCRqSBwBtNmoUNnKctYh95Ug4xb6FSTcAWr
+42,1384199961421395,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,Ninja1spj6n9t5hVYgF3PdnYz2PLnkt7rvaw3firmjs
+43,119670872059557,North America,United States,Chicago,Chicago,41.8833,-87.6324,NoditgWLFbgnbPjfHP8QQrjxvuhCayTZWHw9pM4EJpu
+44,224062551966370,Europe,Norway,Oslo,Oslo,59.9158,10.8458,NordEHiwa6wT5TCjdeWJzpsA7DSmWQPqfSS7m2b6cv3
+45,212238201857171,Europe,The Netherlands,Rotterdam,Rotterdam,51.8926,4.42053,PAWsME7oYbjt5TRNc11mBa33JhKnQr9AYherdr9YAZ6
+46,173778959220379,Europe,France,Strasbourg,Strasbourg,48.5734,7.75211,PKdLMugp1Mf88Ji1GkdqRDBewaUh2cqg79CBEo6eJoQ
+47,284570006819333,Asia,Hong Kong,Quarry Bay,Quarry Bay,22.2861,114.213,PRGNnb8DxVcP2WjSHfVRGgc8SkA5u6dbMwoTVV1BGKN
+48,990724023626397,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,PUmpKiNnSVAZ3w4KaFX6jKSjXUNHFShGkXbERo54xjb
+49,191813847290369,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,Pid6HQnMCFb9izqX9i7X6ePdUPieGmjHoPxC1Jfooix
+50,313478515443162,North America,Canada,Mississauga,Mississauga,43.5919,-79.636,PuRposE4utktenW49N8DCtVzdVEwYrmsrroboEUram4
+51,23737144119417,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,QTTyCVxoNycfxjREkE1xFa5xbek2Eh6ri63X6H5Cud6
+52,81144468481063,North America,United States,New York,New York,40.7128,-74.006,R2D2imoV8nXk1ngT9v4dEK65We4uLNyUarTBdWbFruq
+53,151282931047656,Asia,Singapore,Singapore,Singapore,1.35208,103.82,RAuSNo4DRjo83uGhdgg4fPqYBVszi1KsrQGpqcPHK1D
+54,415913895945740,Europe,Bulgaria,Kyustendil,Kyustendil,42.2869,22.6939,RBFiUqjYuy4mupzZaU96ctXJBy23sRBRsL3KivDAsFM
+55,650697446406681,Europe,Bulgaria,Kyustendil,Kyustendil,42.2869,22.6939,RNXnAJV1DeBt6Lytjz4wYzvS3d6bhsfidS5Np4ovwZz
+56,297363780758314,North America,United States,New York,New York,40.7128,-74.006,Raydiumm3w3a4nGanDBLkUtKxMFooSPmeg9qwUKMsMc
+57,210315026075824,South America,Argentina,Buenos Aires,Buenos Aires,-34.6037,-58.3821,ReFiqMfGnc7tW8WQtFFcJRPZSDAWDBnAsdoFYF2QnfR
+58,132893056982846,Europe,The Netherlands,Emmen,Emmen,52.7907,6.9031400000000005,RoYFUUD7QD9aQ34UCMcwfye8dC5YvJeXz2J3mmoy5S4
+59,58264357371385,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,RoYLttggWwa2st3KAGEjnPhsq4NPD5QwaNVyyR8pTz4
+60,77241041323211,South America,Brazil,Montes Claros,Montes Claros,-17.9302,-43.7908,SA1LFXr4os2P4VKGUyRv84uFfuUYgcQkFh2uA4SmRcr
+61,49351596772747,North America,United States,Salt Lake City,Salt Lake City,40.7687,-111.886,SFundNVpuWk89g211WKUZGkuu4BsKSp7PbnmRsPZLos
+62,130422353730692,North America,United States,Ashburn,Ashburn,39.0438,-77.4874,SLAY6uN1zZpXBTfbuDDCesNmM5D288xrz8uYvfS3n41
+63,255341638343003,North America,United States,Salt Lake City,Salt Lake City,40.7687,-111.886,SLNDCSGTEsA6KHpgR32MBt9UAurZnVSJGUtW2tRpdU2
+64,123999527366427,North America,United States,San Jose,San Jose,37.3387,-121.885,SQDS9iwyWvT2mQbSZzuNKGoxuBug5jRHouF6SuMRBkA
+65,169089870556774,North America,United States,New York,New York,40.7128,-74.006,SSmBEooM7RkmyuXxuKgAhTvhQZ36Z3G2WsmLGJKoQLY
+66,603366952847816,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,STKEsvUSpD38eDxkAJN6cENMYfjVxieajVpmVVkgd1t
+67,37508149049151,Europe,France,Aubervilliers,Aubervilliers,48.9107,2.3884,STaKesuXJH6UGRizuEVSWG1tyLu5ycKgWj3i1HUdvs5
+68,95319620068286,Europe,Germany,Ottobrunn,Ottobrunn,48.0749,11.6529,SWiz7QwnYPm61pWWUUkMhj4r5pZLP1SvYibdHcB2cov
+69,92440892732135,North America,United States,Ashburn,Ashburn,39.0438,-77.4874,SaGAgdkowooXBrHihpmE8gsjf1dUG7n5SqnyJxYFnXJ
+70,203876553164377,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,Stakex4B2tpDHPWGvV1dninfiaYCGdakgTknpzPitLh
+71,158915009272314,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,Ste1115xFGdAYK5jaWA3dEFcUc1S5jEbVvD8e327zty
+72,18825598639108,Europe,United Kingdom,London,London,51.5085,-0.12574000000000002,SyndicAgdEphcy5xhAKZAomTYhcF8xhC7za2UD9xeug
+73,137904499934568,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,THWsLPufeq9LWs2H9vYPbtFwdxAHbQHvSbT6pztG8x1
+74,229006037302072,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1013,8.62643,TREEir31FswHK7JZBS5oFQteS72dobi6inpmQha88dA
+75,79905374030348,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,TopjgY7N1fJdnW89S9fX6t7LF61nspgXGL1NpgAKhDG
+76,277252536549217,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,Tri1F8B6YtjkBztGCwBNSLEZib1EAqMUEUM7dTT7ZG3
+77,237841090920436,Asia,Singapore,Singapore,Singapore,1.27892,103.854,UNrgBLmc8JT6A3dxXY9DWeHvDezt2DZQbhg1KPQfqEL
+78,251030171972377,North America,Canada,Montreal,Montreal,45.5029,-73.5723,UPSCQNqdbiaqrQou9X9y8mr43ZHzvoNpKC26Mo7GubF
+79,25037614070277,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,UZBmptMjMSQEPKm4WyUkJeAuvZSqTuNK3cQCKFqJcXT
+80,411338440966151,North America,United States,Secaucus,Secaucus,40.788,-74.0546,VQwCCSfW3o5NDx7n5FBr9SoYiLXVgetstHvaWBvv2YH
+81,620591055078290,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,Va1idLRtYEtVFJFsvz8vtt1uCJgea4Q1zi2Rh3eraJh
+82,354841187435858,Asia,Hong Kong,Lau Fau Shan,Lau Fau Shan,22.3135,113.914,WUNoB9YQXmXXRcJsjY1G8PfVag5aAfnyGmFd6YwJVwp
+83,636214468538243,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,XkCriyrNwS3G4rzAXtG5B1nnvb5Ka1JtCku93VqeKAr
+84,10916546712177,North America,United States,Newark,Newark,40.7351,-74.1739,Xoir1BnQX9TbEvon9HRbD8tkjcD9dorsxmNjZAV64Re
+85,74242586483076,Asia,Singapore,Singapore,Singapore,1.27892,103.854,YE11a5nVJtUNqsojkphYuWc7StqBzbCeFH6BjhAAUEV
+86,141688397650024,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,YuRBAsy9Stw1u46A8dMp7WQVBFweLP1PKuYibzYAMmQ
+87,262192449904157,Asia,Hong Kong,Tsuen Wan,Tsuen Wan,22.3699,114.114,adramSYKBv1yHoZTub4kepcmF5LybPxwyJcsz4fpfi7
+88,65791914630592,Asia,Singapore,Singapore,Singapore,1.27892,103.854,adre1Xia7ekGsEqNgHeFc7MYwkfzTQNeJgQmZ2agAKZ
+89,2037847695039766,Europe,France,Aubervilliers,Aubervilliers,48.9107,2.3884,ana2y2YvQ3ZPMwm6qhnN3nJoUSiT3qx5Pvetkq9xcfY
+90,216196616935913,Europe,United Kingdom,London,London,51.5134,-0.0890675,anza1rXDVhy1NfVNtsbT3kSBh2jgB1BGZUKuUibSAJd
+91,42540913371806,Europe,Germany,Limburg an der Lahn,Limburg an der Lahn,50.3986,8.07958,ark1hdnnfmusE24wGHkyVG1gdRCqfmXs9drasDAdABZ
+92,126238483126353,Asia,Hong Kong,Tsuen Wan,Tsuen Wan,22.3699,114.114,avnujiRNoSRe9PcET42DPKznyfYnb2LRaZAsqv6REZo
+93,97798804534094,Asia,Singapore,Singapore,Singapore,1.27892,103.854,axy3tCRL3wmFMVG4c69rYurcf4fXhBo2RcuBj9ADnJ4
+94,60350705500129,Asia,Singapore,Singapore,Singapore,1.27892,103.854,b1ueZK9bWTywN2587zsScyLTaH18wfRfN5W15XnkiqF
+95,108929437090662,Europe,Germany,Ottobrunn,Ottobrunn,48.0749,11.6529,bay3wXfJsu9ds1zQBoQQ4DUwFGs3NP6q4gca9WM5G1z
+96,2973007002539592,Asia,South Korea,Seoul,Seoul,37.5614,126.996,bitHUmbKSQDTGoyoiW3BeqaGWdyV5sS3nYt5SduUHfb
+97,605905469303521,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,bkpk9KVsDRfrArzzmkJ9mPEvbXfQxczzQYR3QMGiR8Z
+98,137862464833500,Asia,Singapore,Singapore,Singapore,1.32123,103.695,bookoVmqw4QjVj5BbkFacouadx9M7816wyRkfM7A5Lo
+99,124569388806605,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,bxrAptB5ZpZBhoLedJpoGWY5hBjjt3zvVBr2323Rrq6
+100,169948331619798,South America,Brazil,São Paulo,São Paulo,-23.5558,-46.6396,c3rtoMCHSbFrLRTAdw4iRowKSn4BrDtvSPbuyJwkHwx
+101,170128872146736,South America,Brazil,Montes Claros,Montes Claros,-17.9302,-43.7908,capyS1jerxhFp1RehdWRG6kbWi8bnWF3fkEG2RGLsQf
+102,57462892971292,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,chdvWr6T14nqGRFD37KY36dsvhkCtDaufW5rpu3AfHe
+103,116022892496825,Asia,Hong Kong,Tsuen Wan,Tsuen Wan,22.3699,114.114,chopskqnudaeCTENWzUjfFCBSLcxprqbdMoCAucAwfb
+104,113201020197588,Asia,Hong Kong,Tsuen Wan,Tsuen Wan,22.3699,114.114,chrtyETASKQhsndRM9pr6qC3gAHG5MuRwCgXSNVqnJL
+105,202161577811754,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,ciTyjzN9iyobidMycjyqRRM7vXAHXkFzH3m8vEr6cQj
+106,122646158855537,Europe,The Netherlands,Meppel,Meppel,52.6921,6.19372,cybi55ebub37HZW9YmRaLh59Lh3kqaLTsEBQwW6vFkC
+107,195814118727736,Asia,Hong Kong,Tsuen Wan,Tsuen Wan,22.3699,114.114,dcntruDNP5SEcGV4RxnsqXFURdDZGT3DTQv68Q8H7Vu
+108,108356170022924,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,dmMwc4RazLHkvDZYrWAfbHQ6cViAvNa5szCJKaiun8S
+109,91383151973618,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,dst2u7mXMyDvb14cSErRNA1mxH1d5VXbSXgZ3DKE9xH
+110,218496783404025,North America,United States,Chicago,Chicago,41.85,-87.65,dxa6QFqLcByyHykLCAW5tv1VYNVQFV3v6oovM2h8inH
+111,15767615123285,North America,United States,Dallas,Dallas,32.789,-96.7989,dzBhD4wikyy7xqwiJvT49gdrKqWVjfs9M6cTssmRX8Y
+112,106908528347993,Asia,Singapore,Singapore,Singapore,1.27892,103.854,eyeYaqg9e2L6xw7YwsSLm27eWJfhLNAm6ETQm8TXNoK
+113,200173290698321,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,fdzip81euDS8jEZHx5H1mn27zGVMLzkgpQuzYRBfBYG
+114,533616260543921,North America,United States,Chicago,Chicago,41.8833,-87.6324,fishfishrD9BwrQQiAcG6YeYZVUYVJf3tb9QGQPMJqF
+115,94723572752356,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,forb5u56XgvzxiKfRt4FVNFQKJrd2LWAfNCsCqL6P7q
+116,310319720378163,Europe,France,Gravelines,Gravelines,50.9871,2.12554,gUvo3g5LfH4Pd8qnG7T6MPEFa5bPr8LhDdxDahwYqis
+117,143401748691789,Asia,Hong Kong,Tsuen Wan,Tsuen Wan,22.3699,114.114,gVALrRd3xq4D62KJNGDCpMMGz976w2x1Vo79mSNn4bh
+118,88379949016886,Asia,Singapore,Singapore,Singapore,1.27892,103.854,gojir4WnhS7VS1JdbnanJMzaMfr4UD7KeX1ixWAHEmw
+119,138096151565852,South America,Brazil,São Paulo,São Paulo,-23.5558,-46.6396,gotasRuLTuJNZDtLHmaDJpEUjCWZqkHcuwbLhkgCwCX
+120,259887263967114,Asia,Singapore,Singapore,Singapore,1.32123,103.695,gridqZmeBcsUKT2Mv4M9YFHFN3tVLFb2TCtTcLD1cAd
+121,297831342999627,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,grptonHnt7YSmJokGK9TJJTBXDT8ca4LSWMHCCfzzPa
+122,130066535081478,North America,United States,Chicago,Chicago,41.8833,-87.6324,h3ZXAE168mNxsszYYrUfkMVSCWx6DU2Uvrx97Kb1Nch
+123,92503623731181,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,hnhCMmnrmod4rcyc3QRKkLEC9XnPTvYJ2gBvjgFiV4o
+124,107476980059870,Europe,The Netherlands,Emmen,Emmen,52.7907,6.9031400000000005,huinBRP3muBuqZLMW8ARjdn4mBnEmFFcxiBzrkQz553
+125,91696549641814,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,hxMhrsuGPDmkLJ4mTxEjyeMST3VGhTiwJvS9XgHwePj
+126,452983126276339,Asia,Singapore,Singapore,Singapore,1.27892,103.854,hy1oMaD3ViyJ8i6w1xjP79zAWBBaRd1zWdTW8zYXnwu
+127,259238429522118,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,icex1C6pnZxznQWiHZZANjGU8nZ8kNquFnjyY7XXrXE
+128,207708966823256,North America,United States,New York,New York,40.7128,-74.006,idCE5k2BtTpwXdwAC7Var1enT9reut9fWECcxQP7LY7
+129,171360868484223,South America,Brazil,São Paulo,São Paulo,-23.5558,-46.6396,jagBNeXYncnn1hzwSq1JJ16XhWTgQ7DCFVqndSJZ6vT
+130,57551050005717,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,jntr1vkzvSujfckGR6ANmFmirVoPBMNr5XJGKP5uDQA
+131,388304229276259,North America,United States,Atlanta,Atlanta,33.7501,-84.3885,juigBT2qetpYpf1iwgjaiWTjryKkY3uUTVAnRFKkqY6
+132,2486747588179955,South America,Brazil,São Paulo,São Paulo,-23.5558,-46.6396,jzDsimGW1g8esbD1Kr2oRvr9X573XS2zQd7AsYJ1to5
+133,109430223540847,Asia,Japan,Tokyo,Tokyo,35.6092,139.73,kyzzzgRymGpePUsLyr48kQHt53kh5CSfRH1qfvz1xgj
+134,100596007392327,South America,Brazil,Montes Claros,Montes Claros,-17.9302,-43.7908,mALL2W6DUgDDtcyurC9v5YTF2CMMeuRwPBkf6tEoG3y
+135,246658338081887,North America,United States,Los Angeles,Los Angeles,34.0549,-118.243,mD1afZhSisoXfJLT8nYwSFANqjr1KPoDUEpYTEfFX1e
+136,215633456687529,North America,United States,New York,New York,40.7128,-74.006,mXv18ov8qCiQGs3ieoen981LdgZzYJjJak6reK6fpNC
+137,124886598666938,North America,Mexico,Querétaro City,Querétaro City,20.5888,-100.39,mastWEbKEMjvBCd1uaUBpNjWcfSPhXMWnH9tTrgzn1g
+138,58088579273053,North America,United States,Herriman,Herriman,40.465,-111.976,mds1WWedpezW3qvgML4WgP341jZksYAy5SbMLwjP5KC
+139,58189887710033,North America,United States,Herriman,Herriman,40.465,-111.976,mds2fZEpJP688PqJHvfLxGyf2VFrcNkvjuUxNYCwjrq
+140,57086353457085,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,mds3Df1ieBonG2qS8ZoKTqshq5MgTUNfZgc78cjiCdq
+141,343855538470404,Asia,Japan,Imabari,Imabari,34.07,133.0,mds4GEuiSgQRqveGyktWpETBFCb4AS2wDnhqwLHcT6Z
+142,79296795639159,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,meshRrDTME9cL2FSQ9E56EncfkZ7vL8apwcCFsw3o6Y
+143,581212755866838,North America,United States,Chicago,Chicago,41.8833,-87.6324,mineL1YNwcRnxN93B2sX6q22R11WfRqxnY4NBV8KfFY
+144,342858523775414,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,mint13XHZSSxtgHuTSM9qPDEJSbWktpmpM4CZxeLB8f
+145,104303331995586,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,mrgn2vUPsPynMcNh7cTbfrX8VAdgxEYwS7ZDHNYA9Ry
+146,76810736710530,Asia,Singapore,Singapore,Singapore,1.27892,103.854,mythxvB89eT3C1TKwwhsvdHfYq2aoCt2es8vLoDFYyk
+147,124743369861332,North America,United States,Los Angeles,Los Angeles,34.0653,-118.244,nSGZ3tv2UhskkPqiB666yDVj7PTi9qKgDqvjHyw5JgM
+148,66495313075417,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,nateKhsYkrVc992UuTfAhEEFQqr2zQfpGg9RafNkxdC
+149,108153470710179,Europe,Germany,Ottobrunn,Ottobrunn,48.0749,11.6529,nebu15XQKGpxzhhckADBX9PgvGN5qk9RRJCFLKc118w
+150,83211161981635,Europe,The Netherlands,Haarlem,Haarlem,52.3947,4.66399,nodeEgRVkbYLAQePtMx2zCN7CGw7qRgzKMCBtjMfN1D
+151,136239107524650,Asia,Hong Kong,Tsuen Wan,Tsuen Wan,22.3699,114.114,novaeuhY2JH2WHhc9KVTHDx2cyJZdXJC6faf4CtARZn
+152,180585632859783,North America,United States,Miami,Miami,25.7617,-80.1918,nymsGg7ZXcYBwGYKZL8qEHk9PQ8sAkKvnXgUNLPyGDV
+153,95848540837226,Asia,Hong Kong,Tsuen Wan,Tsuen Wan,22.3699,114.114,odcvDWH5wHVKz9XtmGGxTj5ZsmawTjCCty3nyBKDGzS
+154,1658595086184278,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,pSo1KZXgG1EGHch6pPmscfYhv3buXyaj2dR8WkVnkfc
+155,186385019113902,North America,United States,Chesapeake,Chesapeake,36.67,-76.214,parafiUS6h6oLhCFwhjvEmQJKw8pF1iXsxMJdTq46dS
+156,123385856169105,North America,United States,Chicago,Chicago,41.85,-87.65,peNgUgnzs1jGogUPW8SThXMvzNpzKSNf3om78xVPAYx
+157,128320063017440,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,phz1CRbEsCtFCh2Ro5tjyu588VU1WPMwW9BJS9yFNn2
+158,74064018604791,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,pineXRUnbaLNFMxaM3zBmFfTiKgQMGqT9jYHXZWq2Fw
+159,191426122089421,North America,United States,Chicago,Chicago,41.8833,-87.6324,popscoyTKVksa4TyTXw488b3vvFxM7qQEyTBeMQopKu
+160,98487923947445,North America,United States,Salt Lake City,Salt Lake City,40.7608,-111.891,ppppoqHcHVzigV6SK4856BAsNxhTAi32hqQQWrziyHE
+161,1324632001000000,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,privaEdSEmnMPGPoQACUkcDGkFBbTArVvsEGd7C5wUM
+162,219937740365189,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,puffinQSvKFriPbyE5atyx1ptfnyytovbzxybr1jsyy
+163,274775874513013,Europe,Slovakia,Bratislava,Bratislava,48.1204,17.1186,qZMH9GWnnBkx7aM1h98iKSv2Lz5N78nwNSocAxDQrbP
+164,255323422668550,Asia,Singapore,Singapore,Singapore,1.27892,103.854,radM7PKUpZwJ9bYPAJ7V8FXHeUmH1zim6iaXUKkftP9
+165,98161960307682,Asia,Singapore,Singapore,Singapore,1.27892,103.854,rapXHroUoGG3KvZ3qwjvGMdA7siWXwXpiNC1bYarvSC
+166,133558520683317,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,revtecFsGSRCdF29atQvchSXrjwBesA9vSisD4fyH5K
+167,298063756357751,Europe,The Netherlands,Haarlem,Haarlem,52.3947,4.66399,rsbp8zMHbGCpLoRktmsjspYv77VcjxAzH1KxPCD9BiU
+168,89446789448242,Asia,Hong Kong,Tsuen Wan,Tsuen Wan,22.3699,114.114,sCANXAaS1a7yB8jz3USvGNLfd8DSc9r7TNzNSKKPkfY
+169,207389907675824,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,sTEAKPk59EtPPbixCweyv6oRLNCDEE8pnnef6gUfbiW
+170,56648234121528,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,sTEVErNNwF2qPnV6DuNPkWpEyCt4UU6k2Y3Hyn7WUFu
+171,202267258750860,Asia,Hong Kong,Lau Fau Shan,Lau Fau Shan,22.3135,113.914,sTepQGoReJq2tBKStL19DT6nnGHcGiAvFjyYaokLyuM
+172,270265314379671,Asia,Singapore,Singapore,Singapore,1.27892,103.854,sbidYi7fbif6qNsMpwBKvyF5DKcLCbjaegpADsKqNux
+173,59282670207654,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,scb1Z7du8NVSaHFXsafSjRdXr6xBjWR3iugikL739Y1
+174,59203527827150,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,scb2TYPmwHgKxXJaJNq6gHKwYkVyLKx58hz9RbCKZZR
+175,59272080975406,Europe,United Kingdom,London,London,51.5134,-0.0890675,sce1oTWYVXv7a7Hy2skxREozs5nwkQ4wDT8XJSi5tgE
+176,59326650131064,North America,United States,Dallas,Dallas,32.7767,-96.797,sce2zXNjLpPMcSCATTrLiQhAAvHNNMKypTFVtg2H37U
+177,58934114791730,North America,United States,Chicago,Chicago,41.8833,-87.6324,sce3TfT81rxYYcdbP1kBFMcTK3ZBc8hvHVeXD6WLSzE
+178,59054869116375,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,scs1NCSTafrUX6RBx113B9YDCepo1QdEzU8WwEkf25i
+179,59196495764689,North America,United States,Dallas,Dallas,32.7767,-96.797,scs2Ra91pMbvqFAP7uitrN5U25SoyBTqZgBbhpVMJko
+180,3751836134108603,Europe,Germany,Rüsselsheim am Main,Rüsselsheim am Main,49.9888,8.4217,shftkxnsXmqAkmLgz9Mn7bNB5Fr6mKgFc58kFHfVikj
+181,769070833469214,Europe,France,Gravelines,Gravelines,50.9871,2.12554,siidBVew9gpXxjM1y5spQiAyx1dyFrg9m6YjoxrYWbi
+182,193748268878798,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,simpRo1FrQYGa1moicfgnPDp6KyE38d4gYrZzhjXYJb
+183,315670358302698,Europe,The Netherlands,Emmen,Emmen,52.7907,6.9031400000000005,soLStAcK2tMK5suqDUabbHTHrUCK1U7Ngm2Mzh7NV6T
+184,227146398270279,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,spcti6GQVvinbtHU9UAkbXhjTcBJaba1NVx4tmK4M5F
+185,40926976427436,North America,United States,Los Angeles,Los Angeles,34.0653,-118.244,suoHAQF4NJQd97mpot3A9cLDnHQ52r3wJEtjCXTsu5U
+186,114015984219862,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,svsD6T44XJnuXQWB15sy1pBxxruzrFy8rR7gXy8Jsj3
+187,114867171474845,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,tapeQbu7YwpMuJNA2oSKBJkfBdic5QJ9bCZt27Q4PVf
+188,59900338357901,Asia,Singapore,Singapore,Singapore,1.27892,103.854,te1ee9rGf369wxYQkuxkvuvMuTJ9cksgZySmNUF8rNY
+189,78025759946,North America,United States,Vienna,Vienna,38.9012,-77.2653,toshB4tPQTFfyd3VFz2tC3nmEFHVmiBMUpcxwWiexn2
+190,121454100274731,North America,United States,Piscataway,Piscataway,40.55,-74.4758,uEhHSnCXvWgtgvVaYscPHjG13G3peMmngQQ2ghC54i3
+191,221183469341442,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,vALigXFg9wnnhVHN16vNxHxXtAXiBv5QjAE6udoniBY
+192,502056860081841,Asia,Singapore,Singapore,Singapore,1.35208,103.82,vR6bU4NATnWqoFBSWeL8XEavgPMrBJ8uej6KWYJ1to3
+193,93158625214807,Europe,Russia,Novosibirsk,Novosibirsk,54.9833,82.8964,vahMVcSS3v6uwyFormV7FDAUbQSHwmy6vUedp1P7L42
+194,140691594217054,Europe,France,Strasbourg,Strasbourg,48.5266,7.7814,vaoJKVZYPAsqc52T2nNQhABR1gU6Cy2koDKfCQaEiva
+195,70090104547092,Europe,The Netherlands,Emmen,Emmen,52.7907,6.9031400000000005,vau1tt35joNg4WcuxxUfnojMg35kBmaLdiq5fcbfCZK
+196,63497084457133,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,vnd1Ps8w3fsi54qUMJxBhUWARES34Qw7JQXDZxvbysd
+197,70567470788240,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,vtav4QSdUYDbCbFGczVv2YxxKsoJUiTwm5JoJUV5HRi
+198,668047087390445,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,vu1sGn2f1Xim6voHNLt4nLn38zNkYdLasU7hEr1TC2D
+199,68887050774984,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,vxida39xd7rX96zC4deP9gBteuRXhp9BbioHCrqC8gp
+200,207863903044759,North America,United States,New York,New York,40.7128,-74.006,zeroT6PTAEjipvZuACTh1mbGCqTHgA6i1ped9DcuidX
+201,2322630005990086,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,22rU5yUmdVThrkoPieVNphqEyAtMQKmZxjwcD8v4bJDU
+202,378351393402944,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,23SUe5fzmLws1M58AnGnvnUBRUKJmzCpnFQwv4M4b9Er
+203,112198427284474,Asia,Hong Kong,Quarry Bay,Quarry Bay,22.2862,114.214,2AKKnirWVZMhnzuwqpizw9SwfZjGpRFLx2zCCNtPWpbc
+204,1013618165865666,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,2DTXh3ruMU2SeWanqr4yeg5GR47V99Jq3wUdStQfda3V
+205,442810139264,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93535,2Df1aLCRYi3J1X24GXmASL4hjrZLHnvEF32KFWGJfR9E
+206,112472426228642,North America,United States,Los Angeles,Los Angeles,34.0653,-118.244,2Eq6YD8P8QXTeoz9h6JHjgZ55t8RSxNdx4waMDCoPmQU
+207,2500000939665440,Asia,Japan,Tokyo,Tokyo,35.6522,139.791,2GUnfxZavKoPfS9s3VSEjaWDzB3vNf5RojUhprCS1rSx
+208,136528450482117,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,2Gfd4mkMqDVNFXxT6xvCSYUVdFPbuJLT6bhVsezdaRwe
+209,20610859127845,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,2Le6TjeEescF87qDA8Ftdz6U8Kq6SNVwoLJLhzBCHUr5
+210,345384349993967,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,2Mob8FJkb8chZY5pTBMpKfLwgZAQHE5i9jAC5zbASitD
+211,109568164346184,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,2N7v8pDKDYhtBUJBQUgxvysUjgM9s4ULPCmeEiPWTf6Z
+212,147356156480018,North America,United States,Los Angeles,Los Angeles,34.0653,-118.244,2P9ZYA4vBoBBr56hrEFTmrd5ctuz3r7wtvRYmbgk6jRL
+213,196654251982005,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,2T9NfUEDBcFUGGX3GgguMboJaGTe9eZMGemptqXMnvzR
+214,106543566880483,Europe,Germany,Ottobrunn,Ottobrunn,48.0749,11.6529,2UBhtRuyr9nvWsUnrbWrvJiYWEU8TVBD4PLYQJKiRa9H
+215,140000596053419,Europe,Poland,Warsaw,Warsaw,52.2297,21.0122,2VKu11f8zc3huqDQUN6WJTFpX32PgHpXXjf72P6YvYMd
+216,385596491377300,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,2Wf9V9rPeVRUTfmWdPedCJuWVr6MFfyLuigEq42DuMDc
+217,514786547737964,Asia,Japan,Tokyo,Tokyo,35.694,139.754,2X5yarNUWGyyiJDtRoPATvJYeNecvWG7zCkBrY2J1to1
+218,177204286161551,Asia,Japan,Tokyo,Tokyo,35.6092,139.73,2X7WoaXX9KPqNrNfvguhnwo3rjFPNsfw2t75fGjWRthz
+219,167700397454610,North America,United States,Maywood Park,Maywood Park,45.5529,-122.56,2XmhZKHmfjku3T3nC9xKhgr5bm1CAmWXqNsNt49mo82C
+220,82751539711897,North America,Canada,Toronto,Toronto,43.6532,-79.3832,2dxz129YxB1xtf7Mx6HUT5JspexArNNtQt84FYueWZV7
+221,244401117909999,Europe,Slovakia,Bratislava,Bratislava,48.1204,17.1186,2gDeeRa3mwPPtw1CMWPkEhRWo9v5izNBBfEXanr8uibX
+222,58667704365557,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,2icWF7TvxyycF7d1NHpMZYuJJqiRy2h7wmjFSbqUij1B
+223,105100572195310,Europe,Germany,Limburg an der Lahn,Limburg an der Lahn,50.3986,8.07958,2jS8AX38m8F9C5juToW1FmTufEbb1DfDzZJj9HSJcWwo
+224,2005489249610397,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,2m1A2WM1vte7RWz5xTTw4i1SiXmngVtXhqFERaUjoAAb
+225,296877439819495,Europe,Germany,Limburg an der Lahn,Limburg an der Lahn,50.3986,8.07958,2mDrrmhSzpSyaF12izGk8hnFjtKCGeCFPwQHpRiJDby2
+226,519972917058807,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,2mMGsb5uy1Q4Dvezr8HK2E8SJoChcb2X7b61tJPaVHHd
+227,53104465525197,Asia,Japan,Tokyo,Tokyo,35.694,139.754,2nhGaJvR17TeytzJVajPfABHQcAwinKoCG8F69gRdQot
+228,285746686842108,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,2oHUYyW2PU9VJh4XBs5TbGgzdernunvGqyKth3kxW4ns
+229,153941378610510,North America,United States,Chicago,Chicago,41.8781,-87.6298,2t53LvZfskcpXkdwLaBnfZLbNgyVHPu2BNFpcRBaEBhM
+230,97277386516079,Europe,Czechia,Prague,Prague,50.0609,14.4312,2uxEHizFmmnLekKG2LZJwxNabhpymEYfdVCpgDxjt87m
+231,165014292740242,North America,United States,Hillsboro,Hillsboro,45.5341,-122.956,2zykwzzo1pd3H2oSj5j5SRLTvmpa9Nr2S2Bh8tTVd5Tq
+232,21310897907031,North America,Canada,Toronto,Toronto,43.6532,-79.3832,32ke3uf1qL3xLqbwzU76T2sbG2XaJrGuSCNdUnien3zm
+233,122965858986927,Asia,Singapore,Singapore,Singapore,1.27994,103.849,38zm5bBgDaNRSQBDUAL72kMH3RsX4UKmZiNmmrjuTq8W
+234,126203582104541,North America,Mexico,Colón,Colón,20.7835,-100.044,3BeharBd3j4sKQp7Qze27JLQLd9AEEwGTX9TC7dXYSNw
+235,139704063688413,North America,United States,Santa Clara,Santa Clara,37.3986,-121.964,3CKKAoVi94EnfX8QcVxEmk8CAvZTc6nAYzXp1WkSUofX
+236,102987405908622,Asia,Japan,Tokyo,Tokyo,35.694,139.754,3DaPk6TdeGnEBwTR8fEyZSLkdayk6vZXrqGZhAgYK8BV
+237,31831355873126,Asia,Japan,Tokyo,Tokyo,35.694,139.754,3DaifGfDESUzer5ggUeo6UDjqEKMkCpdNSrrvyuggHVe
+238,1837001183558720,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,3JotfSFPaod4KVK7nj7ULvcq5PjUBdZNVGracNkJNhrt
+239,121481686472794,Europe,Romania,Bucharest,Bucharest,44.4268,26.1025,3KNGMiXwhy2CAWVNpLoUt25sNngFnX1mZpaiEeVccBA6
+240,92682442820264,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,3Pfubj3ytkRxFAGwFb5vtacuZJUxko5Du39xie9MBXuC
+241,402053379055623,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,3RXKQBRv7xKTQeNdLSPhCiD4QcUfxEQ12rtgUkMf5LnS
+242,84232249013784,North America,United States,Piscataway,Piscataway,40.55,-74.4758,3Rv6ZVGUuRczP76322LyhTTYw2iM4avV4B5xFJocQJer
+243,2500001947676992,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,3SkE34PVeGck2ArEffFKjihrQgURsvnoTAhitsNXNzXd
+244,3739170122411977,Europe,United Kingdom,London,London,51.5072,-0.1276,3TJsiKUAmotqSU7QgtLn3P9qQbZfpdtJpsWmhQbudJXS
+245,122377050717413,Europe,Poland,Warsaw,Warsaw,52.2026,20.9397,3V2xaccDpFib4DbTksdiveNDmiwpXBqSWyjSof3w1Bg7
+246,183284599619979,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,3WDh9HgusCujDmXCVhophLrHvoKHQd1Sd4uFHz1Awo35
+247,325754854803967,Europe,Germany,Limburg an der Lahn,Limburg an der Lahn,50.3986,8.07958,3YVoK8UN62dyiPZnGBzBTkGdwsVmmK1MpRoLcxNRs9BE
+248,100086021974879,Europe,Germany,Adorf,Adorf,50.3201,12.2599,3YX7PQuESmR2h95FDgjahEQjyCBhmY1Ts2MsrM1Kg9DS
+249,645659162845908,North America,United States,San Jose,San Jose,37.3387,-121.885,3cZSHGfNdaULpFAvGbWbxpVwzXB4gHdk8NFucPNR5pgA
+250,2624170784988093,North America,United States,Sterling,Sterling,39.0067,-77.4291,3psxMyr7rQzywVp1MXKd1XFmFz33NjydzCoJx9t2sMQW
+251,138392912272643,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,3rqEEEGjHRyndHuduBcjkf17rX3hgmGACpYTQYeZ5Ltk
+252,208921350279064,North America,United States,Elk Grove Village,Elk Grove Village,42.0114,-88.0021,3s97yjq2MhoPVPC3U9VeE3Z5S643Pweovg88ysvrQPw5
+253,75924794799943,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,3tm92VTxwyZ5MDhGoYR4tVTkwWYkzfam6hwBjauUACCk
+254,180943934921648,Europe,The Netherlands,Emmen,Emmen,52.7907,6.9031400000000005,3tzpLMWRkWucvTRWU5PjgKzN1iwJuV69yCCjmuuo4gTk
+255,16998333761,North America,United States,Sterling,Sterling,39.0067,-77.4291,3upqjCiYTLxuxSWh2ZkXwvF8cY1M1m1WcLRBJgL94QWY
+256,84205914364323,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,3x9nibnhgBHWKMRiGnsXJELRBjviQpKyigfrXtKW27KJ
+257,890457849628388,Europe,Germany,Ismaning,Ismaning,48.2333,11.6833,3ytgyJXpm3teGLwkHqp9h2qqYNpY4Z1QpWAeVpz79gpJ
+258,296423474479836,Europe,Norway,Oslo,Oslo,59.9162,10.8464,43Am3PKFeo9cACpqYL5Sk95rpVdxLw3Mc22PqRqZXEW2
+259,23541510531065,North America,Canada,Toronto,Toronto,43.6509,-79.3618,49j9bnkdgVNxLwsZ9h88sPR5MYEmsUyKrrJ6ZW8ijBrb
+260,11261625069727,Europe,United Kingdom,London,London,51.5134,-0.0890675,4CnqctKKrnn28Cq3nhakZHQvS4Lj1rPGtJrTPN4DbPTj
+261,211781515106124,Europe,United Kingdom,Erith,Erith,51.4808,0.174675,4DraK9wUrMSpzbGjUbSWTHAhJimMyB49HyKhvfwe6e51
+262,97558554107860,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,4JahMMrVRS1gimWoXpD5H6KwKc2MrsoTDFMaStMttL1E
+263,184683364698405,North America,United States,Salt Lake City,Salt Lake City,40.7687,-111.886,4Kbcyn7JVPAWLRLPsNGTPmcNMvCkLTw51ZLRhqsUC6jP
+264,61340783953564,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93535,4MKi9PLRv4x6Ey2Sc7KmuPGNhGmLW4NCcDVZd1PBdNSR
+265,355691445958132,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,4NwpynvugnHvyLzr5h9Y7mw44saGJXDNoBjm6wgMiYDr
+266,162590235632067,Europe,Luxembourg,Schieren,Schieren,49.8153,6.12958,4QNekaDqrLmUENqkVhGCJrgHziPxkX9kridbKwunx9su
+267,450001012302570,North America,United States,Newark,Newark,40.7351,-74.1739,4SNKY7GCp7ohY4AawND5Cc2D71sWMWN3Uifo854yvtks
+268,446487901756495,Europe,United Kingdom,London,London,51.5134,-0.0890675,4VRs6A9zBRXz6MLcmQGsBiSoWE2JjHrmw7LintC3T4Nv
+269,186930659646768,Europe,Ireland,Clondalkin,Clondalkin,53.3204,-6.39463,4VrjyXQT61WFSjuG3ehgqZUK1jqvYqB46veQbXLotq3n
+270,315165512733582,Europe,France,Strasbourg,Strasbourg,48.5734,7.75211,4XspXDcJy3DWZsVdaXrt8pE1xhcLpXDKkhj9XyjmWWNy
+271,107148344448989,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1013,8.62643,4aRPyjsqqFsf5488a9QAaHJLQJMGwoL5P6wRtLmroe2d
+272,286238190602719,North America,United States,Los Angeles,Los Angeles,34.0653,-118.244,4b1onMDEasBh4BuPekQWijx3BYR64hAE1z2jJyeZUkck
+273,307798767399205,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,4k6wgP5WPBKQpsFGtzuXNrjcTE2fKWLj17nDvFeG5zSF
+274,145628064013831,Asia,Singapore,Singapore,Singapore,1.35208,103.82,4uH4G6YiD5G8rU3mtPg73C2Uqamrqedy3FboTZcZrh6x
+275,367026500408810,Europe,France,Gravelines,Gravelines,50.9871,2.12554,4vcmYPfLztUckU3c3FvXDwSq8aDNDqwEpvEiqAv97LGJ
+276,9761216494251,Europe,United Kingdom,London,London,51.5134,-0.0890675,5429ouKuzSkH8TV5GULMLtqkEGnJ7H6RsfhDLyscqXoB
+277,137429479996192,North America,United States,Chicago,Chicago,41.8833,-87.6324,57i31UEyDg4koaZMZ1wAHbYuezXv3AVaHtvJgJarxt3f
+278,1108673041789834,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,58KprHKFNHgH1Cvo4QwxWkDeJNaSQVteCoAAFUWjtESn
+279,211915033288191,North America,Canada,Montreal,Montreal,45.5029,-73.5723,5AsoSeQtLoN8eLsf3wKrR3LwxHME4sTBGR6dpTCP1k3H
+280,6015391717975951,North America,United States,Boardman,Boardman,45.8399,-119.701,5Cchr1XGEg7dbBXByV5NY2ad8jfxAM7HA3x8D56rq9Ux
+281,1151435307766692,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,5DYpYgKgHV5aswMXBLp3UfJnbbzzFnGiJPpcxVAm56bG
+282,3598007067995900,Asia,Japan,Tokyo,Tokyo,35.6191,139.751,5EhGYUyQNrxgUbuYF4vbL2SZDT6RMfhq3yjeyevvULeC
+283,100284731878690,Europe,United Kingdom,Pendlebury,Pendlebury,53.508,-2.30481,5FbKKGdEaFcxGxxaLKVvBes2JxiKbreh8w2ZpMcSQ2a5
+284,143584433495522,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,5HYjArGt81naevDdwMaEx8yeGNw9jYBSDJa8YavT9Mp4
+285,25542319599293,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,5MAGJ3zShtXMMVXjZRoFqtFF7XhP8iLSyZrxdL7KpjcB
+286,809845070137710,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,5RvfTSowms7BTYaBj8SxVjj7ELAAKdQadKsuNpmBAwCs
+287,1207980324911175,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,5Us18hLZPXJTS4QVuGSsUw137Dyd2tgBaem24Xsf5nBS
+288,326578668093587,Europe,France,Strasbourg,Strasbourg,48.5734,7.75211,5VrW7YNBccVnhnZVmooCePdLFcs2UjfxRT3hoY9mN8Ec
+289,1401360687926255,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,5XEhpN9o2nGHx8zUmp5XoAmiyKAErhqK8sYerhidsnTZ
+290,177097276604355,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,5XKJwdKB2Hs7pkEXzifAysjSk6q7Rt6k5KfHwmAMPtoQ
+291,4007193491913798,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,5ZqveVffQPiUbkjBg4KD9kib1MKHLqiFno4ke9jSq9qk
+292,168300001358881,Asia,Singapore,Singapore,Singapore,1.35208,103.82,5aD6KB8g4MPt3xJafmMmun86hHMDnoFiGbd5gYiMFZw7
+293,2502416680489477,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,5ejbTALcBsKQ7Cj1iSuu2mY5jqbYHqh9gF5ERXLiYj1z
+294,1037413296758486,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,5essVpBYvocZkQnkrWsMDfRPwtp4BeihJRaweKLR4dRn
+295,111452920929010,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,5fSQdv4zsAJNx6RKpGho6sL6rY6a8nziaqcmwaRJB9NE
+296,180902646382213,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,5marvipGzf98hxnoJFXsZbGHSXcEQ3yRGJ4ps7D3V4ou
+297,6315698120626985,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93535,5pPRHniefFjkiaArbGX3Y8NUysJmQ9tMZg3FrFGwHzSm
+298,157177311664742,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1013,8.62643,5pZvwjSpGYCxpJeySwSbSAji7kZe4YntL7rQvXM3YcNT
+299,76461600152858,North America,United States,Salt Lake City,Salt Lake City,40.7687,-111.886,5t4shVsKnUqgjmhK3fFNsvyju2E6Rd7cc4S5pmqqEVEW
+300,14023151879232,North America,United States,Chicago,Chicago,41.8833,-87.6324,5yEnvhM4Ld3UZs2n173J2iR369E1ddcbQYeLSZxk4cYj
+301,129419735047751,North America,United States,Santa Clara,Santa Clara,37.3986,-121.964,5ysfTZ42VT1TjnjzQShZSrix7wdVtjXwssocSeYKDs5d
+302,159442745975270,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,5zm9g3zgAPWzX3wmUB2JtTkcwCqe74NWsTmt5wLFwCKK
+303,133138392582075,Asia,Singapore,Singapore,Singapore,1.35208,103.82,5zuNci3TV79w6zLoJZzbZujMvkVZb2FcSPhgv9aT24AK
+304,216928590385869,North America,United States,Tukwila,Tukwila,47.4932,-122.294,61QB1Evn9E3noQtpJm4auFYyHSXS5FPgqKtPgwJJfEQk
+305,47773425429164,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,65pHd5P2VrehonT1cdJ2JUnq5wi3WUgfL3A8RhYH7Kg7
+306,120322734260845,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,6BXRXxGPwyYrCAq62oepqen2UTjwqqJ6jZHnoZTvTyvF
+307,89155998333761,Asia,Japan,Tokyo,Tokyo,35.6191,139.751,6DTkuiey2RgMaBPC32dx2YpRKoNVfL19WdwBYih5SkVw
+308,121397088258939,North America,United States,Salt Lake City,Salt Lake City,40.7687,-111.886,6NDen7aDi65apHo8m1Vea4nuS6LyjQeM6pDNqcW4Q5Pg
+309,127315142462224,North America,United States,Atlanta,Atlanta,33.7946,-84.4488,6Rk694kh1QTyQkirdb1uDZmS5xqG9bNaYtxx8d311Mr7
+310,1328758385189697,Europe,The Netherlands,Haarlem,Haarlem,52.3947,4.66399,6TkKqq15wXjqEjNg9zqTKADwuVATR9dW3rkNnsYme1ea
+311,187937867430403,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,6VE9GiQPPkaYLJZ7eNKYbmtsxGj8gvuBJHnQYiU3aRMy
+312,2214282375585680,Europe,The Netherlands,Emmen,Emmen,52.7907,6.9031400000000005,6WgdYhhGE53WrZ7ywJA15hBVkw7CRbQ8yDBBTwmBtAHN
+313,288608082627077,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,6XJ4aKjsKQsTfhajjXNycZ11HhkXzTCheKdpWt78doFu
+314,827732160823864,North America,Cayman Islands,Whitehall Estates,Whitehall Estates,19.3216,-81.3789,6YY2VS44RP1sBosdEsvSaiw7gETDNx3tmg5mM5wHpTqM
+315,1462536627669817,Europe,Ireland,Walkinstown,Walkinstown,53.3218,-6.35641,6aDs9tUm2gErcPn2c1TZnp5cu2bQV9BzyuwW4baWQYd4
+316,88810080228350,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,6aZKWEQ4SQtTAHqk9Sms8qUC2XV8QYhgstjxhteX6Ygc
+317,15469416409330,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,6bBw4LYVzXQoNs1TH4yVavtpCu5cdwYGvmuXVcZmNeKy
+318,122247075906974,Europe,Poland,Warsaw,Warsaw,52.2297,21.0122,6gL3uHvuUjaPp9mTBf2VZ4tpKiYhbWyPrAPboGByzEHd
+319,125176207057510,North America,United States,New York,New York,40.7128,-74.006,6gnbmed7kzwQVQ7ghsjgEuCoYmGeWciV2qCwni6WS6HU
+320,142940999305624,North America,United States,Los Angeles,Los Angeles,34.0544,-118.267,6k1YkmTKwPRUhChnxA9ryJmbtuQMbro4xFTL6mL9jycB
+321,1265525228603798,Europe,United Kingdom,London,London,51.5134,-0.0890675,6ptuwW4rg5A3wP9hNKxeymG3QhSagugPd3grnMTGJwWG
+322,143557728184454,North America,Mexico,Colón,Colón,20.7835,-100.044,6qwYjs5vCSEKaTMBbHinnW8fvdGj1r8cpzPoAV1EHKsw
+323,103703078518328,Asia,Japan,Tokyo,Tokyo,35.694,139.754,6xFDLX751L7H9d5fQT9sf2SM5RWWE9LDgqz25pPDbWoJ
+324,154429961118548,North America,United States,Bend,Bend,44.0582,-121.315,6xUK9Nbonr4eoJNtHGoUEMmYKoPz5mipKzyDBv6deX4d
+325,1363137998392816,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,6xWLi1TDSh65fWsSqE1zdvANTSuVDRMx4ghsGJwgunS8
+326,2916668655378480,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,6y7V8dL673XFzm9QyC5vvh3itWkp7wztahBd2yDqsyrK
+327,1298765026264302,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,6yFGGAgYpBxgYPuHW4rv7hJmhKrUiXKyHkpVGaYtKrwE
+328,47287375962586,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,71F3mXrwguQ7euZkJAuSZ8o8N4EDAVnTsjMpffXEhaPy
+329,225984206079062,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,73hojLdq1vZDSxeVQEqVFJ4iwLngdvEJPEpEHkSdv6BZ
+330,363760416701735,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93525,74MzXStH8pLPZjbNxZKdtDGJehur2JgjZNeTPqSn37nE
+331,172085138020297,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,74Xkp2iLXm315h69sFRiCFjmKnaWkMV8W2LgJwPRSgN5
+332,2502384460422850,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,76rcGHdPvgs8G1XrzCXUTWtwgT59AFDvpB4VbTS2TBBJ
+333,93823244285560,Asia,Israel,Rosh HaAyin,Rosh HaAyin,32.0958,34.9522,777idJ8gG2cZXjc5Wvcq7RBtkvcU1TJ8WoLQSHaU8nN2
+334,551985164605951,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,7CR3Jq4ny2tsr3DX3DvyjoU8TYs776MGkU6nLMWjAqCT
+335,93485825428719,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,7CR6whiYULVf1Knj4J5PxUS37opdk8UAx2WnDzBQKiVe
+336,700865558190107,North America,United States,Chicago,Chicago,41.85,-87.65,7EzbSahSfSjeRexHcNDLDpzHBAGBLjLKtjbmuoQnEtjE
+337,347662246504299,North America,United States,Newark,Newark,40.7351,-74.1739,7GkMBmtrTZz8QbjSe1sXvAUtz7Pp42SQxfT5ymmJD4We
+338,72544590681113,North America,United States,Piscataway,Piscataway,40.55,-74.4758,7HMHSdQkjDwz9Q5zAhEy83uzW3XHJchjdpMYapKXcKt5
+339,159223722125492,North America,United States,Salt Lake City,Salt Lake City,40.7687,-111.886,7MTjmteQHhthwwTZhUzsc2dP4NBvGNRqj8jzdqNxHFGE
+340,83939359333357,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,7Nn8qBJey7vXtVFMNBbbuN8UkujU8Y6nWzbHVGuf49yV
+341,147580431909328,North America,United States,Sterling,Sterling,39.0067,-77.4291,7Nu9ckgtjobZ3MkbadGFKEvRymYuah9HmcxiUJKMM9NB
+342,773823412199966,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,7PdKhpKz7T39vZHFL1UfcYNDsLvay6hp4KPQq1aUckFf
+343,93108841910437,North America,United States,Los Angeles,Los Angeles,34.0653,-118.244,7PpXQgDb9eCHN1Uudgi77Wm89cRz4T85YgDw83qvaJXd
+344,1875001953466200,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,7QQGNm3ptwinipDCyaCF7jY5katgmFUu1ieP2f7nwLpE
+345,288375952328678,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1013,8.62643,7RtC1QgiNVLANGRTEKxASz4bRiMYyf2hUVLs1XGuJ6Gr
+346,300001997717120,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,7S22CYpfBRV1p8cTqWXFD4HwfqfNx3hAhfpdj8E2bYvJ
+347,234917990933190,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,7VZM7YHcX73TpGoXDeBu61g4QKC86GwAEnew8dA7Y2xn
+348,102841678128441,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,7VpmyT17QtkPXAKwxjZVmqnuQbUQLdwDC7wpZrjEKse8
+349,192997079815078,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93525,7Zm1pE4FubFYZDyAQ5Labh3A4cxDcvve1s3WCRgEAZ84
+350,67869877341832,North America,United States,Tyler,Tyler,32.3513,-95.3011,7d7x84jiVtqpz9NK88ocLmu4L15uhdnzMEDmo8Py8oVi
+351,9955169947899304,Europe,United Kingdom,London,London,51.5072,-0.1276,7jtWrBuj9k2E5RnoHGWSBosBwqwjZMvEnhe9qGLJdhT4
+352,72148773367760,Europe,Germany,Offenbach,Offenbach,50.0956,8.77608,7knvB4bbqHCKuNp3ef2hJWdwqoH6WAUi55NQt6LdRfkx
+353,41777086569157,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,7pR7t5axFfkg2VZB1uAuFNUvpAeowq2v15J4gw5MmHTB
+354,1000000000,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,7ptCRuwwGN8ijhgDf4nsWXAnxpZhh6Wm58fuxVJbrUuQ
+355,2394288280763560,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,7qGNnXKW1e3DsqEaSxwxMdBTFsrK73XtWTmkGitRyMQc
+356,488300361466803,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,7tqeaFKsg2K9xKnQWe61w71AtCZVMQvG4hbFAiFAngYw
+357,1336880715419143,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,7y5VhV4fkz6r4zUmH2UiwPjLwXzPL1PcV28or5NWkWRL
+358,11793303596111,North America,United States,Boca Raton,Boca Raton,26.3818,-80.0845,7zAHbRxEQaNjKnQMjFm7j8LebHSGfzsQDdm2ZpUNPa7G
+359,3779202347346186,North America,United States,Newark,Newark,40.7351,-74.1739,87CcUxpyR72ZyfaZirj86mqkbk5uuU2EfnwTegVMLJL5
+360,830369867018895,Europe,Ireland,Walkinstown,Walkinstown,53.3218,-6.35641,89wdkznqDwA8AK624HYNMe1rKigAAgDjVma9aKHf4Lcz
+361,175364492367052,Asia,Singapore,Singapore,Singapore,1.35208,103.82,8AkVj5aAtJ27tYXeq89cnSf68V43NarFHMx2iSDjZv7c
+362,232655670568642,Europe,Germany,Limburg an der Lahn,Limburg an der Lahn,50.3986,8.07958,8BwBBt23a6v8HgNsFybpLFiBKLV8vWko2Vft3D2DxGvR
+363,183173060141738,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,8GLRbAstsabZuZUx73AoyfGi1FRCWSUhRgMugFyofEz7
+364,162998342303724,Asia,Singapore,Singapore,Singapore,1.29645,103.791,8LDyyeJQTjR2hNRpjEVYNT2WFMXDpiCs4r98EpWSTt8D
+365,29592912913314,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93535,8NpDWRcKHkBjn8mbHMYgDm2Z2DRvXXuDiSScPsGSdSgr
+366,197518901387401,Europe,Norway,Oslo,Oslo,59.9162,10.8464,8Nvaxzif1NrdvxNkRetjT8xJvd33EHkKVrfL8EDkgaNy
+367,166709018045679,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,8T8AJfUCXwPFwEMmjca8gCRSktPrqbUBVa6ggNyhLhFJ
+368,216550893389008,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,8W8v28d1fBZE1fkaaHbowJM4hGZGnVHWNK1NyhUsob6Z
+369,140760856075833,Europe,The Netherlands,Rotterdam,Rotterdam,51.8926,4.42053,8augxYLUge2iWmitQMwbcBL5VQEpsM6aJdRofhwpnzyw
+370,144675199702267,Europe,Norway,Oslo,Oslo,59.9162,10.8464,8aySXUFrqJz5kath6aVijrkBH8ZtxMWJGhYXwYBpKmHK
+371,164696030499853,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,8ebFZA8NPLBZD91CwsG1HWQsa2B5Ludgdyf5Hi3sYhhs
+372,1783626810922366,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,8gDfqHXZ5ektqQQrLrCGtSzYRwkWQrm3ANnAvQCt2LoM
+373,506681976911337,North America,United States,New York,New York,40.7128,-74.006,8h831APNLqSunofNt2rfyHpuo4hnnJiLoPo8Yt5JQwaz
+374,193372935983497,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,8hAYbagNt7CMBooFfqVJhBgLqLffpjXTWJMk8yybjJsN
+375,114233959850353,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,8nbE53mcKhy74HLiGZ1q5HRocwiCvgh49csSaHSdtukr
+376,696521192191390,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93525,8o8wWCYNwPRSCAasp8rYvWuo3Ku1R1i6SEo9j9B6fe5i
+377,989230276006768,North America,Canada,Montreal,Montreal,45.5029,-73.5723,8tjFeSApQ85ThoQXT28acfF2KUfQr3TvTdirSkzNnYC7
+378,1007595927251970,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,8uJiHDJ1b7UDQ4KFsQGJXK9nUCkokdKRJymg1Wy9nxvM
+379,132621756947593,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,8uPW9msN75rfaKiwy8y8NxEX5zSk2WejtVv5YhZr3jCo
+380,79379992956699,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,8vk6QpG93JSaQCSgnycBsv5qmfQBk4qC9FjNA35E5JhU
+381,170846622686835,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,8yjHdsCgx3bp2zEwGiWSMgwpFaCSzfYAHT1vk7KJBqhN
+382,179954995457332,Europe,The Netherlands,Rotterdam,Rotterdam,51.8926,4.42053,91oPXTs2oq8VvJpQ5TnvXakFGnnJSpEB6HFWDtSctwMt
+383,117243720998316,Europe,Germany,Ottobrunn,Ottobrunn,48.0749,11.6529,93Q99nhdKjuSe6WNXgMBbC3s8QVQEAoHKt91PNRkUkMn
+384,138256626352816,Europe,United Kingdom,London,London,51.5134,-0.0890675,99rG5AhkVagxJ7y8NpMAmy1h1u9GhT3h1Cimu2X3cwaJ
+385,37241366015366,North America,United States,Salt Lake City,Salt Lake City,40.7687,-111.886,9D3o3EYeknhTrRvXS1PnD2euGXnMFa3HwpYBq5gPZJDA
+386,182424339996017,Europe,Czechia,Prague,Prague,50.0609,14.4312,9FXD1NXrK6xFU8i4gLAgjj2iMEWTqJhSuQN8tQuDfm2e
+387,237591367860290,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,9GHvMeJ4ZWuAX6sDGscFL1TBMszx2EehnrcTVUy4MZJQ
+388,148599301993267,Europe,Spain,Pozo Alcón,Pozo Alcón,37.7026,-2.93367,9KiUwrsjWVN9CuNexoGZvjgGfGjCRu9SUzPeKZ2GRFye
+389,166415414729125,North America,Canada,Toronto,Toronto,43.6532,-79.3832,9PRr9k87HjjdLMRkxtxygidjxVta9VQ1kAsqgLBWXKdQ
+390,58156055066828,Europe,The Netherlands,Haarlem,Haarlem,52.3947,4.66399,9U4WqNGVywKt3gG9HSt9tGVXBDXJvgid6BVweRysaJmg
+391,3077675545736107,Europe,United Kingdom,London,London,51.5134,-0.0890675,9UM8wQ8F5oMiRcP5YdqD6Lr4krpBWCD8LtgQYoisJd9i
+392,1462336759083496,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,9W3QTgBhkU4Bwg6cwnDJo6eGZ9BtZafSdu1Lo9JmWws7
+393,354541193793466,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,9WzPWqKSqbE5PT9hMsmCDFjzpurAXEYCE9qrpVWp28KR
+394,152040895868053,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,9XhmwxwWtoR6oD4xpSHutoTXku8hXyq76XoTKFZb7ct7
+395,56264125905028,North America,United States,New York,New York,40.7128,-74.006,9bkyxgYxRrysC1ijd6iByp9idn112CnYTw243fdH2Uvr
+396,151663107687261,Europe,Spain,Altafulla,Altafulla,41.1429,1.37269,9dH6wfdJVgnDcbCUjT8rkmejAzTnGQaFarmLfvBYXANK
+397,6473753788839118,Europe,United Kingdom,London,London,51.5072,-0.127586,9eGrDohdNTAo61DRHyfMuqKWXqYnA3i254Wiszxe8FoY
+398,11572894625705,Europe,The Netherlands,Haarlem,Haarlem,52.3947,4.66399,9fa5wcqnAQqHyn58U1vHHLuZW5GXLcoho7hKT17jGJfZ
+399,288727747684611,Europe,Poland,Warsaw,Warsaw,52.2026,20.9397,9gFxqsXbFyrKXUkqpAatonn47uYZ7sEZSnMxhzQoXrUJ
+400,251642517437193,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,9gMjDS6WPahWXBboJVoZA5DUVU4qTUdQY6acHbpQ38t6
+401,127708475290233,North America,United States,Chicago,Chicago,41.8833,-87.6324,9hQqNe3DQTiwhspatewA8EXhz12e6sq5UJVJ2qNRwnTf
+402,382543368828462,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,9iFPQbP1jGkj67sXg6YLLGRUBVEDMcapdS6jmCZSnz8R
+403,4477329987787841,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,9jxgosAfHgHzwnxsHw4RAZYaLVokMbnYtmiZBreynGFP
+404,198787567845491,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,9pBHfuE19q7PRbupJf8CZAMwv6RHjasdyMN9U9du7Nx2
+405,184916212045824,Europe,France,Strasbourg,Strasbourg,48.5734,7.75211,9ppJrpsbbuGNjiMhhD52Ueco4KXUzVfrtNQ6tAcDab4f
+406,131972682773075,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,9q16BB7WGmBxf1nJTdxH5zPnBUhtHqdqXqRFjSjuM4k7
+407,4715352784592047,North America,United States,Los Angeles,Los Angeles,34.0549,-118.243,9rkJMARqK6VBkcxGfKBAwnA44gPAfGxPbPsfsggFNDSQ
+408,87076817256804,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,9ueKvL3WiLM4mNUZrfWqPTYY2Np5YwzFTYvAiPibx1Zq
+409,3973946019542718,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,A1vqhA2fS6K7CvHsJKX1ACcHJFEmyRg4KuR5pctHANy4
+410,156138019316559,Asia,Japan,Osaka,Osaka,34.6934,135.533,A23LfQn6khffj2hGhGfXr6P52W2pxrVcCaHVQLYQgiX2
+411,352280524484017,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,A4hyMd3FyvUJSRafDUSwtLLaQcxRP4r1BRC9w2AJ1to2
+412,1432731021030823,Europe,Germany,Limburg an der Lahn,Limburg an der Lahn,50.3986,8.07958,A9mvukTd77EbRoBX4ydSCFQHdu5bsRFkNXTTRstA8FAC
+413,262096054370809,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,ABC1U4cf9DZMwqy8ktEr4WJj8VHmVBQibbC57gEJthwY
+414,125469291844740,South America,Brazil,Vila Sarapui,Vila Sarapui,-22.7518,-43.2988,ABREU5YkQcfpDZymoQ97iGUgQcfgjctWUUxEMfumiPdV
+415,1318065415386940,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93535,ACvL73V4GNnxPVfZ7K89jCrYurLyzpEuE9qirjvh2Xmi
+416,117876428304852,North America,United States,Chicago,Chicago,41.8833,-87.6324,ADjyeNzWd8yhEjCVyAqT87eqoyGRbimERQsNhFQcXjop
+417,2083335280438320,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,AEHqTB2RtJjegsR2ePjvoJSm6AA5pnYKWVbcsn6kqTBD
+418,84927516254817,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,AG1PsJMQcutNUX64RD3bAhW7NpxWeFkqkgGizBznYFKW
+419,205831566340952,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93535,AHNX2YiD8Sb36yLA7bjx1bNs4jqCdDt3KKrwMZJMVedb
+420,299998996434260,North America,United States,Newark,Newark,40.7351,-74.1739,AHZxzLeRGRfNVFrCmP58iJgEwbcXyZeAkZ32CmbfEmYR
+421,271664707633518,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1013,8.62643,ALPHA6rdHZkx1om79xp47vX1iZXcbM3qfEwLyttZ1T7R
+422,312909209322599,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,ALp2GdA1eJV8vZHMHazCtTxNXe3BLUSco9LDASgjDs8R
+423,1056632116244117,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,AMukCLCr52XxsEjXoDxKKxjNg4FpnsReXNaQx8aR6DJF
+424,1250983745555040,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,ANC1u9sY36q3mi2MyVhtz71un8yLgTsFBUuyLcSPzKsk
+425,9407804431265,Europe,Austria,Vienna,Vienna,48.2081,16.3713,AS4i8EXUZnPbmNT5ZXmoTEbrXQrbFoReiWwwFB43Ds5z
+426,102518554990297,Europe,The Netherlands,Haarlem,Haarlem,52.3947,4.66399,AWZhUiQjrjtxL8MEMWsCFbMausFQKkdTnDsFW2i411hN
+427,2013801997122051,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,AWcCdYG7Dy6GX45c6QMPbgGwgRZPKcBDT4bXGb3QrVRV
+428,776457891970269,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,AX1PTWsdzFiPcJoXGs4G2bvbWBidKqv5xzGvCPV9xjg9
+429,40493101425766,North America,United States,Piscataway,Piscataway,40.55,-74.4758,AdSHK6vpQnwHRSw7jXUwjMEytmhFwnynZSENhvpAxL1y
+430,293893544095069,Asia,Singapore,Singapore,Singapore,1.2799800000000001,103.842,AfZTWYoFQbzqCMmUBTD7XwxFvjob1FVyCvkaXRryxtKc
+431,194807774361749,Europe,Latvia,Riga,Riga,56.952,24.1243,AiBEt9kE8yZ4CnaLfTCGMp7Fg2wCtqhPTfvJ8D3zrLfu
+432,901007897171154,Europe,Germany,Adorf,Adorf,50.3201,12.2599,AiDoLWFKzNxSXKeZ4zym2TEPkg6F4kQ3YBA8WhANVPEq
+433,1067963739545947,North America,United States,Allegheny,Allegheny,40.4828,-80.0367,AicQr2zCWBLiBwt2r6o7iTemmtyE7q5pTKyuuupbXEQA
+434,198607553622042,North America,United States,San Jose,San Jose,37.3387,-121.885,AmhQFcGvH2hjkucP78rn6GMKSbstYwyFpCDVKZUwBGrG
+435,78463112709766,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,AmjX7CerZbHrU814UeBp2gJC7gANNG3KrP4c3RyD7TSD
+436,300587273567696,Asia,Japan,Tokyo,Tokyo,35.6191,139.751,AoB1wTR7RYHMS6dEDzQ7UvHPNkNoDXbMjBhPBG5Vbu8v
+437,113258340264114,Europe,Norway,Oslo,Oslo,59.9158,10.8458,ArMBx6veRq33ffEP9sxHafiPRgrtzww4XvbwZbSMfXiM
+438,224144176901872,Europe,The Netherlands,Rotterdam,Rotterdam,51.8926,4.42053,AsMpvJ3DZ2Ydu1WTRMAyMH4QjSLiUG39rKzfzvtE1bWr
+439,372256494804403,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,AurseT3W3tk1dATBWAXtWR6oubBgECqintfcvP74teU3
+440,133558565521169,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,Av8EnYrPBnSJHK5e2wmTdnCpSy7nzmBgyFaUKSyLnBfe
+441,2500000939665440,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,Aw5wEMXhbygFLR7jHtHpih8QvxVBGAMTqsQ2SjWPk1ex
+442,199846260371673,North America,Canada,Montreal,Montreal,45.5029,-73.5723,AwcMVMvmT1aCETVYV42WE1cSMCyNp4vZqVjLsvs6dM4o
+443,6950724908717033,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,Awes4Tr6TX8JDzEhCZY2QVNimT6iD1zWHzf1vNyGvpLM
+444,56969001545961,North America,United States,Atlanta,Atlanta,33.8677,-84.4645,B94PGWcxE9iEDov8sZobTkqEY96Yb5gfcsYWSWpQxh6S
+445,97687180132610,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,BCJN2vZFAHDYmufBDcbD5UAQHSyerXfc6UQkgX3mSWuh
+446,223626414881303,North America,United States,Ashburn,Ashburn,39.015,-77.4585,BCeczqpTRPigndHVJu1KEzno1Uhb4hjrE7ttmAndrV1p
+447,125669257119654,North America,United States,Newark,Newark,40.7351,-74.1739,BEsnodYCgiGB6MjzxGJoVM6iNhyM3ndEfNuSd7fRHUTG
+448,778002760336902,Europe,United Kingdom,London,London,51.5128,-0.09184,BFmqBsaGjeYA7gHpReKmnVkRyhqiMmHoR9ttv1crWmzy
+449,94289841394505,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,BJvrWSfonXnS2Km8iA9KLY6D6vS3GcsaUwUNPFBumTca
+450,50902876313102,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,BLUE2Kp8gexWu6MPSBYuZepSx43gLMkAG5XCFdCiXR98
+451,140431240856930,Europe,The Netherlands,Rotterdam,Rotterdam,51.8926,4.42053,BNtHBLo1L2vAG7PBQ6mJvWz7GqVPxBnioXsY2Gjtubrg
+452,167889724375111,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,BPKAfGkkzF5u1QRjjB1nWYYbPMUCMPJe1xZPmwEMNMCT
+453,88215367614961,North America,United States,Chicago,Chicago,41.8781,-87.6298,BR1aTt4ZZUCwWJDkSYf1hqkYJjo7Mb7Ar8iVTkeSwUB8
+454,139236663776454,South America,Brazil,Montes Claros,Montes Claros,-17.9302,-43.7908,BRAZAtTTzR2Es8c98hJvcngerTEyRGSdgkHU59n4A6GT
+455,103846549404904,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,BSGMRbK97DcgLe4u4kfNQnmTVZGVnwdtKQBJqWRBTZxU
+456,2502392141874190,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,BSVckjdW2f8kcXPGcrPPtV9kUDBZ8w8PjrrGVnxgEdwq
+457,215794490052053,Asia,Singapore,Singapore,Singapore,1.27892,103.854,BTGPbq4KuFENn4CKuaKGqkaDd3TJD3TEgtMjSrsZnMLb
+458,36391756057951,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,BULKzVM41WAyQZfL34vxqdsYwEYH9mJAJyzRS4xraf8b
+459,1937410076641576,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,BUv44cVtsdvU9z2BfFGk6s5JZZWrmVnq5qCaii5ARyyB
+460,224642893946401,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,BVHwHvRNwt8eM1x7cmfrEdhrbZAdWiFe9FnEFGhGuUTR
+461,40410186121452,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,BVSKp2GfzkNaBGtpspsfxr4eYYSGCtSC8j9x1NsX16qG
+462,209941488079957,North America,United States,Chicago,Chicago,41.8781,-87.6298,BeSovDCzhEAfgwDyXBuhmCFKsu5WQ3PaX61GEfteNzXM
+463,635577398245671,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,BeaCHioStqCEFDFxKwAEzyrUPYxqnBPhJ98gDKeEiTPb
+464,97553348764184,North America,United States,Los Angeles,Los Angeles,34.0978,-118.349,BerADEqg5CaTB46FnbbnzyaeCHsKUAuWbdunRjQEiCHi
+465,82359313088741,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1013,8.62643,BhNnboEZb3mKkVADMH11cYGWCqefAfmhzx5rU4eRTKGY
+466,413405315062455,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,Bi9vzmxLRWRNMsVh4ECBnitNZapUmQu3W8FZdJtfSZ8f
+467,786182028488791,North America,United States,Los Angeles,Los Angeles,34.0549,-118.243,BkoS26vBuaXnSowACdChi4WKid8UwmuPNhEJWa8KsLHd
+468,246134384572366,North America,United States,Staten Island,Staten Island,40.6032,-74.1819,BoNKmNCGvoHS4CkKvYRnF21iEpUP827pZjhFGdA4t5as
+469,3994069634073341,Europe,United Kingdom,London,London,51.5134,-0.0890675,BtsmiEEvnSuUnKxqXj2PZRYpPJAc7C34mGz8gtJ1DAaH
+470,97419721580194,Europe,Germany,Hattersheim am Main,Hattersheim am Main,50.0696,8.48723,BuonuQoAR74GoMwCFhxKWVWWSGGt2wfbNmQ3cizaJ97G
+471,99830617304851,Asia,Japan,Tokyo,Tokyo,35.694,139.754,BxkAkLR2W3agWtjMXBNvhxmB8vsn7zhjNQcyfost99KY
+472,93772677339492,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,By8MseMKtZQQaQjMHJiyetmc5AC8RZZv8C2ss33ktrHt
+473,1002143004735554,North America,United States,New York,New York,40.7128,-74.006,C1ocKDYMCm2ooWptMMnpd5VEB2Nx4UMJgRuYofysyzcA
+474,830095455046901,Europe,Germany,Limburg an der Lahn,Limburg an der Lahn,50.3986,8.07958,C7NL6J5xomARQB2D6msN9ntLy91ykCLpjvPHmzTUJLbY
+475,9122521513691703,Europe,Germany,Limburg an der Lahn,Limburg an der Lahn,50.3986,8.07958,C8Bey3LKVJHVqN6xPTeW8WJfUgFQAeGNBpT4Rp99JP1k
+476,78942043660814,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,CJFQNDPydtX4eL6TsgWS1hKxjh8xpJQXgkLTvkCBL4g2
+477,145602718261355,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,CLsFr1KZVbAyz16iFpwg2e4hiekR1unpwyxfNdjBMaoE
+478,1460465806312193,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,CMPSSdrTnRQBiBGTyFpdCc3VMNuLWYWaSkE8Zh5z6gbd
+479,2364728947201471,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,CQdLgwkmmHF8DE6t4sguXMTXWDxq3oLh3xfekDTmow12
+480,12329899085102,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,CRNyGD7xNPThLjNviGdxoAiHpQXZKx3UeyCfrxnmTi8r
+481,152467975520994,Asia,Singapore,Singapore,Singapore,1.35208,103.82,CTwsruptUccEtZGNxBDbuusHYxkBX3P6ndrxVjSG213y
+482,54591193169206,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,CVGwNaC1FaG95hRBHUuieDLyQU2hJuGhPduu2cMyHnw6
+483,185877691410578,Europe,Romania,Bucharest,Bucharest,44.4268,26.1025,CVRr5oHCAAooVbYze7CvXtRp4FUtkMCSqBZU7MVu8v8e
+484,388389470585061,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,CVvaeDPR2o7P1eawG5c9TPFLzSXAewwPovPmREaEL4Cm
+485,1312021841333737,Europe,Germany,Adorf,Adorf,50.3201,12.2599,CW9C7HBwAMgqNdXkNgFg9Ujr3edR2Ab9ymEuQnVacd1A
+486,178161196265592,North America,United States,Chicago,Chicago,41.8781,-87.6298,CZanBzZHFzrGY5qKzaX3CNhJ5smHEMTWFFnoeUi4J6dr
+487,110582442849431,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,CeJjdkRwfqYjrb7ZgKgqTurxx88H6kZyRadJwNJBcQwC
+488,377453186711349,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,Certusm1sa411sMpV9FPqU5dXAYhmmhygvxJ23S6hJ24
+489,1694048164803167,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,ChorusmmK7i1AxXeiTtQgQZhQNiXYU84ULeaYF1EH15n
+490,52686646333710,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,CjmXSapt1ouz3CZzgkRJckBEwMSo5fVdVrizLeRscwYD
+491,1623354765031942,Europe,The Netherlands,Rotterdam,Rotterdam,51.8926,4.42053,CoG8d9Fp2TFJRkAmrPMiPsGhQWHzdTTVoegEp9svRgmJ
+492,464963403636145,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,Cogent51kHgGLHr7zpkpRjGYFXM57LgjHjDdqXd4ypdA
+493,114434924887717,North America,United States,Salt Lake City,Salt Lake City,40.7687,-111.886,CpNnGGhgVATJAbzHUXdrcGfpPiGuZyPka4QUmH7YgavX
+494,92716615518846,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,CpgSfd6QUoBw1267rTtJoZhELqC5q7isKLojBifSbNEE
+495,168822339592423,Europe,Norway,Oslo,Oslo,59.9162,10.8464,CtvdyHYt8cMuGVHFarV2RADfoCdnrbd8e9jAsB225uMW
+496,77380947163334,Asia,Singapore,Singapore,Singapore,1.27892,103.854,CtzN7ysR5rX69qd168Aosbuc83mPozhi81bEHbG7ecNP
+497,494923836723486,Europe,Slovakia,Bratislava,Bratislava,48.1204,17.1186,Cu9Ls6dsTL6cxFHZdStHwVSh1uy2ynXz8qPJMS5FRq86
+498,58244122173853,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,CuStTdKU5nWev5YKxMHyFjiHYG2CnjZ3rrPa8r1G2hTw
+499,1057216265600373,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,CwyVpfmfSiMeCexi3JgUNvaiDfYN14cLDjzT99zcBuD2
+500,70618364239573,Europe,France,Wattrelos,Wattrelos,50.7012,3.21501,D1A4F2yh38JLQExKjDiCi4G2tCMwj93c3sikseSSePKe
+501,331625754321681,Asia,Singapore,Singapore,Singapore,1.29645,103.791,D1Vbgkrhp1TmLGhfUD1urRMx5Ntz9AqQpgdX8DR8QMC1
+502,317253830921233,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,D2RV1q6FgePVVjrMa7AMzVbvvAeg5oS7TAV7qdNKSDsX
+503,75642198543597,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,D3htsc6iRQJLqCNWcC2xcZgUuvcd1JT8zoYNqraNcTQz
+504,7134800316596,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93535,D4KUs6wFY8qh7H1euCoCCpRMh6841cskzzfNcjmGBt6e
+505,124949439283782,Asia,Japan,Osaka,Osaka,34.6934,135.533,D4r6Rcua2L7nHHhdaiZe2k2bTfPg2WQqcNYpG6bugvCG
+506,91850018658421,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,D8xKNftHzFcCekENuTEcFC1eoL9y8wNHEg4Q5z57KK4e
+507,41559916459,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,D9JLbvVE2yNVJF7RWmP8X9i3Ds7jAAiu4W1faL2WpzxA
+508,92305573251773,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,DCKyEmMENQMtLXgbmUoHRmgP9XdJ9HsR5WxrKnSDCzKA
+509,157995496386670,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,DDnAqxJVFo2GVTujibHt5cjevHMSE9bo8HJaydHoshdp
+510,68256551757255,Europe,United Kingdom,London,London,51.5072,-0.127586,DEU4agzdUCA5oZ1QSLxCyZb1smvdu5j1NXXsK2r823Uu
+511,391944105943712,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,DF1owXYZ1fk5vWyHJ8s1cJeAozgkqsi1JUVqvktqrpwd
+512,304384136678942,Asia,Japan,Tokyo,Tokyo,35.6191,139.751,DHbQA53X3GeSjLHthnEvCe4iVRDSBhjdnnjzazRevrSR
+513,1938453327796699,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,DNVZMSqeRH18Xa4MCTrb1MndNf3Npg4MEwqswo23eWkf
+514,268726486430825,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,DP9SwUE9Wi4NijWxgKDmmVsqGtQ597AKKmDBwzpt8GgZ
+515,110816805777439,Europe,The Netherlands,Emmen,Emmen,52.7907,6.9031400000000005,DP9iBgK9c7tJYb83KhxQMFNc1LXYu7nE7EhWpEzQnjmg
+516,11618887208836578,North America,United States,Ashburn,Ashburn,39.0438,-77.4874,DRpbCBMxVnDK7maPM5tGv6MvB3v1sRMC86PZ8okm21hy
+517,754578018256,Asia,Singapore,Singapore,Singapore,1.27994,103.849,DSRVdh9PQaqAcFtMCbJhyD4yMD5H2EeHNzdbqWctRY4E
+518,2500000992171680,Asia,Japan,Tokyo,Tokyo,35.6522,139.791,DUND26mEDfFeaPsVof3YvbXDRvpuQX7HMUJrLgEWzYw4
+519,213772369675906,Europe,Austria,Vienna,Vienna,48.2081,16.3713,DViARWAWKkxAzp4UCgbw5B9pLSrBY3PaztFErcwgVUKX
+520,1246429295440184,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,DcTPJqPNrTLv3te1c9ctA9H194x6DsaPA4ChuSEv7KPZ
+521,175259796725921,Asia,Singapore,Singapore,Singapore,1.35208,103.82,DeXsDvvZzKhVux4YfDFE6p4acJLGzr8yKt5pSTjzZB8t
+522,52716963084708,Europe,Germany,Ottobrunn,Ottobrunn,48.0749,11.6529,DeepM3FDWaAb7o53rvyZk5YvHLG3FvDiVXJLRY78z51p
+523,97237044507881,South America,Brazil,São Paulo,São Paulo,-23.5558,-46.6396,DefiihS7gLkj6xLjjhcr87bFuwpVVNYpeNBaBeFe56CY
+524,1148428985376528,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93535,Df16xM2XWzTXEGYxFBXtwXRhCdE6hwBbxS162TyS4r65
+525,49387417183336,Europe,Russia,Novosibirsk,Novosibirsk,54.9833,82.8964,DiFeTctQSaNczJNmZ5121kYqLaBe9wDpM9sjCzTELJLE
+526,439852971113461,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,DidkDYa64DEMx97P4iahDwsWtgUTnLiEhHSMUbQGihi5
+527,268578440376469,North America,United States,Piscataway,Piscataway,40.55,-74.4758,Diman2GphWLwECE3swjrAEAJniezpYLxK1edUydiDZau
+528,111103189838173,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,DnQBmTJyLbBMgJYQLJDqJz25AJModNkyexL5LdVRGnG4
+529,2488792100309747,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,DrifTrN923QaouP89UxkQzFGbumKPCnfkNYQRwmZxatz
+530,73023879577206,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1113,8.71743,DupN8puwoPdFo9EYm8AXemEn9cMsore1QmZzfPaxyUG4
+531,10148857503754340,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,E1r4Psq84tHfQ6aPTvvDka4U3u8zPVD7gEUrH25RdxHL
+532,1506731486643890,Europe,Germany,Limburg an der Lahn,Limburg an der Lahn,50.3986,8.07958,E3mDbFMr8yZcCAZx5wPUFCRmLX31u8Nnj4jPoPc54h3F
+533,146319504231290,Asia,Hong Kong,Tsuen Wan,Tsuen Wan,22.3699,114.114,E99w1XfS4UNM1xUKXWEuDmj8Mduy7u65jm2NCULTspSV
+534,119100582441105,Asia,Japan,Tokyo,Tokyo,35.694,139.754,E9hD3ikumJx1GVswDjnpCt6Uu4WG5mz1PDWCqdE5uhmo
+535,89990642458327,North America,United States,Chicago,Chicago,41.8781,-87.6298,EATpCzQNs8BzZh1mx1hXMAJm3o1MLXakTXr4UEmcsY7f
+536,112231354974368,North America,United States,Los Angeles,Los Angeles,34.0653,-118.244,EAW9vxqogvdPNapq7QTDpiVTHK6o7begUhPVnf854VTc
+537,106031475209351,North America,United States,Salt Lake City,Salt Lake City,40.7687,-111.886,EBk678aQvc3cUkfGyoehfw21JQfJXjmWuBeopYc89RSV
+538,238359596601356,North America,United States,New York,New York,40.7128,-74.006,ECZx4Dfyn2o55KTYbM9r3Dt4VZRcrdfdrst7sUbWgrdU
+539,168905375261632,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,EN5F2BU5juUEWr9zRNNqKuQMi9zBUY1YLPHV5EyMrvnW
+540,132374569809624,Europe,The Netherlands,Amsterdam,Amsterdam,52.3403,4.87404,EPFZFVrXuveEQar9LaEkt5kDRPMnbvK54qu5FwCxpkcy
+541,279337612053707,Europe,Poland,Warsaw,Warsaw,52.2026,20.9397,EQhTjikb1L2jvxsCaSW2o2TuRXh4Do6HzBEWCxpeM44W
+542,244874105007323,Europe,The Netherlands,Haarlem,Haarlem,52.3947,4.66399,ETcW7iuVraMKLMJayNCCsr9bLvKrJPDczy1CMVMPmXTc
+543,388882135018158,Asia,Singapore,Singapore,Singapore,1.35208,103.82,EUDis6LJeJzDHTEBgfHGQyjHp63XZkGkx4E69xunC2Ej
+544,170787414303798,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,Ed9WjPnZfAXsPttcqxMwj94qsuXVRyBsyXnDkxFva2Zv
+545,748577067600882,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,EdFUcP2f6j9iBg5BqsgJn3WDr1JieiKCo41hZ5Zrsk6w
+546,114478268626710,Europe,The Netherlands,Haarlem,Haarlem,52.3947,4.66399,EdGevanA2MZsDpxDXK6b36FH7RCcTuDZZRcc6MEyE9hy
+547,762001767621,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,EdfKqTQBwHH4fnLQx2ewkkH2mGJR8tiYbjBd2GufKeWg
+548,184813248996508,North America,United States,Atlanta,Atlanta,33.776,-84.4211,Ee8dX3qtwrDRnxYK6NGQfmMeKT3Qpp2QZHpxiAiw23W9
+549,282854870566697,Europe,Ireland,Walkinstown,Walkinstown,53.3218,-6.35641,EfPYQ4BUMiKa6736qqrtnCBGkUSRDGSr1WvtyUgWHuyp
+550,4131173482745025,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,EkvdKhULbMFqjKBKotAzGi3kwMvMpYNDKJXXQQmi6C1f
+551,8082522228509911,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,EvnRmnMrd69kFdbLMxWkTn1icZ7DCceRhvmb2SJXqDo4
+552,9214748721249,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,Ex1AxFCipXGfSxgvXPPT3nPQUARddCduHwKR6jHiXAaT
+553,98737127893553,Asia,Singapore,Singapore,Singapore,1.27892,103.854,ExCHWgfeJyKRzpfryiQn4W6aYaWhbSAEnsoUnBGNqjWD
+554,127360489354,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,Ey2p1waEg4fm4tCzDPiqaUQ3U4bTU8kqtihqhpYTFK3g
+555,155121781878959,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,Ey3DkEVbfBxfWmkTsG7Hqj7jshYf5Zx9H8462Zjjkykf
+556,166550404478538,North America,Mexico,Colón,Colón,20.7835,-100.044,EydLxzdWfD434DDxZYXkTcajvK5VKH7p6CofEDCRUkJ4
+557,100125574079201,North America,United States,Chicago,Chicago,41.8833,-87.6324,F6kVwubXEfZZo6e4Kozrtg7WoWk5wTRmrC8pwoxSLa7S
+558,285707806893200,Asia,Singapore,Singapore,Singapore,1.2954400000000001,103.79,FACb6bbTDRBHCK999V8ox8jga5JBnt1r3vvzmAYAMv2o
+559,4044149285511146,Europe,Ireland,Walkinstown,Walkinstown,53.3218,-6.35641,FBKFWadXZJahGtFitAsBvbqh5968gLY7dMBBJUoUjeNi
+560,1928393914791340,Europe,United Kingdom,London,London,51.5134,-0.0890675,FBbqKvwLfKGZrKrfSbPJz4ymQ7zMarhRyZtu1RBkSe89
+561,184251898020964,Europe,France,Strasbourg,Strasbourg,48.5734,7.75211,FCWkGAHDWK41ANjiaoPudkCZRkvTecaEkoZQugezUnpr
+562,462006023858679,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,FLwV8tm3pL8pZj6d927VASzPrgW51Gf4nRJuTewrfega
+563,3302409839267431,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,FNKgX9dYUhYQFRTM9bkeKoRpsyEtZGNMxbdQLDzfqB8a
+564,281765625809785,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,FNTPSUuRpDoJx1hwFmB5ncNLLMX42aE83P4hsFYUfNRL
+565,10217604308927,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,FWD1aVC1U1zVYpLde4buhGkcNzFTVZPikPFYizMc4RGh
+566,299952644082830,Asia,Japan,Tokyo,Tokyo,35.6191,139.751,FWYdkG9FeeVWRjfKVi2n65BF74wy5CBo8v3tYqQjakf4
+567,1153897681529411,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,FWwwP9tNttSy9dJFxwf6ebXWfc6VJXqFNMTccrMiLFTH
+568,2409418943075628,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,FbYX2uN573G5WsgiPdHU6fS5PNUyjdXfGfpZNkYUuT4k
+569,4339455123637118,Asia,Singapore,Singapore,Singapore,1.35208,103.82,Fc6NNdS2j3EmrWbU6Uqt6wsKB5ef72NjaWfNxKYbULGD
+570,15961737204254138,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,Fd7btgySsrjuo25CJCj7oE7VPMyezDhnx7pZkj2v69Nk
+571,146775980254206,Europe,Poland,Warsaw,Warsaw,52.1783,21.0602,FdH9QEQBxPQfaF2JpcjgdfcMnDb7rjZkCDRCWLRjTQwj
+572,1497717120,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,FhFB8MAj5Kzxo2aUKnnAXGWxQRhfe1Nfrf5gTReQ1evD
+573,131024105395269,Europe,Russia,St Petersburg,St Petersburg,59.9311,30.3609,FjYEr2UCeFzNfAKiFrbhG34Zv8LxbmfHYAFhAfc7SLQL
+574,60715650268600,Europe,Germany,Falkenstein,Falkenstein,50.4754,12.3683,FoigPJ6kL6Gth5Er6t9d1Nkh96Skadqw63Ciyjxc1f8H
+575,121518449178353,Europe,Ukraine,Mykolaiv,Mykolaiv,46.9733,32.0636,FphFJA451qptiGyCeCN3xvrDi8cApGAnyR5vw2KxxQ1q
+576,1517782544379,North America,United States,New York,New York,40.7128,-74.006,FsEq1UFSucxyyYcHKYSt4RjaUzBVL4eG7vuCrGz9qY2W
+577,228432057594116,Europe,The Netherlands,Emmen,Emmen,52.7907,6.9031400000000005,FwnWx7x99rGwLmipzz8ii15NqcHkKRo2oS1Y7j6LivgZ
+578,81438060617150,Europe,The Netherlands,Haarlem,Haarlem,52.3947,4.66399,Fy7RCjDdFLG8wLn7TBKbccaKwYX1FetdSoVDREdUHf5o
+579,72579022197282,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,FyLVPAKkgdAy8Gn9jnFYN5yjC1ubQWRkw2EHt2UnC8uA
+580,344830768911240,Asia,Hong Kong,Tsuen Wan,Tsuen Wan,22.3699,114.114,FyrwfMaomErzqrFUXMjCJ7mA4u81DsiDdrzC3MJD6d4j
+581,1881605315279939,Asia,Singapore,Singapore,Singapore,1.29645,103.791,FzQqaDStQQHs52YKeCnDovwSqvyZBCgs2kJcmvoFZwaS
+582,66855025748115,Asia,Singapore,Singapore,Singapore,1.27892,103.854,G1eAmANVWf6ZeoxG4aMbS1APauyEDHqLxHFytzk5hZqN
+583,909387187566406,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,G2TBEh2ahNGS9tGnuBNyDduNjyfUtGhMcssgRb8b6KfH
+584,1324632001000000,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,G3a3iYZKNLbivothF3twqcaTCEvoPb9uJ2bFc9DNKkBQ
+585,90402583452419,North America,United States,Elk Grove Village,Elk Grove Village,42.0114,-88.0021,G4GT8z4AKWNoy3x6nuzxW83UfFXLXzrwn7DZQt4GvWdU
+586,138301038246892,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93535,G8kUFxhR7eSmSyAtVYEAyhvkBKdR49n7d8BKqpBo55kJ
+587,532858155126495,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,G9vCpJUUSpEm4zPwzSNpDmZ8MGwLEbiSLV59EBzCGvzM
+588,3292959172986551,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,GBQ2GvTzmjXMu97dr7WUnLKYTNim1aoZsYS53KYXAAAA
+589,801977722366467,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1113,8.71743,GEM1N1UE3C8BB8EaaEPrcFvT3iLMVrurknjW5AYjUReR
+590,14167600675227,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,GEqtKWb5qD39xvBXM2GMxuWvvqQS1wwEXThB1frA4iZH
+591,165711803234718,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,GFXVa19rX6iwfs3sLS5UvX9Exu2usRsG4V5MRMDRo23V
+592,148844673891127,Europe,France,Strasbourg,Strasbourg,48.5734,7.75211,GGX3BEoZDqjxcw4AbCdu62ZTMrkpSgmPt81oP2mVuZNS
+593,109451119268185,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,GHQsq6bAdgooi998uKhwdzFubsJ7R3SuhTE9gJ83gctU
+594,95843695839043,North America,United States,Miami,Miami,25.8128,-80.2377,GQiWnDYrzHMALWG9avt5FCu1wisAQHjGY5ve7GMBiPEe
+595,2502396555572177,Asia,Japan,Tokyo,Tokyo,35.6191,139.751,GQzMeEMwAR44ugoNCifTb5NdRKos1GduDUPeNh6AgV46
+596,545438232887076,Asia,Singapore,Singapore,Singapore,1.35208,103.82,GREEDkgav1ox1jYyd9Anv6exLqKV2vYnxMw5prGwmNKc
+597,2502416693398342,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,GSTampk6BJRKSDkzhaMM49R7qRx98MTPYYWvKbp83XKc
+598,81594638807028,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,GWJyUxzcVwRRtpLuLiu1mpiUQsZ4onYFAYfCjQnuLmz5
+599,1443866072040883,Asia,Japan,Tokyo,Tokyo,35.6191,139.751,GYx8kpp7SsRwtQEEsGQjAxb4hFMMmT91kFJuDeky3YGQ
+600,191391248556271,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1109,8.68213,GiYSnFRrXrmkJMC54A1j3K4xT6ZMfx1NSThEe5X2WpDe
+601,88173444402867,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93525,GkFT5nmcFVmJiLwuE98PjdF3LReMeq4WbejFHfwrnsgw
+602,168913811770627,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,GmCxjmjKZoaKN1DKunbYq8RCYib94Nm3sHyncFfofaF5
+603,4367333792073860,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,GnC339vkyXRm1jRX69dt9mapPPu2LbzXfSDoxc91qta6
+604,2435520796696593,Europe,The Netherlands,Amsterdam,Amsterdam,52.3676,4.90414,GoeW4aFK4dGoekJySgUynWDxBZiQJqm8GDAF4H53tDK9
+605,503024093193540,North America,United States,Newark,Newark,40.7351,-74.1739,Gv9gguvrAkgQtB5g5a3Un7trcHCxLYsk8vSojLmQMsWV
+606,93813088115995,Asia,Singapore,Singapore,Singapore,1.27892,103.854,GvfaiJUhNCRZGVGumsEF1eHDb8JpAeFAyHSrTifyhrbt
+607,168936046026183,Europe,The Netherlands,Purmerend,Purmerend,52.5048,4.95658,GwHH8ciFhR8vejWCqmg8FWZUCNtubPY2esALvy5tBvji
+608,435267272886364,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,H4te9uzz1c74QeqfhyKeENoTvSseEPm4A3oFXBvqpF8Q
+609,208999410096960,North America,United States,Miami,Miami,25.7617,-80.1918,H9ENbtmy2tWFtAJNmpC8xQtbcr1NTp4FXLdphRaG8L2T
+610,71155675152718,Asia,Singapore,Singapore,Singapore,1.29645,103.791,HDRqPft5ioWZnsV2XgNWpoyg9Js6Lnh6TxMSiDG843KD
+611,11406112182714,Asia,Singapore,Singapore,Singapore,1.29645,103.791,HE2REn7YRhFEghuctv3y1dUEK9aWhw8QQSUpRiHd819r
+612,16534505095128349,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,HEL1USMZKAL2odpNBj2oCjffnFGaYwmbGmyewGv1e2TU
+613,618576320389322,Europe,The Netherlands,Amsterdam,Amsterdam,52.3098,4.93525,HH5dA42XF1HxNk1TRpG6LuKfLViMYNdAz5iWrFM4hWFi
+614,142844166886431,Europe,The Netherlands,Haarlem,Haarlem,52.3947,4.66399,HLXxkmjb47spcmbbKi3UCfZ2qmFY29t8MN562AEmh2Qh
+615,1231348341194609,North America,United States,Chicago,Chicago,41.85,-87.65,HLnodbYkL5PFA8hjAZDkm5pGzV7eLTvcs671AW2L6St9
+616,528657930170758,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1277,8.60768,HM19KBHDJy93DYEJv4iFayMmCbJ1QVAk2EDG6XDgmnJS
+617,179226562603219,Europe,Ukraine,Lviv,Lviv,49.8383,24.0232,HMWXfjaeSHhww1wvdBhqhHVP9v96mFB4LJ9xP2MXbDGH
+618,2178824717154,Europe,Germany,Limburg an der Lahn,Limburg an der Lahn,50.3986,8.07958,HPJ2KUVgRnG889NyfEcUyZkGD1abrZxjZVmsYAjLZU1N
+619,1592423505626537,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,HSDTxfgrqY8ZK88Q5Fx2DdX7zxMDqXgxJKgErTBSLoQJ
+620,258700780359745,Europe,The Netherlands,Emmen,Emmen,52.7907,6.9031400000000005,HTeRsa3gm3CGrizMoCrtWj4uBZ1NKYcGqh8jfBu2u3Jo
+621,119193616499553,Europe,United Kingdom,Slough,Slough,51.5348,-0.626926,HVXXmNKkmDZbZwj74iL2Y9Wu4SyrchBoxAfFYVAktLrG
+622,115965184130,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1995,8.68182,HYGHcNw8ShsQKENtmFggFD1SNJDUQf9S9pJx6spBxEup
+623,910903734841755,Asia,Japan,Tokyo,Tokyo,35.694,139.754,Ha1iade1AH3B12K9SccfWoPdFtQKKQsj2ZyWwxcjqJJU
+624,1156806329638005,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,HaLanfo94ezLc3JZ55qqxr7W3qbe1PprJyv2uEtriEqN
+625,1835665800728540,Europe,The Netherlands,Amsterdam,Amsterdam,52.3734,4.89406,HbidP4hpQdwhkzrxder3x3VNPt6DQnE25gFG46napD2p
+626,303182032450340,North America,Canada,Vancouver,Vancouver,49.2827,-123.121,HcZvwZ83PfjrQDiq3GLHxisTs17aGURs6bJ2LwtmL4qv
+627,194560496664164,Europe,Germany,Ottobrunn,Ottobrunn,48.0749,11.6529,Hj2jzpAp57KyM3SmnYwJbDVrQ8tTWizMon2hhzYzwxet
+628,2182666921629860,Asia,Singapore,Singapore,Singapore,1.29645,103.791,HnfPZDrbJFooiP9vvgWrjx3baXVNAZCgisT58gyMCgML
+629,475650253454069,Europe,Germany,Frankfurt am Main,Frankfurt am Main,50.1248,8.75749,HnrXmm65CyvmSyvwEMjmyHzYjAyhHiHEJ7s1pf6BxTYA
+630,167258473394489,Europe,Sweden,Stockholm,Stockholm,59.3293,18.0686,HnwMGBAw5PxaX56eSYc969MorEy2NzEMPLkmBkdnJmeq
+631,2500001937382560,Europe,Lithuania,Šiauliai,Šiauliai,55.9349,23.3137,HpcB5Qg8Y9E73dUkot5e8HkgAJbExsYeUzniY4bCuKac
+632,204658187350387,North America,United States,Salt Lake City,Salt Lake City,40.7687,-111.886,HrpWeJSYnQVtZe3BKxFCBrAEr8GRCmYUbQev4hoGDBs6
+633,86228676457389,Asia,Japan,Tokyo,Tokyo,35.6764,139.65,Hu7pi2Xg5Kav8vSAUUr5CCZaEmMCzT6FgCTpueu3oBtW
+634,153219539144814,Asia,Hong Kong,Quarry Bay,Quarry Bay,22.2862,114.214,HwN6eoEe9N3kwHi66hpQDBMFPk6ASQGthWKPX5MZmisp
+635,3902482426827225,Europe,United Kingdom,London,London,51.5134,-0.0890675,Hz5aLvpKScNWoe9YZWxBLrQA3qzHJivBGtfciMekk8m5
+636,212367054031603,Europe,Romania,Bucharest,Bucharest,44.4268,26.1025,JC7bH7HSZoDhwggBXtRF31cVt71WiizY2J6YDDQfG5er
+637,4363016496973445,North America,United States,Secaucus,Secaucus,40.788,-74.0546,JD549HsbJHeEKKUrKgg4Fj2iyv2RGjsV7NTZjZUrHybB

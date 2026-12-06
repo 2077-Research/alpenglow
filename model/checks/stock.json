@@ -1,32 +1,31 @@
-[
-  [
-    "smoke-307",
-    "cpp",
-    0.0058
-  ],
-  [
-    "smoke-307",
-    "rust",
-    0.0064
-  ],
-  [
-    "diverse-307",
-    "cpp",
-    0.5982
-  ],
-  [
-    "diverse-307",
-    "rust",
-    0.6125
-  ],
-  [
-    "solana-307",
-    "cpp",
-    0.6363
-  ],
-  [
-    "solana-307",
-    "rust",
-    0.6572
-  ]
-]
+{
+  "reference_sha256": "478a36b1c536a261d05f7e661d521f4e1aa1954ac96d0d31337bd5cb0cf12969",
+  "rosters": {
+    "smoke-307": {
+      "cpp_seconds": 0.0058,
+      "sha256": {
+        "blocks.csv": "175860d101deef83810a3a5d26697228a048551045259b0dcf2f99d67fb54756",
+        "clients.csv": "0c8e7c0aac384793c553c9ea960b25b28088efbaae40c02ac2ecb8c7f73036fd",
+        "consensus.csv": "efd9091ae1c4b6f7854ff25b79b0d2cf0f1b6dc32a559dc35cad6b1eb80b5ca0",
+        "replicas.csv": "48062ce3cadd9755af6413153ceb76292f1eb87f911a52577214c199c1589950"
+      },
+      "rust_seconds": 0.0064
+    },
+    "diverse-307": {
+      "cpp_seconds": 0.5982,
+      "sha256": {
+        "blocks.csv": "0d129208099925ba12af7009d2a53372ac96719db2af52b40fc20e69d4a364a5",
+        "clients.csv": "abc86ce8be92785b96b651ec7025889ad1963df18bc4f1ca31b662e07a2499f0"
+      },
+      "rust_seconds": 0.6125
+    },
+    "solana-307": {
+      "cpp_seconds": 0.6363,
+      "sha256": {
+        "blocks.csv": "a5c9a279210bf3cc960c2bcc514c1c859226fa4e22e6b0397661da0788a41ed4",
+        "clients.csv": "482912ac84a72535046aa9a7e5711215c68a84ce8204c0d9d42a022406f971c0"
+      },
+      "rust_seconds": 0.6572
+    }
+  }
+}

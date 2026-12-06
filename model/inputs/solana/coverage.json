@@ -1,0 +1,69 @@
+{
+  "anchor_window": [
+    1796299200,
+    1796300100
+  ],
+  "client_link_source": "atlas_both",
+  "client_to_observer_km": 130.03,
+  "client_to_observer_us": 2692,
+  "geo_as_of": 1796401835,
+  "links": {
+    "atlas_both": 268958,
+    "atlas_one": 21350,
+    "historical_proxy": 105542,
+    "same_proxy_assumed": 10556,
+    "self": 638
+  },
+  "links_by_region": {
+    "Asia": {
+      "atlas_both": 55580,
+      "atlas_one": 4376,
+      "historical_proxy": 8734,
+      "same_proxy_assumed": 1380,
+      "self": 110
+    },
+    "Europe": {
+      "atlas_both": 149881,
+      "atlas_one": 12616,
+      "historical_proxy": 75145,
+      "same_proxy_assumed": 8240,
+      "self": 386
+    },
+    "North America": {
+      "atlas_both": 59845,
+      "atlas_one": 4085,
+      "historical_proxy": 16718,
+      "same_proxy_assumed": 888,
+      "self": 128
+    },
+    "South America": {
+      "atlas_both": 3652,
+      "atlas_one": 273,
+      "historical_proxy": 4945,
+      "same_proxy_assumed": 48,
+      "self": 14
+    }
+  },
+  "nodes": 638,
+  "observer": 91,
+  "oneway_u32_le_sha256": "ee4f0233182c45fa62e54ff5c065df714a2e4a66deb2f9196424a02e19d0706c",
+  "stake_as_of": 1796402047,
+  "stake_join": {
+    "delinquent": [
+      35,
+      248435177900182
+    ],
+    "included": [
+      638,
+      420132781838087978
+    ]
+  },
+  "status_epoch": 1105,
+  "weighted_pair_share": {
+    "atlas_both": 0.5831552057718206,
+    "atlas_one": 0.06930956792995402,
+    "historical_proxy": 0.29550375561703257,
+    "same_proxy_assumed": 0.04168705841854777,
+    "self": 0.010344412262645075
+  }
+}

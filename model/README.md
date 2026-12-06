@@ -16,4 +16,4 @@ model/target/release/alpenglow-model stock "$n" "$observer" 20000000 25 1 16 1 "
   model/target/example - 1
 ```
 
-The output includes per-block and client receipt timing. The final argument enables replica and consensus traces. The stock comparison in `checks/stock.json` records workstation seconds for identical 16-height C++ and Rust trials. Every emitted file was compared byte for byte, including detailed traces in the four-node control.
+The output includes per-block and client receipt timing. The final argument enables replica and consensus traces. The roster sources and link coverage are under `inputs/diverse/` and `inputs/solana/`. Run `python3 -B model/check_stock.py` to reproduce the stock-output digests. The stock comparison in `checks/stock.json` records workstation seconds for identical 16-height C++ and Rust trials. Every emitted file was compared byte for byte, including detailed traces in the four-node control.

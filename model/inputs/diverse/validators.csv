@@ -1,0 +1,505 @@
+validator,stake,region,country,metro,site,latitude,longitude
+0,1,Europe,Germany,Dusseldorf,153,51.2333,6.7833
+1,1,South America,Ecuador,Quito,254,-0.1807,-78.4678
+2,1,Oceania,Australia,Canberra,218,-35.3075,149.1244
+3,1,Oceania,Australia,Adelaide,105,-34.9333,138.5833
+4,1,Africa,Egypt,Cairo,62,30.0566,31.2262
+5,1,Europe,Ukraine,Kiev,34,50.45,30.5233
+6,1,Africa,South Africa,CapeTown,42,-33.9767,18.4244
+7,1,Asia,Turkey,Bursa,205,40.1833,29.05
+8,1,North America,United States,Albuquerque,142,35.1107,-106.61
+9,1,Asia,Russia,Vladivostok,224,43.1737,132.0065
+10,1,Oceania,United States,Honolulu,151,21.3,-157.8167
+11,1,North America,United States,Cleveland,138,41.6911,-81.3419
+12,1,South America,Suriname,Paramaribo,262,5.852,-55.2038
+13,1,North America,United States,Cincinnati,137,39.1,-84.5167
+14,1,Asia,India,Indore,155,22.7253,75.8655
+15,1,Asia,Vietnam,HoChiMinhCity,232,10.8231,106.6297
+16,1,North America,Puerto Rico,SanJuan,168,18.45,-66.0667
+17,1,Oceania,Australia,Perth,169,-31.9522,115.8589
+18,1,Oceania,Australia,Sydney,107,-33.8683,151.2086
+19,1,Europe,Spain,Madrid,94,40.4,-3.6833
+20,1,Africa,Tanzania,DaresSalaam,115,-6.8,39.2833
+21,1,Asia,Hong Kong,HongKong,72,22.3,114.1667
+22,1,Oceania,Australia,Perth,169,-31.9522,115.8589
+23,1,Europe,Ireland,Dublin,19,53.3478,-6.2597
+24,1,North America,Honduras,LaCeiba,220,15.7703,-86.7919
+25,1,Oceania,Australia,Adelaide,105,-34.9333,138.5833
+26,1,Asia,Pakistan,Lahore,186,31.5497,74.3436
+27,1,North America,Honduras,LaCeiba,220,15.7703,-86.7919
+28,1,Africa,Tanzania,DaresSalaam,115,-6.8,39.2833
+29,1,Oceania,Australia,Canberra,218,-35.3075,149.1244
+30,1,Africa,Nigeria,Lagos,243,6.5244,3.3792
+31,1,North America,United States,Redding,225,40.5865,-122.3917
+32,1,Africa,Tanzania,DaresSalaam,115,-6.8,39.2833
+33,1,Europe,Greece,Thessaloniki,117,40.65,22.9
+34,1,Europe,France,Lyon,240,45.7581,4.7651
+35,1,Asia,Cyprus,Limassol,192,34.6667,33.0333
+36,1,Asia,Israel,Jerusalem,258,31.7683,35.2137
+37,1,South America,Ecuador,Quito,254,-0.1807,-78.4678
+38,1,Oceania,Australia,Adelaide,105,-34.9333,138.5833
+39,1,Oceania,United States,Honolulu,151,21.3,-157.8167
+40,1,South America,Venezuela,Caracas,242,10.4806,-66.9036
+41,1,Africa,Kenya,Nairobi,131,-1.2833,36.8167
+42,1,Oceania,New Zealand,Wellington,139,-41.2865,174.7762
+43,1,Oceania,Australia,Canberra,218,-35.3075,149.1244
+44,1,South America,Brazil,SaoPaulo,125,-23.55,-46.6333
+45,1,Africa,Egypt,Cairo,62,30.0566,31.2262
+46,1,Europe,Austria,Graz,60,47.0703,15.4389
+47,1,South America,Peru,Lima,108,-12.0433,-77.0283
+48,1,Oceania,New Zealand,Wellington,139,-41.2865,174.7762
+49,1,North America,Canada,QuebecCity,249,46.8139,-71.208
+50,1,Asia,China,Hangzhou,84,30.25,120.1667
+51,1,North America,United States,StLouis,90,38.63,-90.2
+52,1,South America,Suriname,Paramaribo,262,5.852,-55.2038
+53,1,South America,Colombia,Medellin,49,6.2457,-75.5822
+54,1,North America,United States,Washington,16,38.9694,-77.3864
+55,1,South America,Peru,Lima,108,-12.0433,-77.0283
+56,1,Europe,Slovakia,Bratislava,147,48.1439,17.1097
+57,1,Oceania,United States,Honolulu,151,21.3,-157.8167
+58,1,Oceania,Australia,Sydney,107,-33.8683,151.2086
+59,1,South America,Chile,Santiago,70,-33.0333,-71.5417
+60,1,Africa,Tanzania,DaresSalaam,115,-6.8,39.2833
+61,1,South America,Brazil,JoaoPessoa,0,-7.0833,-34.8333
+62,1,North America,Guatemala,Guatemala,99,9.0,-79.5
+63,1,South America,Ecuador,Quito,254,-0.1807,-78.4678
+64,1,North America,United States,Pittsburgh,184,40.4397,-79.9764
+65,1,Africa,Morocco,Fez,63,34.0442,-5.0019
+66,1,Asia,Lebanon,Beirut,251,33.8887,35.4698
+67,1,Africa,Uganda,Kampala,118,0.3136,32.5811
+68,1,Europe,Poland,Warsaw,32,52.23,21.0108
+69,1,South America,Colombia,Medellin,49,6.2457,-75.5822
+70,1,South America,Colombia,Bogota,213,4.5981,-74.0758
+71,1,Oceania,United States,Honolulu,151,21.3,-157.8167
+72,1,Asia,Turkey,Istanbul,66,41.0128,28.9744
+73,1,North America,United States,Memphis,231,35.1495,-90.049
+74,1,Africa,Tunisia,Tunis,248,33.8869,9.5375
+75,1,Africa,Algeria,Algiers,241,36.7538,3.0588
+76,1,Europe,Croatia,Zagreb,150,45.8167,15.9833
+77,1,South America,Chile,Santiago,70,-33.0333,-71.5417
+78,1,Europe,Malta,Valletta,246,35.8989,14.5146
+79,1,North America,United States,Atlanta,18,33.7489,-84.3881
+80,1,South America,Brazil,JoaoPessoa,0,-7.0833,-34.8333
+81,1,Asia,Japan,Sapporo,159,43.0667,141.35
+82,1,Europe,Ireland,Carlow,260,52.8365,-6.9341
+83,1,Asia,Hong Kong,HongKong,72,22.3,114.1667
+84,1,North America,Costa Rica,Heredia,74,10.0,-84.1167
+85,1,Oceania,Australia,Adelaide,105,-34.9333,138.5833
+86,1,South America,Suriname,Paramaribo,262,5.852,-55.2038
+87,1,Asia,Philippines,Dagupan,165,16.0333,120.3333
+88,1,Asia,Georgia,Tbilisi,245,41.7141,44.8271
+89,1,Europe,Switzerland,Lugano,211,46.0,8.95
+90,1,Oceania,Australia,Canberra,218,-35.3075,149.1244
+91,1,Africa,Morocco,Fez,63,34.0442,-5.0019
+92,1,North America,United States,Tampa,97,27.9472,-82.4586
+93,1,Asia,Israel,TelAviv,87,32.0833,34.8833
+94,1,Africa,Ghana,Accra,285,5.6037,-0.187
+95,1,South America,Peru,Lima,108,-12.0433,-77.0283
+96,1,North America,Canada,Vancouver,53,49.2505,-123.1119
+97,1,South America,Peru,Lima,108,-12.0433,-77.0283
+98,1,Africa,South Africa,CapeTown,42,-33.9767,18.4244
+99,1,South America,Brazil,SaoPaulo,125,-23.55,-46.6333
+100,1,South America,Venezuela,Caracas,242,10.4806,-66.9036
+101,1,Africa,Tunisia,Tunis,248,33.8869,9.5375
+102,1,Europe,Italy,Rome,190,41.9,12.5
+103,1,Asia,Thailand,Bangkok,64,13.75,100.4833
+104,1,South America,Chile,Santiago,70,-33.0333,-71.5417
+105,1,South America,Ecuador,Quito,254,-0.1807,-78.4678
+106,1,Africa,Ghana,Accra,285,5.6037,-0.187
+107,1,Asia,Taiwan,Taipei,95,25.0333,121.5333
+108,1,South America,Chile,Santiago,70,-33.0333,-71.5417
+109,1,Africa,Algeria,Algiers,241,36.7538,3.0588
+110,1,Asia,Japan,Tokyo,6,35.6833,139.7667
+111,1,Africa,Uganda,Kampala,118,0.3136,32.5811
+112,1,North America,United States,GreenBay,102,44.5192,-88.0197
+113,1,Africa,Tunisia,Tunis,248,33.8869,9.5375
+114,1,South America,Ecuador,Quito,254,-0.1807,-78.4678
+115,1,Europe,Albania,Tirana,193,41.326,19.816
+116,1,Oceania,New Zealand,Auckland,8,-36.8404,174.7399
+117,1,South America,Colombia,Bogota,213,4.5981,-74.0758
+118,1,North America,Canada,Edmonton,103,53.6351,-113.6216
+119,1,Oceania,New Zealand,Christchurch,59,-43.5,172.6
+120,1,Africa,Ghana,Accra,285,5.6037,-0.187
+121,1,South America,Suriname,Paramaribo,262,5.852,-55.2038
+122,1,Oceania,Australia,Brisbane,21,-27.4667,153.0333
+123,1,Africa,Kenya,Nairobi,131,-1.2833,36.8167
+124,1,Africa,South Africa,CapeTown,42,-33.9767,18.4244
+125,1,South America,Brazil,Brasilia,238,-15.7942,-47.8822
+126,1,South America,Brazil,SaoPaulo,125,-23.55,-46.6333
+127,1,Oceania,New Zealand,Wellington,139,-41.2865,174.7762
+128,1,Europe,Slovenia,Ljubljana,28,46.0556,14.5083
+129,1,North America,United States,NewOrleans,140,29.9667,-90.05
+130,1,Asia,United Arab Emirates,Dubai,133,24.95,55.3333
+131,1,Oceania,Australia,Brisbane,21,-27.4667,153.0333
+132,1,South America,Brazil,JoaoPessoa,0,-7.0833,-34.8333
+133,1,Oceania,United States,Honolulu,151,21.3,-157.8167
+134,1,Asia,Israel,TelAviv,87,32.0833,34.8833
+135,1,Africa,South Africa,Johannesburg,175,-26.2044,28.0456
+136,1,Europe,Czech Republic,Prague,3,50.0833,14.4167
+137,1,South America,Brazil,JoaoPessoa,0,-7.0833,-34.8333
+138,1,North America,United States,Brunswick,181,43.9108,-69.9631
+139,1,South America,Colombia,Bogota,213,4.5981,-74.0758
+140,1,Oceania,United States,Honolulu,151,21.3,-157.8167
+141,1,South America,Brazil,Brasilia,238,-15.7942,-47.8822
+142,1,Oceania,Australia,Sydney,107,-33.8683,151.2086
+143,1,Europe,Bulgaria,Varna,69,43.2167,27.9167
+144,1,North America,United States,Baltimore,40,39.2833,-76.6167
+145,1,South America,Colombia,Medellin,49,6.2457,-75.5822
+146,1,South America,Colombia,Bogota,213,4.5981,-74.0758
+147,1,South America,Colombia,Medellin,49,6.2457,-75.5822
+148,1,North America,United States,LosAngeles,37,34.0522,-118.2428
+149,1,Asia,India,Pune,111,18.5236,73.8478
+150,1,South America,Colombia,Bogota,213,4.5981,-74.0758
+151,1,Africa,Ghana,Accra,285,5.6037,-0.187
+152,1,Europe,Greece,Athens,214,37.9667,23.7167
+153,1,Oceania,Australia,Melbourne,1,-37.7833,144.9667
+154,1,Oceania,Australia,Brisbane,21,-27.4667,153.0333
+155,1,Europe,Germany,Munich,210,48.1333,11.5667
+156,1,South America,Chile,Santiago,70,-33.0333,-71.5417
+157,1,Africa,Kenya,Nairobi,131,-1.2833,36.8167
+158,1,Oceania,New Zealand,Auckland,8,-36.8404,174.7399
+159,1,Africa,Egypt,Cairo,62,30.0566,31.2262
+160,1,South America,Brazil,Brasilia,238,-15.7942,-47.8822
+161,1,Asia,Saudi Arabia,Riyadh,116,24.6333,46.7167
+162,1,North America,United States,Portland,82,45.5236,-122.675
+163,1,South America,Brazil,JoaoPessoa,0,-7.0833,-34.8333
+164,1,Asia,Russia,Novosibirsk,176,55.0167,82.9333
+165,1,Africa,Kenya,Nairobi,131,-1.2833,36.8167
+166,1,South America,Colombia,Bogota,213,4.5981,-74.0758
+167,1,North America,United States,Cromwell,233,41.5951,-72.6454
+168,1,Oceania,Australia,Melbourne,1,-37.7833,144.9667
+169,1,Europe,United Kingdom,Manchester,77,53.48,-2.24
+170,1,Oceania,Australia,Perth,169,-31.9522,115.8589
+171,1,Africa,Ghana,Accra,285,5.6037,-0.187
+172,1,North America,United States,Monticello,106,42.2383,-91.1869
+173,1,Europe,Serbia,Nis,160,43.3,21.9
+174,1,Oceania,New Zealand,Wellington,139,-41.2865,174.7762
+175,1,South America,Colombia,Medellin,49,6.2457,-75.5822
+176,1,North America,United States,BerkeleySprings,250,39.627,-78.2272
+177,1,South America,Colombia,Bogota,213,4.5981,-74.0758
+178,1,Asia,Vietnam,Hanoi,65,21.0409,105.7981
+179,1,South America,Ecuador,Quito,254,-0.1807,-78.4678
+180,1,Africa,Tanzania,DaresSalaam,115,-6.8,39.2833
+181,1,Asia,Cyprus,Limassol,192,34.6667,33.0333
+182,1,South America,Ecuador,Quito,254,-0.1807,-78.4678
+183,1,North America,United States,Toledo,136,41.6656,-83.5753
+184,1,Europe,Belgium,Liege,223,50.6326,5.5797
+185,1,South America,Suriname,Paramaribo,262,5.852,-55.2038
+186,1,North America,United States,Chicago,22,41.85,-87.65
+187,1,North America,United States,Austin,143,30.25,-97.75
+188,1,North America,United States,Seattle,24,47.6097,-122.3331
+189,1,Europe,Norway,Oslo,129,59.95,10.75
+190,1,South America,Brazil,Brasilia,238,-15.7942,-47.8822
+191,1,South America,Venezuela,Caracas,242,10.4806,-66.9036
+192,1,Oceania,New Zealand,Christchurch,59,-43.5,172.6
+193,1,Europe,Italy,Palermo,195,38.1167,13.3667
+194,1,Asia,Vietnam,HoChiMinhCity,232,10.8231,106.6297
+195,1,North America,United States,Asheville,110,35.6008,-82.5542
+196,1,Africa,Egypt,Cairo,62,30.0566,31.2262
+197,1,Africa,Nigeria,Lagos,243,6.5244,3.3792
+198,1,Oceania,Australia,Canberra,218,-35.3075,149.1244
+199,1,Asia,Indonesia,Jakarta,57,-6.1333,106.75
+200,1,Africa,South Africa,CapeTown,42,-33.9767,18.4244
+201,1,Europe,Netherlands,Rotterdam,198,51.9167,4.5
+202,1,South America,Suriname,Paramaribo,262,5.852,-55.2038
+203,1,Africa,South Africa,Johannesburg,175,-26.2044,28.0456
+204,1,Asia,India,NewDelhi,46,28.585,77.2
+205,1,Asia,Turkey,Izmir,227,38.4237,27.1428
+206,1,Europe,Hungary,Budapest,47,47.5,19.05
+207,1,South America,Peru,Lima,108,-12.0433,-77.0283
+208,1,North America,Panama,Panama,98,14.6317,-90.5236
+209,1,Asia,Japan,Tokyo,6,35.6833,139.7667
+210,1,Asia,Kazakhstan,Karaganda,174,49.8333,73.1667
+211,1,South America,Argentina,BuenosAires,50,-34.6036,-58.3817
+212,1,Oceania,Australia,Melbourne,1,-37.7833,144.9667
+213,1,North America,United States,Charlotte,78,35.2269,-80.8433
+214,1,Europe,Poland,Gdansk,206,54.35,18.6333
+215,1,South America,Brazil,Brasilia,238,-15.7942,-47.8822
+216,1,South America,Peru,Lima,108,-12.0433,-77.0283
+217,1,South America,Colombia,Medellin,49,6.2457,-75.5822
+218,1,Asia,India,Indore,155,22.7253,75.8655
+219,1,Europe,Switzerland,Zurich,35,47.369,8.538
+220,1,Europe,Netherlands,Amsterdam,7,52.3,4.7
+221,1,Oceania,Australia,Perth,169,-31.9522,115.8589
+222,1,Oceania,Australia,Perth,169,-31.9522,115.8589
+223,1,Asia,China,Zhangjiakou,261,40.7675,114.8863
+224,1,South America,Chile,Santiago,70,-33.0333,-71.5417
+225,1,North America,United States,OklahomaCity,121,35.4822,-97.535
+226,1,Oceania,New Zealand,Wellington,139,-41.2865,174.7762
+227,1,Europe,United Kingdom,Gosport,157,50.7951,-1.1242
+228,1,Asia,China,Shanghai,180,31.2,121.5
+229,1,Oceania,New Zealand,Auckland,8,-36.8404,174.7399
+230,1,Africa,Uganda,Kampala,118,0.3136,32.5811
+231,1,Europe,Norway,Bergen,48,60.38,5.34
+232,1,North America,United States,Roseburg,163,43.2181,-123.3561
+233,1,North America,United States,Miami,15,25.765,-80.2
+234,1,Europe,Germany,Frankfurt,29,50.1167,8.6833
+235,1,North America,United States,Houston,39,29.7631,-95.3631
+236,1,Europe,Switzerland,Basel,236,47.5596,7.5886
+237,1,Africa,Algeria,Algiers,241,36.7538,3.0588
+238,1,Asia,China,Shenzhen,221,22.5431,114.0579
+239,1,Oceania,New Zealand,Auckland,8,-36.8404,174.7399
+240,1,North America,United States,NewYork,13,40.7269,-73.6497
+241,1,North America,United States,Orlando,89,28.5381,-81.3794
+242,1,Asia,Japan,Osaka,119,34.6939,135.5022
+243,1,Africa,Tunisia,Tunis,248,33.8869,9.5375
+244,1,Africa,Morocco,Fez,63,34.0442,-5.0019
+245,1,Asia,India,Chennai,85,13.081,80.274
+246,1,Europe,Netherlands,TheHague,216,52.0833,4.3167
+247,1,Asia,Philippines,Manila,112,14.5833,120.9667
+248,1,Asia,Philippines,Manila,112,14.5833,120.9667
+249,1,South America,Peru,Lima,108,-12.0433,-77.0283
+250,1,South America,Argentina,BuenosAires,50,-34.6036,-58.3817
+251,1,South America,Argentina,BuenosAires,50,-34.6036,-58.3817
+252,1,North America,Canada,Halifax,83,44.65,-63.6
+253,1,Africa,Morocco,Fez,63,34.0442,-5.0019
+254,1,Africa,Uganda,Kampala,118,0.3136,32.5811
+255,1,North America,Canada,Toronto,2,43.6481,-79.4042
+256,1,North America,United States,DesMoines,144,41.5908,-93.6208
+257,1,North America,United States,Dallas,12,32.7828,-96.8039
+258,1,South America,Suriname,Paramaribo,262,5.852,-55.2038
+259,1,Africa,Nigeria,Lagos,243,6.5244,3.3792
+260,1,Africa,South Africa,Johannesburg,175,-26.2044,28.0456
+261,1,Europe,Lithuania,Vilnius,170,54.6833,25.2833
+262,1,Africa,Algeria,Algiers,241,36.7538,3.0588
+263,1,Oceania,Australia,Brisbane,21,-27.4667,153.0333
+264,1,Africa,Tanzania,DaresSalaam,115,-6.8,39.2833
+265,1,Oceania,Australia,Brisbane,21,-27.4667,153.0333
+266,1,North America,United States,SouthBend,101,41.6833,-86.25
+267,1,Europe,United Kingdom,Maidstone,156,51.272,0.529
+268,1,Africa,Nigeria,Lagos,243,6.5244,3.3792
+269,1,Asia,Indonesia,Jakarta,57,-6.1333,106.75
+270,1,Africa,South Africa,Johannesburg,175,-26.2044,28.0456
+271,1,Asia,India,Bangalore,222,12.9716,77.5946
+272,1,Oceania,Australia,Canberra,218,-35.3075,149.1244
+273,1,South America,Brazil,SaoPaulo,125,-23.55,-46.6333
+274,1,North America,United States,KansasCity,55,39.0997,-94.5783
+275,1,Africa,Morocco,Fez,63,34.0442,-5.0019
+276,1,Asia,Saudi Arabia,Riyadh,116,24.6333,46.7167
+277,1,Asia,Kazakhstan,Karaganda,174,49.8333,73.1667
+278,1,South America,Brazil,JoaoPessoa,0,-7.0833,-34.8333
+279,1,Asia,Hong Kong,HongKong,72,22.3,114.1667
+280,1,Oceania,New Zealand,Auckland,8,-36.8404,174.7399
+281,1,Asia,India,Bangalore,222,12.9716,77.5946
+282,1,Africa,South Africa,CapeTown,42,-33.9767,18.4244
+283,1,Oceania,New Zealand,Christchurch,59,-43.5,172.6
+284,1,Europe,United Kingdom,Bristol,228,51.4545,-2.5879
+285,1,North America,Canada,Saskatoon,166,52.1333,-106.6833
+286,1,Oceania,New Zealand,Christchurch,59,-43.5,172.6
+287,1,North America,United States,Albany,145,42.7469,-73.7589
+288,1,Asia,Singapore,Singapore,31,1.3667,103.75
+289,1,Africa,Ghana,Accra,285,5.6037,-0.187
+290,1,Asia,Russia,Novosibirsk,176,55.0167,82.9333
+291,1,South America,Brazil,JoaoPessoa,0,-7.0833,-34.8333
+292,1,Europe,Switzerland,Geneva,161,46.2,6.1
+293,1,South America,Brazil,Brasilia,238,-15.7942,-47.8822
+294,1,Oceania,New Zealand,Auckland,8,-36.8404,174.7399
+295,1,Asia,South Korea,Seoul,113,37.5665,126.978
+296,1,North America,United States,SaltLakeCity,86,40.75,-111.8833
+297,1,South America,Venezuela,Caracas,242,10.4806,-66.9036
+298,1,Oceania,United States,Honolulu,151,21.3,-157.8167
+299,1,Africa,Uganda,Kampala,118,0.3136,32.5811
+300,1,Asia,Malaysia,Malaysia,36,3.1333,101.6833
+301,1,South America,Colombia,Medellin,49,6.2457,-75.5822
+302,1,Europe,Italy,Frosinone,226,41.6577,13.6363
+303,1,Africa,Ghana,Accra,285,5.6037,-0.187
+304,1,Asia,Bangladesh,Dhaka,148,23.7,90.375
+305,1,Oceania,New Zealand,Christchurch,59,-43.5,172.6
+306,1,North America,United States,Buffalo,96,42.8864,-78.8786
+307,1,Africa,Kenya,Nairobi,131,-1.2833,36.8167
+308,1,Oceania,Australia,Adelaide,105,-34.9333,138.5833
+309,1,Oceania,Australia,Sydney,107,-33.8683,151.2086
+310,1,Africa,Morocco,Fez,63,34.0442,-5.0019
+311,1,Asia,Thailand,Bangkok,64,13.75,100.4833
+312,1,North America,United States,Buffalo,96,42.8864,-78.8786
+313,1,North America,United States,LasVegas,79,36.08,-115.1522
+314,1,North America,United States,Philadelphia,68,39.9522,-75.1642
+315,1,South America,Venezuela,Caracas,242,10.4806,-66.9036
+316,1,South America,Argentina,BuenosAires,50,-34.6036,-58.3817
+317,1,Oceania,Australia,Melbourne,1,-37.7833,144.9667
+318,1,Africa,Tunisia,Tunis,248,33.8869,9.5375
+319,1,North America,United States,Raleigh,162,35.7789,-78.8003
+320,1,Africa,Tanzania,DaresSalaam,115,-6.8,39.2833
+321,1,Oceania,Australia,Adelaide,105,-34.9333,138.5833
+322,1,Asia,Turkey,Istanbul,66,41.0128,28.9744
+323,1,Africa,Kenya,Nairobi,131,-1.2833,36.8167
+324,1,Europe,Switzerland,Lausanne,188,46.5198,6.6335
+325,1,South America,Brazil,JoaoPessoa,0,-7.0833,-34.8333
+326,1,Asia,India,NewDelhi,46,28.585,77.2
+327,1,Europe,Latvia,Riga,127,56.9489,24.1064
+328,1,South America,Argentina,BuenosAires,50,-34.6036,-58.3817
+329,1,Africa,South Africa,Johannesburg,175,-26.2044,28.0456
+330,1,North America,United States,Salem,141,42.7883,-71.2008
+331,1,Africa,Tunisia,Tunis,248,33.8869,9.5375
+332,1,Asia,Bangladesh,Dhaka,148,23.7,90.375
+333,1,Europe,Netherlands,Groningen,197,53.2167,6.5667
+334,1,Europe,Italy,Milan,27,45.464,9.1916
+335,1,Africa,Nigeria,Lagos,243,6.5244,3.3792
+336,1,Oceania,Australia,Sydney,107,-33.8683,151.2086
+337,1,Asia,Philippines,Dagupan,165,16.0333,120.3333
+338,1,North America,Costa Rica,Heredia,74,10.0,-84.1167
+339,1,Africa,South Africa,CapeTown,42,-33.9767,18.4244
+340,1,Europe,Denmark,Copenhagen,26,55.675,12.5687
+341,1,Oceania,Australia,Sydney,107,-33.8683,151.2086
+342,1,Oceania,United States,Honolulu,151,21.3,-157.8167
+343,1,Europe,Germany,Nuremberg,158,49.45,11.0833
+344,1,Oceania,Australia,Sydney,107,-33.8683,151.2086
+345,1,North America,United States,Boston,14,42.3583,-71.0603
+346,1,Africa,South Africa,Johannesburg,175,-26.2044,28.0456
+347,1,South America,Colombia,Bogota,213,4.5981,-74.0758
+348,1,North America,United States,Syracuse,235,43.0481,-76.1474
+349,1,Oceania,Australia,Brisbane,21,-27.4667,153.0333
+350,1,Oceania,United States,Honolulu,151,21.3,-157.8167
+351,1,Asia,Pakistan,Lahore,186,31.5497,74.3436
+352,1,Africa,Tanzania,DaresSalaam,115,-6.8,39.2833
+353,1,Asia,Russia,Vladivostok,224,43.1737,132.0065
+354,1,Europe,United Kingdom,Cheltenham,263,51.8994,-2.0783
+355,1,Africa,Uganda,Kampala,118,0.3136,32.5811
+356,1,Europe,Estonia,Tallinn,25,59.4339,24.7549
+357,1,Oceania,Australia,Melbourne,1,-37.7833,144.9667
+358,1,Africa,South Africa,CapeTown,42,-33.9767,18.4244
+359,1,Europe,Germany,Hamburg,203,53.5653,10.0014
+360,1,Europe,France,Strasbourg,185,48.5734,7.7521
+361,1,Asia,South Korea,Seoul,113,37.5665,126.978
+362,1,Asia,Singapore,Singapore,31,1.3667,103.75
+363,1,Oceania,Australia,Melbourne,1,-37.7833,144.9667
+364,1,Europe,Isle of Man,Douglas,291,54.1523,-4.4861
+365,1,Oceania,Australia,Brisbane,21,-27.4667,153.0333
+366,1,Europe,Switzerland,Bern,234,46.948,7.4474
+367,1,Africa,Nigeria,Lagos,243,6.5244,3.3792
+368,1,North America,Mexico,Guadalajara,177,20.667,-103.35
+369,1,Africa,Tunisia,Tunis,248,33.8869,9.5375
+370,1,North America,Canada,Ottawa,256,45.4215,-75.6972
+371,1,Oceania,Australia,Adelaide,105,-34.9333,138.5833
+372,1,North America,United States,Detroit,81,42.3314,-83.0458
+373,1,Asia,India,Pune,111,18.5236,73.8478
+374,1,Europe,Italy,Venice,202,45.6667,12.5333
+375,1,North America,United States,Lincoln,259,40.8258,-96.6852
+376,1,Oceania,Australia,Perth,169,-31.9522,115.8589
+377,1,Oceania,New Zealand,Christchurch,59,-43.5,172.6
+378,1,Asia,China,Zhangjiakou,261,40.7675,114.8863
+379,1,Africa,South Africa,CapeTown,42,-33.9767,18.4244
+380,1,North America,United States,ColoradoSprings,123,38.8633,-104.7919
+381,1,South America,Venezuela,Caracas,242,10.4806,-66.9036
+382,1,North America,United States,Manhattan,114,40.7903,-73.9597
+383,1,Oceania,New Zealand,Christchurch,59,-43.5,172.6
+384,1,Europe,Spain,Barcelona,17,41.3857,2.1699
+385,1,Asia,Turkey,Ankara,201,39.9333,32.8667
+386,1,Europe,Czech Republic,Brno,200,49.2,16.6167
+387,1,South America,Chile,Santiago,70,-33.0333,-71.5417
+388,1,Africa,Algeria,Algiers,241,36.7538,3.0588
+389,1,Africa,Egypt,Cairo,62,30.0566,31.2262
+390,1,Europe,Lithuania,Siauliai,126,55.9333,23.3167
+391,1,North America,United States,Sacramento,93,38.5817,-121.4933
+392,1,Oceania,New Zealand,Auckland,8,-36.8404,174.7399
+393,1,Asia,Turkey,Izmir,227,38.4237,27.1428
+394,1,Africa,Egypt,Cairo,62,30.0566,31.2262
+395,1,Africa,Nigeria,Lagos,243,6.5244,3.3792
+396,1,Asia,Japan,Sapporo,159,43.0667,141.35
+397,1,South America,Argentina,BuenosAires,50,-34.6036,-58.3817
+398,1,North America,United States,Phoenix,38,33.41,-112.07
+399,1,Europe,Germany,Falkenstein,264,50.475,12.365
+400,1,North America,United States,Minneapolis,92,45.5579,-94.1632
+401,1,South America,Ecuador,Quito,254,-0.1807,-78.4678
+402,1,Europe,Kosovo,Pristina,207,42.6667,21.1667
+403,1,Europe,Spain,Valencia,58,39.4767,-0.3744
+404,1,Europe,Portugal,Lisbon,44,38.7,-9.1833
+405,1,Oceania,Australia,Canberra,218,-35.3075,149.1244
+406,1,North America,United States,SanDiego,73,32.7153,-117.1564
+407,1,Oceania,Australia,Sydney,107,-33.8683,151.2086
+408,1,North America,Mexico,Mexico,33,19.4333,-99.1333
+409,1,Asia,Israel,Jerusalem,258,31.7683,35.2137
+410,1,Europe,United Kingdom,Cardiff,191,51.4833,-3.1833
+411,1,Asia,Vietnam,Hanoi,65,21.0409,105.7981
+412,1,Oceania,Australia,Perth,169,-31.9522,115.8589
+413,1,North America,Guatemala,Guatemala,99,9.0,-79.5
+414,1,Asia,Cambodia,PhnomPenh,209,11.55,104.9167
+415,1,South America,Suriname,Paramaribo,262,5.852,-55.2038
+416,1,Africa,Algeria,Algiers,241,36.7538,3.0588
+417,1,Africa,Tunisia,Tunis,248,33.8869,9.5375
+418,1,Europe,Belgium,Antwerp,247,51.2194,4.4025
+419,1,North America,Mexico,Guadalajara,177,20.667,-103.35
+420,1,South America,Venezuela,Caracas,242,10.4806,-66.9036
+421,1,Africa,Ghana,Accra,285,5.6037,-0.187
+422,1,South America,Argentina,BuenosAires,50,-34.6036,-58.3817
+423,1,Asia,China,Hangzhou,84,30.25,120.1667
+424,1,Oceania,New Zealand,Christchurch,59,-43.5,172.6
+425,1,Oceania,Australia,Canberra,218,-35.3075,149.1244
+426,1,Oceania,New Zealand,Wellington,139,-41.2865,174.7762
+427,1,Oceania,New Zealand,Auckland,8,-36.8404,174.7399
+428,1,Asia,Cambodia,PhnomPenh,209,11.55,104.9167
+429,1,Oceania,Australia,Perth,169,-31.9522,115.8589
+430,1,South America,Brazil,SaoPaulo,125,-23.55,-46.6333
+431,1,Europe,United Kingdom,Newcastle,88,54.9833,-1.5833
+432,1,Asia,Taiwan,Taipei,95,25.0333,121.5333
+433,1,Africa,Egypt,Cairo,62,30.0566,31.2262
+434,1,Europe,France,Roubaix,54,50.69,3.1817
+435,1,Europe,Russia,StPetersburg,149,59.95,30.3
+436,1,Asia,Japan,Osaka,119,34.6939,135.5022
+437,1,Asia,Turkey,Ankara,201,39.9333,32.8667
+438,1,Asia,India,Hyderabad,56,17.3667,78.4667
+439,1,Asia,China,Shanghai,180,31.2,121.5
+440,1,Asia,India,Hyderabad,56,17.3667,78.4667
+441,1,South America,Chile,Santiago,70,-33.0333,-71.5417
+442,1,Europe,Luxembourg,Luxembourg,61,49.6833,6.1167
+443,1,North America,United States,SanFrancisco,100,37.775,-122.4183
+444,1,South America,Brazil,Brasilia,238,-15.7942,-47.8822
+445,1,Africa,Algeria,Algiers,241,36.7538,3.0588
+446,1,North America,United States,Knoxville,124,35.9728,-83.9422
+447,1,Africa,Kenya,Nairobi,131,-1.2833,36.8167
+448,1,Oceania,Australia,Perth,169,-31.9522,115.8589
+449,1,North America,Panama,Panama,98,14.6317,-90.5236
+450,1,Oceania,New Zealand,Wellington,139,-41.2865,174.7762
+451,1,Europe,Bulgaria,Sofia,154,42.7,23.3333
+452,1,Oceania,New Zealand,Wellington,139,-41.2865,174.7762
+453,1,Africa,Nigeria,Lagos,243,6.5244,3.3792
+454,1,Asia,China,Shenzhen,221,22.5431,114.0579
+455,1,South America,Brazil,SaoPaulo,125,-23.55,-46.6333
+456,1,Africa,South Africa,Johannesburg,175,-26.2044,28.0456
+457,1,Europe,Russia,Kazan,194,55.7903,49.1347
+458,1,Europe,Czech Republic,Ktis,212,48.9181,14.1239
+459,1,Europe,Iceland,Reykjavik,76,64.1333,-21.9333
+460,1,Europe,Sweden,Gothenburg,164,57.7,11.9667
+461,1,North America,United States,SanJose,23,37.3542,-121.9542
+462,1,Europe,Netherlands,Eindhoven,229,51.4416,5.4697
+463,1,South America,Peru,Lima,108,-12.0433,-77.0283
+464,1,North America,United States,Columbus,80,39.9611,-82.9989
+465,1,South America,Brazil,SaoPaulo,125,-23.55,-46.6333
+466,1,North America,United States,Savannah,239,32.0835,-81.0998
+467,1,Europe,Netherlands,Dronten,196,52.5167,5.7167
+468,1,Asia,Georgia,Tbilisi,245,41.7141,44.8271
+469,1,Oceania,Australia,Sydney,107,-33.8683,151.2086
+470,1,North America,United States,SanAntonio,51,29.4239,-98.4933
+471,1,Oceania,Australia,Melbourne,1,-37.7833,144.9667
+472,1,Europe,Italy,Arezzo,189,43.4733,11.87
+473,1,Europe,France,Paris,4,48.8742,2.347
+474,1,Europe,United Kingdom,Coventry,91,52.4081,-1.5106
+475,1,Europe,United Kingdom,London,11,51.5171,-0.1062
+476,1,North America,United States,Denver,71,39.7392,-104.9842
+477,1,Asia,Vietnam,HoChiMinhCity,232,10.8231,106.6297
+478,1,Europe,Romania,Bucharest,67,44.4167,26.1
+479,1,North America,Canada,Edmonton,103,53.6351,-113.6216
+480,1,Oceania,Australia,Brisbane,21,-27.4667,153.0333
+481,1,Europe,Belgium,Brussels,208,50.85,4.35
+482,1,Asia,India,Chennai,85,13.081,80.274
+483,1,Europe,Belgium,Bruges,43,51.2167,3.233
+484,1,Europe,Sweden,Stockholm,10,59.32,18.09
+485,1,Oceania,Australia,Melbourne,1,-37.7833,144.9667
+486,1,North America,Canada,Winnipeg,135,49.8994,-97.1392
+487,1,Asia,Malaysia,Malaysia,36,3.1333,101.6833
+488,1,Asia,Turkey,Bursa,205,40.1833,29.05
+489,1,North America,United States,Jackson,122,32.2989,-90.1847
+490,1,Europe,Finland,Helsinki,45,60.21,24.66
+491,1,North America,Canada,Montreal,52,45.5081,-73.555
+492,1,Africa,Algeria,Algiers,241,36.7538,3.0588
+493,1,Africa,Morocco,Fez,63,34.0442,-5.0019
+494,1,Asia,United Arab Emirates,Dubai,133,24.95,55.3333
+495,1,Europe,Russia,Moscow,9,55.7517,37.6178
+496,1,Africa,Uganda,Kampala,118,0.3136,32.5811
+497,1,North America,United States,Indianapolis,230,39.7684,-86.1581
+498,1,Oceania,New Zealand,Christchurch,59,-43.5,172.6
+499,1,South America,Argentina,BuenosAires,50,-34.6036,-58.3817
+500,1,Europe,Austria,Vienna,20,48.2088,16.3726
+501,1,Asia,Lebanon,Beirut,251,33.8887,35.4698
+502,1,Oceania,Australia,Adelaide,105,-34.9333,138.5833
+503,1,Africa,Egypt,Cairo,62,30.0566,31.2262
