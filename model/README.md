@@ -23,4 +23,6 @@ The draw offset must start on a four-slot boundary for runs spanning multiple sl
 The output includes per-block and client receipt timing. The final argument enables replica and consensus traces. The roster sources and link coverage are under `inputs/diverse/` and `inputs/solana/`. Run `python3 -B model/check_stock.py` to reproduce the stock-output digests. The stock comparison in `checks/stock.json` records workstation seconds for identical 16-height C++ and Rust trials. Every emitted file was compared byte for byte, including detailed traces in the four-node control.
 
 
+WAN block traces record `executed_ns` when the observer finishes replaying the covered prefix and `checkpoint_ready_ns` when the proposal and the replayed prefix are both available. LAN receipts use a 0.5 ms return leg. Run `python3 -B model/check_trials.py` for the CLI and WAN trace regressions.
+
 For a two-tier check, run `python3 -B model/streaming.py smoke`. It exercises 64 source blocks, 256 certified paired transfers, continuing LAN production, an out-of-order WAN delivery, and a vote gated by local replay. The executable accepts `stock`, `lan` and `wan` roles. The LAN emits `pairs.bin`, which is the WAN input. The driver connects the stages and measures all modes from the same subscriber.

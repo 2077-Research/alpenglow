@@ -8,11 +8,13 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import struct
 import tempfile
 import time
 from unittest.mock import patch
 
 import streaming
+from compare_results import check_wan_blocks, is_wan_block
 from inputs import BINARY, ROOT, load_inputs
 
 def compare(reference):
@@ -45,10 +47,25 @@ def compare(reference):
             new = root / "rust"
             files = sorted(p.relative_to(old) for p in old.rglob("*") if p.is_file())
             assert files == sorted(p.relative_to(new) for p in new.rglob("*") if p.is_file())
+            # Reconstruct the observer's serial replay directly from the C++ LAN deliveries.
+            _, n, observer, _ = inputs
+            pairs = (old/"lan1/pairs.bin").read_bytes()
+            ends = []
+            previous = 0
+            for h in range(heights):
+                arrival, = struct.unpack_from("<q", pairs, 16 * (h * n + observer))
+                previous = max(previous, arrival) + int(slot * streaming.MS) * 25 // 100
+                ends.append(previous)
+            updated = []
             for p in files:
-                if not filecmp.cmp(old/p,new/p,shallow=False):
+                if is_wan_block(p):
+                    batch = int(p.parent.name[3:])
+                    check_wan_blocks((old/p).read_bytes(), (new/p).read_bytes(), ends[batch-1::batch])
+                    updated.append(str(p))
+                elif not filecmp.cmp(old/p,new/p,shallow=False):
                     raise ValueError(f"{name}, {slot} ms, {p} differs")
-            rows[-1]["identical_files"] = len(files)
+            rows[-1]["identical_files"] = len(files) - len(updated)
+            rows[-1]["verified_wan_block_traces"] = updated
             rows[-1]["sha256"] = {str(p):hashlib.sha256((new/p).read_bytes()).hexdigest() for p in files}
     return rows
 
