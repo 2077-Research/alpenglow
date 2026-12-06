@@ -1,3 +1,6 @@
+// Copyright (c) Anza Technology, Inc.
+// SPDX-License-Identifier: Apache-2.0
+
 //! Weighted, honest-chain Votor events from the audited scheduler.
 use super::*;
 use Kind::*;

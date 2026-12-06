@@ -40,13 +40,15 @@ def archive_csv(path, records):
     path.write_bytes(gzip.compress(buf.getvalue().encode(), mtime=0))
 
 
-def execute(work, inputs, role, pace, pct, batch, count, offset, times, pair_input="-", detail=False, tick_ns=TICK):
-    base, n, observer, client_access, draws = inputs
+def execute(work, inputs, role, pace, pct, batch, count, offset, times, pair_input="-", detail=False, tick_ns=TICK, receipt_return_ns=None):
+    base, n, observer, draws = inputs
     dest = work / (role + str(batch))
     dest.mkdir(exist_ok=True)
-    command = [BINARY, role, n, observer, int(pace*MS), pct, batch, count, tick_ns,
-               client_access, base/"weights.txt", base/"matrix.bin", draws, offset,
-               times, dest, pair_input, int(detail)]
+    command = [BINARY, role, n, observer, int(pace*MS), pct, batch, count, tick_ns]
+    if receipt_return_ns is not None:
+        command.append(receipt_return_ns)
+    command.extend([base/"weights.txt", base/"matrix.bin", draws, offset,
+               times, dest, pair_input, int(detail)])
     subprocess.run(list(map(str, command)), check=True)
     return dest
 
@@ -154,8 +156,23 @@ def run(case, tick_ns=TICK):
 
 
 def smoke():
-    work = cache() / "smoke"
-    work.mkdir(parents=True,exist_ok=True)
+    # Validate a fresh run even when a complete smoke trace already exists.
+    with tempfile.TemporaryDirectory(dir=cache()) as tmp:
+        work = Path(tmp) / "trial"
+        work.mkdir()
+        smoke_trial(work)
+        dest = cache() / "smoke"
+        try:
+            work.rename(dest)
+        except OSError as error:
+            if error.errno not in (errno.EEXIST, errno.ENOTEMPTY):
+                raise
+            for path in work.rglob("*"):
+                if path.is_file() and path.read_bytes() != (dest / path.relative_to(work)).read_bytes():
+                    raise ValueError(f"archived smoke output differs: {path.name}") from error
+
+
+def smoke_trial(work):
     times=work/"submissions"
     times.write_text("".join(f"{t}\n" for t in range(0,20000*MS,5*MS)))
     inputs=load_inputs("smoke",307)

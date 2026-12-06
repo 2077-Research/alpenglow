@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Unpack the frozen rosters, link matrices and upstream Rotor draws for one trial."""
 import gzip
 import hashlib
@@ -35,9 +38,9 @@ def load_inputs(name, seed):
         tmp = path.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_bytes(raw)
         tmp.replace(path)
-    return base, info["n"], info["observer"], info["access"], base / "draws"
+    return base, info["n"], info["observer"], base / "draws"
 
 if __name__ == "__main__":
     import sys
-    base, n, obs, access, _ = load_inputs(sys.argv[1], int(sys.argv[2]))
-    print(base, n, obs, access)
+    base, n, obs, _ = load_inputs(sys.argv[1], int(sys.argv[2]))
+    print(base, n, obs)

@@ -10,13 +10,15 @@ Build and run a stock trial from the repository root.
 
 ```bash
 cargo build --release --locked --manifest-path model/Cargo.toml
-read -r base n observer access < <(python3 model/inputs.py diverse 307)
+read -r base n observer < <(python3 model/inputs.py diverse 307)
 mkdir -p model/target/example
 echo 0 > model/target/example/submissions
-model/target/release/alpenglow-model stock "$n" "$observer" 20000000 25 1 16 1 "$access" \
+model/target/release/alpenglow-model stock "$n" "$observer" 20000000 25 1 16 1 \
   "$base/weights.txt" "$base/matrix.bin" "$base/draws" 0 model/target/example/submissions \
   model/target/example - 1
 ```
+
+The draw offset must start on a four-slot boundary for runs spanning multiple slots. Use a fresh output directory for each trial. The return leg from a geographic observer to the client is 0.5 ms plus its one-way route in `client.bin`: 1.000 ms on the equal-stake map and 3.192 ms on the Solana-weighted map. An explicit optional `RECEIPT_RETURN_NS` after `TICK_NS` overrides this return leg. Leader submission and signed leader response paths use the leader's own route.
 
 The output includes per-block and client receipt timing. The final argument enables replica and consensus traces. The roster sources and link coverage are under `inputs/diverse/` and `inputs/solana/`. Run `python3 -B model/check_stock.py` to reproduce the stock-output digests. The stock comparison in `checks/stock.json` records workstation seconds for identical 16-height C++ and Rust trials. Every emitted file was compared byte for byte, including detailed traces in the four-node control.
 

@@ -31,7 +31,7 @@ def compare(reference):
                     inputs = load_inputs(name, seed)
                     def run(role, batch, pairs="-"):
                         return streaming.execute(output, inputs, role, slot,25,batch,heights,0,
-                                                 submissions,pairs,detail,tick)
+                                                 submissions,pairs,detail,tick,receipt_return_ns=0 if variant=="cpp" else None)
                     run("stock", 1)
                     lan = run("lan", 1)
                     for batch in (1,8):

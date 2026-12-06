@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the stock model output against the historical C++ file digests."""
 import hashlib
 import json
@@ -14,9 +17,9 @@ def main():
         times.write_text("".join(f"{i*3000000}\n" for i in range(3000)))
         for roster,case in expected.items():
             name,seed=roster.split("-")
-            base,n,obs,access,draws=load_inputs(name,int(seed))
+            base,n,obs,draws=load_inputs(name,int(seed))
             dest=root/roster
-            command=[ROOT/"target/release/alpenglow-model","stock",n,obs,20000000,25,1,16,1,access,
+            command=[ROOT/"target/release/alpenglow-model","stock",n,obs,20000000,25,1,16,1,
                      base/"weights.txt",base/"matrix.bin",draws,0,times,dest,"-",int(name=="smoke")]
             subprocess.run(list(map(str,command)),check=True)
             actual={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in dest.iterdir()}

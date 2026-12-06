@@ -1,3 +1,6 @@
+// Copyright (c) Anza Technology, Inc.
+// SPDX-License-Identifier: Apache-2.0
+
 //! Sparse pages of nanosecond buckets. Dispatch order is FIFO within a timestamp,
 //! including events scheduled at the current time by a running handler.
 use super::{Event, Time};
