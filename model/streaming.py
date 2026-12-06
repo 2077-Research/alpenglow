@@ -2,6 +2,7 @@
 import argparse
 import bisect
 import csv
+import errno
 import gzip
 import io
 import json
@@ -140,7 +141,15 @@ def run(case, tick_ns=TICK):
         archive_csv(export/"clients.csv.gz",clients)
         archive_csv(export/"blocks.csv.gz",blocks)
         (export/"windows.json").write_text(json.dumps(windows)+"\n")
-        export.rename(dest)
+        try:
+            export.rename(dest)
+        except OSError as error:
+            if error.errno not in (errno.EEXIST, errno.ENOTEMPTY):
+                raise
+            # Two workers can finish the same deterministic trial at the same time.
+            for name in ("blocks.csv.gz", "clients.csv.gz", "windows.json"):
+                if (export / name).read_bytes() != (dest / name).read_bytes():
+                    raise ValueError(f"concurrent exports differ for {key}/{name}") from error
     print(key, flush=True)
 
 
