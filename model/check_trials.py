@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise the model CLI with the frozen four-validator fixture."""
 import csv
 import os

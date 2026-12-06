@@ -1,3 +1,6 @@
+// Copyright (c) Anza Technology, Inc.
+// SPDX-License-Identifier: Apache-2.0
+
 //! Rust port of the multi-slot Alpenglow event model in consensus.hpp and stream.cpp.
 mod clock;
 mod consensus;

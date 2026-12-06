@@ -1,3 +1,6 @@
+// Copyright (c) Anza Technology, Inc.
+// SPDX-License-Identifier: Apache-2.0
+
 //! Four streaming erasure-coded groups per block, with serial follower replay.
 use super::*;
 use Kind::*;

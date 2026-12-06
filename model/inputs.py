@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Unpack the frozen rosters, link matrices and upstream Rotor draws for one trial."""
 import gzip
 import hashlib

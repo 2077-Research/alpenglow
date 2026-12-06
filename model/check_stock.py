@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Check the stock model output against the historical C++ file digests."""
 import hashlib
 import json
