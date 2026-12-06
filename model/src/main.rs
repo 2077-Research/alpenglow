@@ -131,7 +131,26 @@ struct Model {
     trace: Option<BufWriter<File>>,
 }
 fn file(dir: &Path, name: &str) -> io::Result<BufWriter<File>> {
-    Ok(BufWriter::new(File::create(dir.join(name))?))
+    Ok(BufWriter::new(File::create_new(dir.join(name))?))
+}
+// Claim the common block trace before opening optional, role-specific outputs.
+fn output(dir: &Path) -> Result<BufWriter<File>> {
+    fs::create_dir_all(dir)?;
+    for name in [
+        "blocks.csv",
+        "clients.csv",
+        "consensus.csv",
+        "replicas.csv",
+        "replay.csv",
+        "pairs.bin",
+    ] {
+        if dir.join(name).try_exists()? {
+            return Err(
+                format!("trial output already exists: {}", dir.join(name).display()).into(),
+            );
+        }
+    }
+    Ok(file(dir, "blocks.csv")?)
 }
 fn routes(path: &Path) -> Result<Vec<Time>> {
     let raw = fs::read(path)?;
@@ -144,9 +163,19 @@ fn routes(path: &Path) -> Result<Vec<Time>> {
         .collect())
 }
 fn main() -> Result<()> {
-    let a: Vec<_> = env::args().collect();
-    if a.len() != 18 {
-        return Err("usage: alpenglow-model ROLE N OBSERVER SLOT_NS REPLAY_PCT BATCH BLOCKS TICK_NS ACCESS_NS WEIGHTS MATRIX DRAWS OFFSET SUBMISSIONS OUTPUT PAIRS DETAIL".into());
+    let mut a: Vec<_> = env::args().collect();
+    // Older callers supplied a numeric observer-to-client return leg after TICK_NS.
+    let return_override = if a.len() == 18 {
+        let ns: Time = a.remove(9).parse()?;
+        if ns < 0 {
+            return Err("receipt return time must be nonnegative".into());
+        }
+        Some(ns)
+    } else {
+        None
+    };
+    if a.len() != 17 {
+        return Err("usage: alpenglow-model ROLE N OBSERVER SLOT_NS REPLAY_PCT BATCH BLOCKS TICK_NS [RECEIPT_RETURN_NS] WEIGHTS MATRIX DRAWS OFFSET SUBMISSIONS OUTPUT PAIRS DETAIL".into());
     }
     if a[1] != "stock" {
         return Err("baseline-alpenglow supports the stock role".into());
@@ -158,10 +187,9 @@ fn main() -> Result<()> {
     let batch: usize = a[6].parse()?;
     let blocks: usize = a[7].parse()?;
     let tick: Time = a[8].parse()?;
-    let _: Time = a[9].parse()?;
-    let offset: usize = a[13].parse()?;
-    let dir = Path::new(&a[15]);
-    let detail = a[17].parse::<u8>()? != 0;
+    let offset: usize = a[12].parse()?;
+    let dir = Path::new(&a[14]);
+    let detail = a[16].parse::<u8>()? != 0;
     if !(2..=65535).contains(&n)
         || observer >= n
         || batch == 0
@@ -174,13 +202,16 @@ fn main() -> Result<()> {
     {
         return Err("invalid model dimensions".into());
     }
-    let stakes: Vec<u64> = fs::read_to_string(&a[10])?
+    let stakes: Vec<u64> = fs::read_to_string(&a[9])?
         .split_whitespace()
         .map(str::parse)
         .collect::<std::result::Result<_, _>>()?;
-    let total: u64 = stakes.iter().sum();
-    let delay = routes(Path::new(&a[11]))?;
-    let geography = routes(&Path::new(&a[11]).with_file_name("client.bin"))?;
+    let total = stakes
+        .iter()
+        .try_fold(0_u64, |sum, &weight| sum.checked_add(weight))
+        .ok_or("total stake exceeds u64")?;
+    let delay = routes(Path::new(&a[10]))?;
+    let geography = routes(&Path::new(&a[10]).with_file_name("client.bin"))?;
     if stakes.len() != n
         || stakes.contains(&0)
         || total >= u64::MAX / 5
@@ -197,14 +228,16 @@ fn main() -> Result<()> {
             (rate as i64).max(1_000_000_000)
         })
         .collect();
-    fs::create_dir_all(dir)?;
     let count = blocks;
+    if count > 1 && offset % 4 != 0 {
+        return Err("multi-slot draw offset must be a multiple of four".into());
+    }
     let mut model = Model {
         n,
         observer,
         duration,
         percent,
-        access: 500_000 + geography[observer],
+        access: return_override.unwrap_or(500_000 + geography[observer]),
         link_bytes: SOURCE_BYTES,
         now: 0,
         next_slot: 0,
@@ -233,13 +266,9 @@ fn main() -> Result<()> {
                 136 + bitmap,
             ]
         },
-        trace: if detail {
-            Some(file(dir, "consensus.csv")?)
-        } else {
-            None
-        },
+        trace: None,
     };
-    let mut lines = BufReader::new(File::open(&a[12])?).lines().skip(offset);
+    let mut lines = BufReader::new(File::open(&a[11])?).lines().skip(offset);
     for _h in 0..count {
         let line = lines.next().ok_or("draw file too short")??;
         let mut fields = line.split_whitespace();
@@ -286,7 +315,7 @@ fn main() -> Result<()> {
         });
     }
     let mut client_free = 0;
-    for s in fs::read_to_string(&a[14])?.split_whitespace() {
+    for s in fs::read_to_string(&a[13])?.split_whitespace() {
         let submit: Time = s.parse()?;
         client_free = submit.max(client_free);
         model.probes.push(Probe {
@@ -301,14 +330,20 @@ fn main() -> Result<()> {
     }
     if model.probes.len() == 1 {
         let leader = model.draws[0].leader;
-        model.slots[0].ready = model.client_link(leader) + (leader + 1) as Time * 1024;
+        model.slots[0].ready = model.probes[0]
+            .client_start
+            .checked_add(model.client_link(leader) + (leader + 1) as Time * 1024)
+            .ok_or("isolated submission time exceeds the model clock")?;
+    }
+    let mut rows = output(dir)?;
+    if detail {
+        model.trace = Some(file(dir, "consensus.csv")?);
     }
     model.start_next();
     while let Some((t, e)) = model.clock.next() {
         model.now = t;
         model.event(e);
     }
-    let mut rows = file(dir, "blocks.csv")?;
     let mut clients = file(dir, "clients.csv")?;
     let mut replicas = if detail {
         Some(file(dir, "replicas.csv")?)
