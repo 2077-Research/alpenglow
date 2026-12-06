@@ -1,0 +1,79 @@
+{
+  "smoke-307": {
+    "n": 4,
+    "observer": 0,
+    "access": 500000,
+    "sha256": {
+      "weights.txt": "a0db8280e47040bfa328b02b87c122e236c9e04571ae34dffbe91f1f8cb05bb4",
+      "matrix.bin": "69a464d78ada180720fc38727c062a1aa97d8cdb0193ba3f110ffe2519210dab",
+      "draws": "b3c3df613bf865061bb12b784e3548e4b5d64ec972b31e66dead2a7043aa6bee",
+      "client.bin": "c88d1c61e6b7feadf3573386f0bd70dcedebb51cf93f2f60519f14fd9dd2c7d4"
+    }
+  },
+  "diverse-307": {
+    "n": 504,
+    "observer": 296,
+    "access": 500000,
+    "sha256": {
+      "weights.txt": "d0eb6263f1c0ddf467623320b0f696f04cf60f06bb43bc3edd4c371561f787aa",
+      "matrix.bin": "265fd1d64656dfcc96b1e15e6c56e8c7d863dfc44ff1e4ce92cdc73ec0dbe353",
+      "draws": "662d8f953bb023bf1ea3bdc42c901c61e91aa3a3a281f62641e5085752547587",
+      "client.bin": "adfc264842c0554e9936cff206689cebd1317a6e9234039fb2701915e36a0f31"
+    }
+  },
+  "diverse-331": {
+    "n": 504,
+    "observer": 73,
+    "access": 500000,
+    "sha256": {
+      "weights.txt": "d0eb6263f1c0ddf467623320b0f696f04cf60f06bb43bc3edd4c371561f787aa",
+      "matrix.bin": "8251d926aab2e058d11b4db4dabdc17ba3f4ccb25e0d391d5e1ae39a781e9bbc",
+      "draws": "368977848dd4b43874485d9e116d31fbdfa8a6d2cb3905ac5ed4c948d0fa0549",
+      "client.bin": "2f6a9488725c4751ec08df9eda0a82949797591eebc89854794bf832293352ff"
+    }
+  },
+  "diverse-359": {
+    "n": 504,
+    "observer": 433,
+    "access": 500000,
+    "sha256": {
+      "weights.txt": "d0eb6263f1c0ddf467623320b0f696f04cf60f06bb43bc3edd4c371561f787aa",
+      "matrix.bin": "e2f0dcc91c5a03a44a3bf1d687b6ea3931c5afaf36bc9c828d5539589dd53863",
+      "draws": "d0bef5f31e2b4bd8e72a393737b0cb8e87bb6e39ee14761ef82b0683e16570c6",
+      "client.bin": "1d89ab44154b20bc2c5ac650ec324e6ce81228d228e7f63008f62abeaaed5d2a"
+    }
+  },
+  "solana-307": {
+    "n": 638,
+    "observer": 39,
+    "access": 3192000,
+    "sha256": {
+      "weights.txt": "96ed8b38a5be9b0a029d7e92cf82992786e07ce554655a46dbaad83540276030",
+      "matrix.bin": "d436c995dc23e80a93e01329d3c80f6cd71bae63d893bfffcc3441ae8d46536f",
+      "draws": "82dd476a9609754e262f6e431837702f34c272cbf5bd12ee75d73b9e5ca6a4b6",
+      "client.bin": "63c249960e79dbf75ccfb6665fe0e5ed98e6349dcd854742af02630413b9e6c0"
+    }
+  },
+  "solana-331": {
+    "n": 638,
+    "observer": 2,
+    "access": 3192000,
+    "sha256": {
+      "weights.txt": "ceaa246d79b09060dadcb4c71e5be8410437ef51f18ac54f82656924204a15e6",
+      "matrix.bin": "10cf1be29a77e26ff13499453bbc0cd7a4e15bbceaf6816150c909e94fe9f743",
+      "draws": "a0c41965f895b33ecb27c5e95ce0fc46432e621e52a2dce8a84060a0f4dc4c88",
+      "client.bin": "09af9fc5b678dcc0fb62edf665601fbc9e2bb3a7fbb149603fd0c2931db928f8"
+    }
+  },
+  "solana-359": {
+    "n": 638,
+    "observer": 610,
+    "access": 3192000,
+    "sha256": {
+      "weights.txt": "8d29de8f7e6ac185cd6f2866b0bd40a789e9519c9dbf6060da1a6ec4378e6428",
+      "matrix.bin": "585a552177412b6a06cccf0c755a8324e13a400bda888fcaa8f2d0d9fc3002cc",
+      "draws": "8c18580d58ff578c6b9241c62298ff23811c52c8d46bc70562eb61995fde6b8c",
+      "client.bin": "e1d931bc2318a21daa52416e7dd7bca43fffe648e8f09ee4048924cbb6b7d90f"
+    }
+  }
+}
