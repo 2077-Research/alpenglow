@@ -1,5 +1,7 @@
 # Alpenglow event model
 
+[Changes to stock Alpenglow](STOCK.md)
+
 This branch ports the stock path from `harness/consensus.hpp` and `harness/stream.cpp` at model revision `b6260666c4a2977a91a38b5d3ffe81853a9ab95c`. The repository starts at Quentin Kniep’s `9e5a804`. The separate native certificate-assembly fix applies to the upstream reference implementation. The event model represents valid votes and certificates by kind, stake, byte count and arrival time.
 
 The Rust scheduler uses the original four-slot leader windows, four streaming groups of 62 sends, 32-of-64 reconstruction, parent-state replay gates, weighted votes, client routes, finite sender links and stable nanosecond event ordering. The frozen input files contain the reference leader and relay draws. The 504-validator map has equal stake. The 638-validator map uses the Solana epoch 1105 stake distribution. Both use the original measured and proxy link delays.
