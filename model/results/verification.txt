@@ -1,0 +1,1 @@
+336 trial groups, 336 rows, 866,030 tagged observations; quantiles, both rate windows and both independent trial digests agree.
