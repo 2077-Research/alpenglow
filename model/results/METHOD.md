@@ -10,12 +10,12 @@ Stock soft is a leader's signed inclusion promise. Collision soft is the LAN quo
 
 The headline uses three frozen seeds, 512 source heights per seed, 25% replay and slot times of 200, 100, 50, 20, 10, 1, 0.5 and 0 ms. Sensitivity runs use 128 heights and replay budgets of 0%, 25% and 50%. Isolated trials use 16 leader placements per seed. Shorter slots also reduce modeled replay CPU. At zero the network still charges bytes and propagation. Tagged submissions sample a fixed background of full blocks. Throughput counts unique source heights receiving a hard receipt during the middle half of production. The seed table also gives identical-clock windows, queue growth and empty common intervals. Growth in the outstanding prefix means that a longer observation window is needed to establish sustained capacity.
 
-Run from the repository root.
+Run the full experiment with `bash model/reproduce.sh` from the repository root. The individual sweep commands are below. The [run manifest](run.json) records the executable hash, input revision, compiler, machine, and commands used for these results.
 
 ```bash
 cargo build --release --locked --manifest-path model/Cargo.toml
 python3 -B model/streaming.py smoke
-python3 -B model/streaming.py run --workers 6
+python3 -B model/streaming.py run --workers 4
 python3 -B model/streaming.py run --workers 6 --heights 512 --replay 25 --loads stream
 python3 -B model/streaming.py run --workers 2 --tick-us 1 --paces 0.5 --replay 25 --seeds 307 --loads stream
 python3 -B model/streaming.py run --workers 2 --tick-us 10 --paces 0.5 --replay 25 --seeds 307 --loads stream

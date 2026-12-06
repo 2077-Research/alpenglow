@@ -1,0 +1,89 @@
+{
+  "run_date_utc": "2026-12-06",
+  "upstream_alpenglow": "9e5a804c61c02f20a16a3810a13394f4b6b4dcfe",
+  "cpp_model": "b6260666c4a2977a91a38b5d3ffe81853a9ab95c",
+  "baseline_branch_commit": "567f3e282498624d6ac2da73c6bfdf65d8f309a8",
+  "collision_model_source_commit": "6ae46b149515dd793832e6c5d224057a60ede7c4",
+  "cpp_oracle_sha256": "478a36b1c536a261d05f7e661d521f4e1aa1954ac96d0d31337bd5cb0cf12969",
+  "rust_executable_sha256": "e37c7577576e1d9bdb6cd6f088ad99e97e1144e4ae75e00af7962a2c4a34cd42",
+  "rust_sources_sha256": {
+    "model/src/checkpoint.rs": "2fc7412dacef2ab9d177abf96529d63f2b7177af4c391440dd465ad9c2bc390a",
+    "model/src/clock.rs": "9934db878bae0a5b3ef1700fab58f02204a1e152dcae831b1f1b30562dacd9ca",
+    "model/src/consensus.rs": "ef83f9a216c6d4da52754e5a2f1b1bf205ae3668f4e86aef0e0130c146b81675",
+    "model/src/main.rs": "bc79669595f405491e5ce52fa29b2c837100808f2eab792e4cdb736af58e6d60",
+    "model/src/source.rs": "ceb498d07e2656a6f77b222d5f36a7c239aea6d71b6e6fc79a2d371e87c018a0"
+  },
+  "input_manifest_sha256": "bddcf271779cf78f7c5ca2f5b872022ee2e0149ed625a2ae4e1b6123a8779aaf",
+  "machine": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-43-generic",
+    "architecture": "x86_64",
+    "cpu": "Intel Core i9-13900H",
+    "physical_cores": 14,
+    "logical_cpus": 20,
+    "memory_kib": 65407400
+  },
+  "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "python": "3.12.3",
+  "release_build": "cargo build --release --locked --offline --manifest-path model/Cargo.toml",
+  "map_validator_counts": {
+    "diverse": 504,
+    "solana": 638
+  },
+  "seeds": [
+    307,
+    331,
+    359
+  ],
+  "slot_ms": [
+    200,
+    100,
+    50,
+    20,
+    10,
+    1,
+    0.5,
+    0
+  ],
+  "modes": [
+    "stock",
+    "one",
+    "eight"
+  ],
+  "application_sends_per_block": 248,
+  "headline": {
+    "heights": 512,
+    "replay_pct": 25,
+    "load": "stream"
+  },
+  "sensitivity": {
+    "heights": 128,
+    "replay_pct": [
+      0,
+      25,
+      50
+    ],
+    "loads": [
+      "stream",
+      "idle"
+    ],
+    "isolated_placements_per_seed": 16
+  },
+  "time_resolution_ns": 1,
+  "simulation_commands": [
+    "python3 -B model/streaming.py smoke",
+    "nice -n 10 python3 -B model/streaming.py run --workers 6 --heights 512 --replay 25 --loads stream",
+    "nice -n 10 python3 -B model/streaming.py run --workers 4",
+    "nice -n 10 python3 -B model/streaming.py run --workers 2 --tick-us 1 --paces 0.5 --replay 25 --seeds 307 --loads stream",
+    "nice -n 10 python3 -B model/streaming.py run --workers 2 --tick-us 10 --paces 0.5 --replay 25 --seeds 307 --loads stream",
+    "MODEL_SITE_BPS=10000000000 nice -n 10 python3 -B model/streaming.py run --workers 2 --paces 20 0.5 --heights 512 --replay 25 --loads stream"
+  ],
+  "verification_commands": [
+    "python3 -B model/check_stock.py",
+    "python3 -B model/parity.py ../collision-model/build/paired-stream",
+    "python3 -B model/check_clock.py",
+    "python3 -B model/repeat_trial.py",
+    "python3 -B model/check_results.py",
+    "python3 -B model/compare_results.py ../collision-model/results/paired"
+  ]
+}
