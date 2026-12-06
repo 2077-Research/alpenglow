@@ -1,3 +1,6 @@
+// Copyright (c) Anza Technology, Inc.
+// SPDX-License-Identifier: Apache-2.0
+
 //! Whole certified blocks cross paired links. WAN voters replay the prefix before voting.
 use super::*;
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -24,9 +27,18 @@ pub(super) fn imports(path: &Path, blocks: usize, n: usize, cost: Time) -> Resul
     for (i, pair) in raw.chunks_exact(16).enumerate() {
         let arrival = Time::from_le_bytes(pair[..8].try_into()?);
         let proof = Time::from_le_bytes(pair[8..].try_into()?);
+        let height = i / n;
         let v = i % n;
+        // The longest possible proof links to the last source block and carries both slow certificates.
+        let max_proof =
+            (blocks - 1 - height) as Time * SOURCE_BYTES + 304 + 16 * n.div_ceil(64) as Time;
+        if arrival < 0 || proof <= 0 || proof > max_proof {
+            return Err(format!("invalid paired transfer at source height {}, validator {v}: arrival={arrival}, proof={proof}", height + 1).into());
+        }
         let start = arrival.max(previous[v]);
-        let end = start + cost;
+        let end = start
+            .checked_add(cost)
+            .ok_or("paired replay exceeds the model clock")?;
         previous[v] = end;
         records.push(Imported {
             arrival,

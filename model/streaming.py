@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Reproduce paired Alpenglow runs from the frozen rosters and upstream draws."""
 import argparse
 import bisect

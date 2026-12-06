@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Independently rebuild the published client quantiles and block rates from the raw archive."""
 from collections import defaultdict
 import csv

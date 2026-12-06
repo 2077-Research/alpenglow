@@ -1,3 +1,6 @@
+// Copyright (c) Anza Technology, Inc.
+// SPDX-License-Identifier: Apache-2.0
+
 //! Independent reference queue for verifying the calendar in a complete run.
 use super::{Event, Time};
 use std::{cmp::Ordering, collections::BinaryHeap};

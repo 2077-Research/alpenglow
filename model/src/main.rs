@@ -120,7 +120,7 @@ struct Model {
     role: Role,
     batch: usize,
     imported: Vec<Imported>,
-    site_rate: Time,
+    site_rate: u64,
     site_free: Time,
     n: usize,
     observer: usize,
@@ -263,6 +263,13 @@ fn main() -> Result<()> {
             }
         }
     }
+    let site_rate: u64 = match env::var("MODEL_SITE_BPS") {
+        Ok(value) => value
+            .parse()
+            .map_err(|_| "MODEL_SITE_BPS must be a nonnegative integer")?,
+        Err(env::VarError::NotPresent) => 0,
+        Err(error) => return Err(error.into()),
+    };
     let imported = if role == Role::Wan {
         checkpoint::imports(Path::new(&a[15]), blocks, n, duration * percent / 100)?
     } else {
@@ -273,11 +280,7 @@ fn main() -> Result<()> {
         batch,
         imported,
         site_free: 0,
-        site_rate: env::var("MODEL_SITE_BPS")
-            .ok()
-            .map(|s| s.parse())
-            .transpose()?
-            .unwrap_or(0),
+        site_rate,
         n,
         observer,
         duration,
@@ -420,28 +423,41 @@ fn main() -> Result<()> {
             "slot,node,decoded_ns,replay_start_ns,executed_ns,first_vote_ns,cert_ready_ns,send_ns,arrival_ns,proposal_received_ns"
         )?;
     }
-    writeln!(
+    write!(
         rows,
         "slot,leader,start_ns,first_shred_ns,seal_ns,executed_ns,final_ns,receipt_ns,bytes,queue_ns"
     )?;
+    if role == Role::Wan {
+        write!(rows, ",checkpoint_ready_ns")?;
+    }
+    writeln!(rows)?;
     for (h, s) in model.slots.iter().enumerate() {
         if s.received < s.final_at || s.final_at < 0 || s.start < s.ready {
             return Err("unfinished source or proof".into());
         }
         let height = &model.heights[h];
-        writeln!(
+        let executed = if role == Role::Wan {
+            model.end_of_batch(h, observer).end
+        } else {
+            s.block
+        };
+        write!(
             rows,
             "{h},{},{},{},{},{},{},{},{},{}",
             model.draws[h].leader,
             s.start,
             height.first_shred,
             height.seal,
-            s.block,
+            executed,
             s.final_at,
             s.received,
             s.bytes,
             s.peak
         )?;
+        if role == Role::Wan {
+            write!(rows, ",{}", s.block)?;
+        }
+        writeln!(rows)?;
         for (v, r) in height.replicas.iter().enumerate() {
             if let Some(out) = &mut pairs {
                 if r.certified < height.seal || r.sent < r.certified || r.delivered <= r.sent {

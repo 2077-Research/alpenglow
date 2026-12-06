@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Repeat one 512-block geographic comparison in a fresh directory and compare raw bytes."""
 import hashlib
 import tempfile

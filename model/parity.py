@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare the Rust scheduler with a supplied historical C++ executable."""
 import argparse
 import filecmp

@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Archive the shared-uplink control, keeping its three modes and all raw observations."""
 import csv
 import gzip

@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare the event calendar with an independent binary heap on a geographic trial."""
 import hashlib
 from pathlib import Path

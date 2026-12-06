@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Check every Rust trial against a supplied C++ results directory."""
 import argparse
 import csv

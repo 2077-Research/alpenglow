@@ -177,7 +177,7 @@ impl Model {
             SiteUpload => {
                 let bytes = SOURCE_BYTES + self.slots[h].nodes[v].proof_bytes;
                 self.site_free = self.site_free.max(self.now)
-                    + (bytes * 8_000_000_000 + self.site_rate - 1) / self.site_rate;
+                    + (bytes as u128 * 8_000_000_000).div_ceil(u128::from(self.site_rate)) as Time;
                 self.heights[h].replicas[v].delivered = self.site_free + self.geography[v];
             }
             Checkpoint => {

@@ -1,3 +1,6 @@
+# Copyright (c) Anza Technology, Inc.
+# SPDX-License-Identifier: Apache-2.0
+
 """Archive paired trials and rebuild their statistics directly from client and block events."""
 import argparse
 import bisect
