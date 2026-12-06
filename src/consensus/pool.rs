@@ -781,6 +781,31 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn assembled_notar_certificates_pass_verification() {
+        let mut ctx = setup();
+        let slot = Slot::new(1);
+        // With eleven equal validators, seven reach quorum and nine reach strong quorum.
+        ctx.add_notar_votes(slot, &GENESIS_BLOCK_HASH, 0..9).await;
+        let certs = ctx.pool.get_certs(slot..=slot);
+        assert!(certs.iter().any(|c| matches!(c, Cert::Notar(_))));
+        assert!(certs.iter().any(|c| matches!(c, Cert::FastFinal(_))));
+        assert!(certs.iter().any(|c| matches!(c, Cert::NotarFallback(_))));
+        for cert in certs {
+            ValidatedCert::try_new(cert, ctx.epoch_info.epoch_info())
+                .expect("every emitted certificate must pass peer verification");
+        }
+
+        let slot = slot.next();
+        ctx.add_notar_votes(slot, &GENESIS_BLOCK_HASH, 0..6).await;
+        ctx.add_notar_fallback_votes(slot, &GENESIS_BLOCK_HASH, 6..7).await;
+        let certs = ctx.pool.get_certs(slot..=slot);
+        assert_eq!(certs.len(), 1);
+        assert!(matches!(certs[0], Cert::NotarFallback(_)));
+        ValidatedCert::try_new(certs[0].clone(), ctx.epoch_info.epoch_info())
+            .expect("the crossing fallback voter must be included");
+    }
+
+    #[tokio::test]
     async fn notarize_block() {
         let mut ctx = setup();
 
