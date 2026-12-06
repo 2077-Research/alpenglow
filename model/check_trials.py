@@ -5,6 +5,7 @@
 import csv
 import os
 from pathlib import Path
+import struct
 import subprocess
 import tempfile
 import unittest
@@ -82,6 +83,47 @@ class TrialTests(unittest.TestCase):
         self.assertEqual(int(later.pop("receipt_ns")) - int(first.pop("receipt_ns")), 99_000_000)
         self.assertEqual(first, later)
         self.trial("negative", return_ns=-1, error="nonnegative")
+
+    def test_lan_offset_and_isolated_submission(self):
+        self.trial("bad-offset", role="lan", blocks=5, offset=1, error="four")
+        lan = self.trial("late", role="lan", submit=1_000_000_000)
+        client, = records(lan / "clients.csv")
+        self.assertGreater(int(client["included_ns"]), 1_000_000_000)
+
+    def test_paired_inputs(self):
+        lan = self.trial("lan", role="lan")
+        original = (lan / "pairs.bin").read_bytes()
+        for label, field, value in [("arrival", 0, -1), ("proof", 8, -30_000),
+                                    ("empty-proof", 8, 0), ("oversize-proof", 8, 2**63 - 1)]:
+            with self.subTest(label=label):
+                pair = bytearray(original)
+                struct.pack_into("<q", pair, field, value)
+                path = self.root / (label + ".bin")
+                path.write_bytes(pair)
+                self.trial(label, role="wan", pairs=path, error="invalid paired transfer")
+
+    def test_site_bandwidth(self):
+        self.trial("negative-bps", role="lan", site=-10_000_000_000, error="MODEL_SITE_BPS")
+        uncapped = self.trial("uncapped", role="lan")
+        capped = self.trial("capped", role="lan", site=10_000_000_000)
+        before = list(struct.iter_unpack("<qq", (uncapped / "pairs.bin").read_bytes()))
+        after = list(struct.iter_unpack("<qq", (capped / "pairs.bin").read_bytes()))
+        for (arrival, proof), (later, matching_proof) in zip(before, after, strict=True):
+            self.assertGreater(later, arrival)
+            self.assertEqual(proof, matching_proof)
+
+    def test_checkpoint_observer_times(self):
+        lan = self.trial("lan", role="lan", blocks=8, roster="diverse")
+        wan = self.trial("wan", role="wan", blocks=8, batch=8, roster="diverse",
+                         pairs=lan / "pairs.bin", detail=True)
+        block, = records(wan / "blocks.csv")
+        observer = load_inputs("diverse", 307)[2]
+        replica = records(wan / "replicas.csv")[observer]
+        self.assertEqual(block["executed_ns"], replica["executed_ns"])
+        self.assertEqual(int(block["executed_ns"]), 172_540_556)
+        self.assertEqual(int(block["checkpoint_ready_ns"]), 336_177_194)
+        self.assertEqual(block["checkpoint_ready_ns"], replica["proposal_received_ns"])
+        self.assertGreaterEqual(int(replica["first_vote_ns"]), int(block["checkpoint_ready_ns"]))
 
 
 if __name__ == "__main__":

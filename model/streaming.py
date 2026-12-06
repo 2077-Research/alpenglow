@@ -197,9 +197,17 @@ def smoke_trial(work):
             previous=0 if i<4 else replay[i-4]["replay_end_ns"]
             assert p["replay_start_ns"]==max(previous,p["arrival_ns"])
             assert p["replay_end_ns"]-p["replay_start_ns"]==5*MS
-        for v in rows(path/"replicas.csv"):
+        replicas = rows(path/"replicas.csv")
+        for v in replicas:
             p=replay[((v["slot"]+1)*batch-1)*4+v["node"]]
             assert v["first_vote_ns"]==-1 or v["first_vote_ns"]>=max(v["proposal_received_ns"],p["replay_end_ns"])
+        for block in rows(path/"blocks.csv"):
+            h = block["slot"]
+            observer = inputs[2]
+            end = replay[((h+1)*batch-1)*inputs[1]+observer]["replay_end_ns"]
+            replica = replicas[h*inputs[1]+observer]
+            assert block["executed_ns"] == end
+            assert block["checkpoint_ready_ns"] == max(end, replica["proposal_received_ns"])
         hard=result["one" if batch==1 else "eight"][1]
         assert all(r["hard_ns"]>=r["seal_ns"] for r in hard)
     assert any(r["height"]==1 and r["replay_start_ns"]<starts[7]["seal_ns"]
