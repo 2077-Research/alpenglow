@@ -5,5 +5,10 @@
   "summary.csv": 336,
   "seeds.csv": 1008,
   "site.csv": 24,
-  "precision.csv": 18
+  "precision.csv": 18,
+  "smoke_wan_traces_with_separate_replay_and_readiness": [
+    "delayed/wan8/blocks.csv",
+    "wan1/blocks.csv",
+    "wan8/blocks.csv"
+  ]
 }
