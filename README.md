@@ -2,6 +2,8 @@
 
 Research reference implementation of the Alpenglow consensus protocol.
 
+The Rust event model for the stock Alpenglow and Collision comparison lives in `model/`. [Review the changes](model/CHANGES.md) · [Run the model](model/README.md) · [Read the results](model/results/README.md)
+
 ![Latency Histogram for Random Leaders](./latency_histogram.png)
 
 ## Getting Started
