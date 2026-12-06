@@ -59,7 +59,7 @@ def pack():
             info=zipfile.ZipInfo(str(path.relative_to(smoke)),(1980,1,1,0,0,0))
             info.compress_type=zipfile.ZIP_DEFLATED
             z.writestr(info,path.read_bytes())
-    inputs=[RAW,OUTPUT/"smoke.zip",OUTPUT/"validation.txt"]
+    inputs=[RAW,OUTPUT/"smoke.zip",OUTPUT/"parity.json"]
     (OUTPUT/"checksums.sha256").write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in inputs))
 
 
@@ -193,9 +193,9 @@ def change_range(row):
 
 def render(rows):
     source={(r["map"],r["slot_ms"],r["mode"]):r for r in rows if r["heights"]==LONG}
-    text=["# Corrected Alpenglow and Collision model results","",
-          "The baseline is the honest-path model calibrated against the pinned validator with its quorum-crossing vote included in outgoing certificates. In the four-validator, 12-block control the unmodified pin returned zero client-verifiable block proofs and the repaired version returned twelve. [Native committee control](native-control.txt) [Signed control](pinned-4.txt) · [Repaired control](repaired-4.txt) · [Signed multi-slot comparison](validation.txt)","",
-          "The tables show pooled client p50 in milliseconds and unique hard-finalized application blocks/s during each mode’s middle half of production. Each source block contains 248 synthetic sends. Each setting uses three seeded rosters, 512 source blocks per seed and 25% replay. A dagger marks a growing outstanding count in at least two seeds. A delivery rate can exceed the production rate for a finite window when previously produced blocks receive their proofs. The summary also gives rates for an identical post-start wall-clock interval where one exists. [Shared 10 Gbit/s site control](site.csv)","",
+    text=["# Alpenglow and Collision event-model results","",
+          "These tables come from the Rust port of the audited C++ scheduler. Every source block carries 248 synthetic sends. Soft and hard latency include modeled delivery to the subscriber. [Port verification](parity.json)","",
+          "The tables show pooled client p50 in milliseconds and unique hard-finalized application blocks/s during each mode’s middle half of production. Each setting uses three seeded rosters, 512 source blocks per seed and 25% replay. A dagger marks a growing outstanding count in at least two seeds. A delivery rate can exceed the production rate for a finite window when previously produced blocks receive their proofs. The summary also gives rates for an identical post-start wall-clock interval where one exists. [Shared 10 Gbit/s site control](site.csv)","",
           "Stock soft is a modeled signed leader response. Collision soft is the LAN quorum response. Both return application data to the same subscribing client. During sustained production both Collision modes share the same LAN soft receipts. Stock hard and Collision hard require a hash-bound quorum proof. Each LAN replica pushes its complete certified block to its WAN partner, which begins replay once the block and parent state are available. [Method](METHOD.md)",""]
     for name,title in (("diverse","504 equal-stake validators per tier"),("solana","638 Solana-weighted validators per tier")):
         text.extend([f"## {title}","","| Slot ms | Stock soft ms | Collision soft ms | Stock hard ms | One-block hard ms | Eight-block hard ms | Stock blocks/s | One-block blocks/s | Eight-block blocks/s |",

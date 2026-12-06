@@ -1,0 +1,143 @@
+{
+  "reference_sha256": "478a36b1c536a261d05f7e661d521f4e1aa1954ac96d0d31337bd5cb0cf12969",
+  "trials": [
+    {
+      "map": "smoke",
+      "seed": 307,
+      "heights": 64,
+      "slot_ms": 20,
+      "tick_ns": 1,
+      "site_bps": 0,
+      "program": "cpp",
+      "seconds": 0.0556
+    },
+    {
+      "map": "smoke",
+      "seed": 307,
+      "heights": 64,
+      "slot_ms": 20,
+      "tick_ns": 1,
+      "site_bps": 0,
+      "program": "rust",
+      "seconds": 0.0483,
+      "identical_files": 19,
+      "sha256": {
+        "lan1/blocks.csv": "b0e8ad6ee42c06d2aa64ca975f04638906d9c3d16b3f3d9701d3a05d1a47584d",
+        "lan1/clients.csv": "e21a8a5678777674f863cd7ad99f8c01433c444e304a9fb5355e9035ac0f9f76",
+        "lan1/consensus.csv": "4d81c423d7dbc97efc52c576c08eb2e0958177102945029d4ba7aa0fcc0e8187",
+        "lan1/pairs.bin": "c8439c93196c91329ab7e3fc126c1a0415cca0b3eeb9a614b8e8b361e1c09e05",
+        "lan1/replicas.csv": "15ea105782699a933bcbff6484c8a1ccd2ecfa2b9e18b1da2a78e8caee722dc0",
+        "stock1/blocks.csv": "e71feb9048fddbf837cb9c858bda8e909819d83482fc32055e35f6b4628069c2",
+        "stock1/clients.csv": "46f82cc59ed270bb8c122ed9f783111b15760028e30e483a81c5729328b484db",
+        "stock1/consensus.csv": "46f3bdf1d676b2cf9c83e79ef5b630f5a981f4edc4fde509542f01be269e9c13",
+        "stock1/replicas.csv": "d74685c13a56c3d6fcee6ab14fa1308bb1de6f42488e04625a9eba8e9d1daaa1",
+        "wan1/blocks.csv": "5f14ee38d9478cd0f29581f1ef4fbdde1fbe359cbadf841169776e9df6193438",
+        "wan1/clients.csv": "fa63ef612a4ef8a6a2e9bf542640376ef0e12e495be37efdac53a2502d66b304",
+        "wan1/consensus.csv": "08e2b82d1a6436a8e42841f183bbcb3bf8c06c1224866bbf5d215b776f851991",
+        "wan1/replay.csv": "fcc1bf4b94bea5bb3494a74325afe8ee1245b46d25fa10615479d0df5c84faca",
+        "wan1/replicas.csv": "450ae3484ffe58ae230c8b0124adb2320a7ed185aed6fc5e42374f7bf8ced911",
+        "wan8/blocks.csv": "6082741c19fba5e5d99c7e87b6b635936bea1453eb34f7ce8d6c4cf94cbc08a9",
+        "wan8/clients.csv": "fa63ef612a4ef8a6a2e9bf542640376ef0e12e495be37efdac53a2502d66b304",
+        "wan8/consensus.csv": "05a9b8c535d17dec76ebee73092c1e8f77cecce92795616968412f7f5174103e",
+        "wan8/replay.csv": "fcc1bf4b94bea5bb3494a74325afe8ee1245b46d25fa10615479d0df5c84faca",
+        "wan8/replicas.csv": "2d4cc281dfa0efc509defce28cd6863e8a45ccd320332c1fd1ec701b6f8c19ab"
+      }
+    },
+    {
+      "map": "diverse",
+      "seed": 307,
+      "heights": 16,
+      "slot_ms": 20,
+      "tick_ns": 1,
+      "site_bps": 0,
+      "program": "cpp",
+      "seconds": 3.7768
+    },
+    {
+      "map": "diverse",
+      "seed": 307,
+      "heights": 16,
+      "slot_ms": 20,
+      "tick_ns": 1,
+      "site_bps": 0,
+      "program": "rust",
+      "seconds": 3.5046,
+      "identical_files": 9,
+      "sha256": {
+        "lan1/blocks.csv": "9828af31899b73e573aeaf51a092c30752a922517e1229c154581a0fc29946f4",
+        "lan1/clients.csv": "9fa6b92434e96f88174d80a6c04527f043aab2e0f105921edf08cfc28ba39b9b",
+        "lan1/pairs.bin": "4c1db36a28033f4ec163a3ad12a0613575caf1484392d954e75eaa72fbb061c2",
+        "stock1/blocks.csv": "0d129208099925ba12af7009d2a53372ac96719db2af52b40fc20e69d4a364a5",
+        "stock1/clients.csv": "abc86ce8be92785b96b651ec7025889ad1963df18bc4f1ca31b662e07a2499f0",
+        "wan1/blocks.csv": "c5e31922ffd71bb31301fbeab1c476f2442a2706d5fddf504ceefe0fc28d4eef",
+        "wan1/clients.csv": "fa63ef612a4ef8a6a2e9bf542640376ef0e12e495be37efdac53a2502d66b304",
+        "wan8/blocks.csv": "9bfca02cf8ad432a6a09c6f39ff6514f5dfe43e647e568b86b970ef0050dcf41",
+        "wan8/clients.csv": "fa63ef612a4ef8a6a2e9bf542640376ef0e12e495be37efdac53a2502d66b304"
+      }
+    },
+    {
+      "map": "solana",
+      "seed": 331,
+      "heights": 16,
+      "slot_ms": 0.5,
+      "tick_ns": 1,
+      "site_bps": 0,
+      "program": "cpp",
+      "seconds": 5.3038
+    },
+    {
+      "map": "solana",
+      "seed": 331,
+      "heights": 16,
+      "slot_ms": 0.5,
+      "tick_ns": 1,
+      "site_bps": 0,
+      "program": "rust",
+      "seconds": 4.3615,
+      "identical_files": 9,
+      "sha256": {
+        "lan1/blocks.csv": "4ea6594b4264d221238d80f666c42dd43e4b151a736424880da531f2712ea541",
+        "lan1/clients.csv": "6a8f8e221dcccd3ddd5c64a79a5636f6ecca3d5cd0b4e5d0518bd1d2cbfc6bdc",
+        "lan1/pairs.bin": "da6abb4f7a2de5b317439356ba98f73ddfa3016c55238e3b427f718f69ccffa3",
+        "stock1/blocks.csv": "db57a072e0b6f2ed70569bf45ac5c096f44deed88b5e8ea824d5aad925a0fe25",
+        "stock1/clients.csv": "58aea0276789069bfd89c2c715ef55dba043010c9c2e1012df6a2f7676578101",
+        "wan1/blocks.csv": "656a799e7c1f3d55bf3c0153d7aa9cd302b3e688a3bf4a79f8406a328dd9c7d9",
+        "wan1/clients.csv": "fa63ef612a4ef8a6a2e9bf542640376ef0e12e495be37efdac53a2502d66b304",
+        "wan8/blocks.csv": "ea0f3e00f1eb57e5b13c168847ec8a065060aa4f7f5937ea4f46735feb697b43",
+        "wan8/clients.csv": "fa63ef612a4ef8a6a2e9bf542640376ef0e12e495be37efdac53a2502d66b304"
+      }
+    },
+    {
+      "map": "diverse",
+      "seed": 359,
+      "heights": 16,
+      "slot_ms": 0,
+      "tick_ns": 1000,
+      "site_bps": 10000000000,
+      "program": "cpp",
+      "seconds": 5.469
+    },
+    {
+      "map": "diverse",
+      "seed": 359,
+      "heights": 16,
+      "slot_ms": 0,
+      "tick_ns": 1000,
+      "site_bps": 10000000000,
+      "program": "rust",
+      "seconds": 2.1915,
+      "identical_files": 9,
+      "sha256": {
+        "lan1/blocks.csv": "c42545ec544bedba18c19466eef92891480942dc4284853c861c566f6b057763",
+        "lan1/clients.csv": "3e6ec719991fd9f90440265dfad26fd7dbf2af2aa12fa3f5bd51aca4983273dc",
+        "lan1/pairs.bin": "0160e5e1e1c9d9e6fc2af7a2c8c1b7358665d2e3d2143219f05ad80d66f28a26",
+        "stock1/blocks.csv": "2281394e97425b95123df6588b12eca76373debf85a7be356ef3e5e5458ef235",
+        "stock1/clients.csv": "2ea4f6c63b1d82dc14774ee76bb408c7f6933dee510cae26bdfe4a61478b23da",
+        "wan1/blocks.csv": "c237b79d268323ba17cfb8a34215122fecc8a4284603fb319506cefe066f7047",
+        "wan1/clients.csv": "fa63ef612a4ef8a6a2e9bf542640376ef0e12e495be37efdac53a2502d66b304",
+        "wan8/blocks.csv": "166ec531662d45e1faf108ca343d9ab7b3cce6f7c7dadbbb125863b4d2b8542c",
+        "wan8/clients.csv": "fa63ef612a4ef8a6a2e9bf542640376ef0e12e495be37efdac53a2502d66b304"
+      }
+    }
+  ]
+}

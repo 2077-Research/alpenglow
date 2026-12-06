@@ -1,0 +1,29 @@
+# Experiment
+
+The Rust executable ports the audited C++ event rules at `b6260666c4a2977a91a38b5d3ffe81853a9ab95c`. Validator time is simulated. Votes carry stake and modeled wire sizes. The model measures the arrival of sufficient evidence and its source preimage at a subscriber. It assumes honest validators and reliable delivery. It does not execute application code, run validator processes or charge CPU time for signatures.
+
+Each source block contains 248 synthetic sends, split into four groups of 62. Each group uses 32 data and 32 coding shreds of 551 modeled wire bytes. The reference implementation generated the frozen leaders and relays. The producer streams groups during its slot. A new leader can start with the previous block’s replayed state. The final group at the handoff follows the original parent-ready rule. All modes charge sender serialization across successive slots. The default rate is 10 Gbit/s times the validator’s stake relative to average, with a 1 Gbit/s floor. The previous ready leader window supplies the starting parent.
+
+Stock uses one geographic committee. Collision pairs an equally sized LAN committee with the WAN committee. Each LAN node uploads the complete certified block to its partner immediately after it has the evidence. The normal experiment gives each sender its own uplink. A separate run imposes a shared 10 Gbit/s site uplink. WAN replicas begin replay after the full authenticated block arrives and the preceding state is ready. One- and eight-block commitments are 192 bytes. WAN voting uses the same modeled stake rules and never builds a second application block.
+
+Stock soft is a leader's signed inclusion promise. Collision soft is the LAN quorum receipt. Hard requires fast evidence or a matching notarization and final certificate, including authenticated lineage for earlier source blocks. Each response includes its modeled proof and application preimage. The subscriber is in Düsseldorf. The geographic inputs include measured RTTs and explicitly identified historical proxies. LAN propagation between distinct nodes is 0.5 ms.
+
+The headline uses three frozen seeds, 512 source heights per seed, 25% replay and slot times of 200, 100, 50, 20, 10, 1, 0.5 and 0 ms. Sensitivity runs use 128 heights and replay budgets of 0%, 25% and 50%. Isolated trials use 16 leader placements per seed. Shorter slots also reduce modeled replay CPU. At zero the network still charges bytes and propagation. Tagged submissions sample a fixed background of full blocks. Throughput counts unique source heights receiving a hard receipt during the middle half of production. The seed table also gives identical-clock windows, queue growth and empty common intervals. Growth in the outstanding prefix means that a longer observation window is needed to establish sustained capacity.
+
+Run from the repository root.
+
+```bash
+cargo build --release --locked --manifest-path model/Cargo.toml
+python3 -B model/streaming.py smoke
+python3 -B model/streaming.py run --workers 6
+python3 -B model/streaming.py run --workers 6 --heights 512 --replay 25 --loads stream
+python3 -B model/streaming.py run --workers 2 --tick-us 1 --paces 0.5 --replay 25 --seeds 307 --loads stream
+python3 -B model/streaming.py run --workers 2 --tick-us 10 --paces 0.5 --replay 25 --seeds 307 --loads stream
+MODEL_SITE_BPS=10000000000 python3 -B model/streaming.py run --workers 2 --paces 20 0.5 --heights 512 --replay 25 --loads stream
+python3 -B model/stream_report.py pack
+python3 -B model/stream_report.py report
+python3 -B model/site_report.py pack
+python3 -B model/site_report.py
+```
+
+For a direct comparison with the old executable, run `python3 -B model/parity.py /path/to/paired-stream`. This checks block rows, client rows and the binary paired-upload records. The four-node case also checks every consensus, replay and replica trace.
