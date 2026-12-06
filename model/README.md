@@ -1,6 +1,6 @@
 # Collision on the Alpenglow event model
 
-The two local branches contain the Rust port of the audited Alpenglow scheduler at `b6260666c4a2977a91a38b5d3ffe81853a9ab95c`. The baseline starts at Quentin Kniep’s `9e5a804` and adds the single-committee event model. The Collision branch adds certified paired uploads, ordered WAN replay, and one- or eight-block checkpoints. [Stock → Collision changes](CHANGES.md) · [Model and Agave handover](AGAVE.md) · [Results](results/README.md) · [Method and commands](results/METHOD.md)
+The two local branches contain the Rust port of the audited Alpenglow scheduler at `b6260666c4a2977a91a38b5d3ffe81853a9ab95c`. The baseline starts at Quentin Kniep’s `9e5a804` and adds the single-committee event model. The Collision branch adds certified paired uploads, ordered WAN replay, and one- or eight-block checkpoints. [Stock → Collision changes](CHANGES.md) · [Results](results/README.md) · [Method and commands](results/METHOD.md)
 
 The model represents valid votes and certificates by kind, stake, byte count and arrival time. The native certificate-assembly fix has its own commit, `572c232`.
 
