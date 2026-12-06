@@ -74,6 +74,8 @@
     "python3 -B model/streaming.py smoke",
     "nice -n 10 python3 -B model/streaming.py run --workers 6 --heights 512 --replay 25 --loads stream",
     "nice -n 10 python3 -B model/streaming.py run --workers 4",
+    "nice -n 10 python3 -B model/streaming.py run --workers 3 --replay 50 --loads idle",
+    "nice -n 10 python3 -B model/streaming.py run --workers 3 --maps solana --replay 50 --loads stream",
     "nice -n 10 python3 -B model/streaming.py run --workers 2 --tick-us 1 --paces 0.5 --replay 25 --seeds 307 --loads stream",
     "nice -n 10 python3 -B model/streaming.py run --workers 2 --tick-us 10 --paces 0.5 --replay 25 --seeds 307 --loads stream",
     "MODEL_SITE_BPS=10000000000 nice -n 10 python3 -B model/streaming.py run --workers 2 --paces 20 0.5 --heights 512 --replay 25 --loads stream"

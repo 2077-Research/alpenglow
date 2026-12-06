@@ -26,4 +26,6 @@ python3 -B model/site_report.py pack
 python3 -B model/site_report.py
 ```
 
-For a direct comparison with the old executable, run `python3 -B model/parity.py /path/to/paired-stream`. This checks block rows, client rows and the binary paired-upload records. The four-node case also checks every consensus, replay and replica trace.
+For a direct comparison with the old executable, run `python3 -B model/parity.py /path/to/paired-stream`. Use `python3 -B model/compare_results.py /path/to/cpp/results/paired` to compare each archived trial and all four numeric tables. The [full archive comparison](comparison.json) records the member and row counts. [Independent quantile and throughput verification](verification.txt) uses just the Rust run data.
+
+The direct executable comparison checks block rows, client rows and the binary paired-upload records. The four-node case also checks every consensus, replay and replica trace.
