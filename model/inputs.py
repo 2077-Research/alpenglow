@@ -2,11 +2,24 @@
 import gzip
 import hashlib
 import json
+import os
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 INDEX = json.loads((ROOT / "inputs/index.json").read_text())
 
+BINARY = ROOT / "target/release/alpenglow-model"
+MAPS = ("diverse", "solana")
+
+@lru_cache(None)
+def cache():
+    digest = hashlib.sha256(BINARY.read_bytes()).hexdigest()[:16]
+    directory = ROOT / "target/study" / digest / ("site-" + os.environ.get("MODEL_SITE_BPS", "0"))
+    directory.mkdir(parents=True, exist_ok=True)
+    return directory
+
+@lru_cache(None)
 def load_inputs(name, seed):
     key = f"{name}-{seed}"
     info = INDEX[key]
@@ -19,7 +32,6 @@ def load_inputs(name, seed):
         raw = gzip.decompress((ROOT / "inputs" / key / (filename + ".gz")).read_bytes())
         if hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError(f"bad input checksum for {key}/{filename}")
-        import os
         tmp = path.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_bytes(raw)
         tmp.replace(path)

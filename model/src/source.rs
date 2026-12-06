@@ -3,14 +3,21 @@ use super::*;
 use Kind::*;
 impl Model {
     pub(super) fn client_link(&self, v: usize) -> Time {
-        500_000 + self.geography[v]
+        if self.role == Role::Lan {
+            500_000
+        } else {
+            500_000 + self.geography[v]
+        }
     }
     pub fn proved(&mut self, h: usize, v: usize, witness: usize, proof: Time) {
         self.log('P', h, v, witness, 0, proof);
+        if self.role == Role::Lan {
+            self.upload(h, v, proof);
+        }
         if v != self.observer {
             return;
         }
-        let bytes = SOURCE_BYTES + proof;
+        let bytes = self.receipt_size(h, v, proof);
         let begin = self.reserve(h, v, bytes);
         self.slots[h].received = begin + self.serial(v, bytes) + self.access;
     }
@@ -26,7 +33,12 @@ impl Model {
         let leader = self.draws[h].leader;
         if h > 0
             && (self.heights[h - 1].seal < 0
-                || (h % 4 == 0 && self.heights[h - 1].replicas[leader].executed_at < 0))
+                || (h % 4 == 0
+                    && if self.role == Role::Wan {
+                        !self.slots[h - 1].nodes[leader].parent_ready
+                    } else {
+                        self.heights[h - 1].replicas[leader].executed_at < 0
+                    }))
         {
             return;
         }
@@ -37,7 +49,14 @@ impl Model {
         );
     }
     pub fn parent_changed(&mut self, h: usize, v: usize) {
-        if v == self.draws[h].leader && self.slots[h].start >= 0 {
+        if v != self.draws[h].leader {
+            return;
+        }
+        if self.role == Role::Wan {
+            self.start_next();
+            return;
+        }
+        if self.slots[h].start >= 0 {
             self.schedule_final(h);
         }
     }
@@ -104,7 +123,9 @@ impl Model {
         self.admit(h, leader);
         if g == GROUPS - 1 {
             self.heights[h].seal = self.now;
-            self.send_promise(h, leader);
+            if self.role == Role::Stock {
+                self.send_promise(h, leader);
+            }
         }
         let begin = self.reserve(h, leader, SHREDS as Time * SHRED_BYTES);
         if g == 0 {
@@ -129,6 +150,14 @@ impl Model {
     }
     fn start(&mut self, h: usize) {
         self.slots[h].start = self.now;
+        if self.role == Role::Wan {
+            let leader = self.draws[h].leader;
+            assert!(self.end_of_batch(h, leader).end <= self.now);
+            self.heights[h].seal = self.now;
+            self.broadcast(h, leader, Checkpoint, 192);
+            self.start_next();
+            return;
+        }
         self.heights[h].first_probe = self.next_probe;
         for g in 0..GROUPS - 1 {
             self.enqueue(
@@ -142,6 +171,20 @@ impl Model {
     pub fn event(&mut self, e: Event) {
         let (h, v, g) = (e.h as usize, e.to as usize, e.slice as usize);
         match e.kind {
+            SiteUpload => {
+                let bytes = SOURCE_BYTES + self.slots[h].nodes[v].proof_bytes;
+                self.site_free = self.site_free.max(self.now)
+                    + (bytes * 8_000_000_000 + self.site_rate - 1) / self.site_rate;
+                self.heights[h].replicas[v].delivered = self.site_free + self.geography[v];
+            }
+            Checkpoint => {
+                self.heights[h].replicas[v].proposal_received = self.now;
+                self.enqueue(
+                    self.now.max(self.end_of_batch(h, v).end),
+                    Event::new(h, v, 0, CheckpointReady, 0),
+                );
+            }
+            CheckpointReady => self.finish(h, v),
             Propose => self.start(h),
             Release => {
                 self.release(h, g);

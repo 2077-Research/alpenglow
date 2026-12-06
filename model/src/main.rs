@@ -1,5 +1,7 @@
 //! Rust port of the multi-slot Alpenglow event model in consensus.hpp and stream.cpp.
+mod checkpoint;
 mod clock;
+use checkpoint::{Imported, Role};
 mod consensus;
 mod source;
 use clock::Clock;
@@ -30,6 +32,9 @@ enum Kind {
     Forward,
     Release,
     ReplayDone,
+    Checkpoint,
+    CheckpointReady,
+    SiteUpload,
 }
 #[derive(Clone, Copy)]
 struct Event {
@@ -96,6 +101,10 @@ struct Replica {
     first_replay: Time,
     executed_at: Time,
     first_vote: Time,
+    certified: Time,
+    sent: Time,
+    delivered: Time,
+    proposal_received: Time,
 }
 struct Height {
     replicas: Vec<Replica>,
@@ -105,6 +114,11 @@ struct Height {
     first_probe: usize,
 }
 struct Model {
+    role: Role,
+    batch: usize,
+    imported: Vec<Imported>,
+    site_rate: Time,
+    site_free: Time,
     n: usize,
     observer: usize,
     duration: Time,
@@ -148,9 +162,12 @@ fn main() -> Result<()> {
     if a.len() != 18 {
         return Err("usage: alpenglow-model ROLE N OBSERVER SLOT_NS REPLAY_PCT BATCH BLOCKS TICK_NS ACCESS_NS WEIGHTS MATRIX DRAWS OFFSET SUBMISSIONS OUTPUT PAIRS DETAIL".into());
     }
-    if a[1] != "stock" {
-        return Err("baseline-alpenglow supports the stock role".into());
-    }
+    let role = match a[1].as_str() {
+        "stock" => Role::Stock,
+        "lan" => Role::Lan,
+        "wan" => Role::Wan,
+        _ => return Err("unknown role".into()),
+    };
     let n: usize = a[2].parse()?;
     let observer: usize = a[3].parse()?;
     let duration: Time = a[4].parse()?;
@@ -179,7 +196,7 @@ fn main() -> Result<()> {
         .map(str::parse)
         .collect::<std::result::Result<_, _>>()?;
     let total: u64 = stakes.iter().sum();
-    let delay = routes(Path::new(&a[11]))?;
+    let mut delay = routes(Path::new(&a[11]))?;
     let geography = routes(&Path::new(&a[11]).with_file_name("client.bin"))?;
     if stakes.len() != n
         || stakes.contains(&0)
@@ -198,14 +215,43 @@ fn main() -> Result<()> {
         })
         .collect();
     fs::create_dir_all(dir)?;
-    let count = blocks;
+    let count = if role == Role::Wan {
+        blocks / batch
+    } else {
+        blocks
+    };
+    if role == Role::Lan {
+        for a in 0..n {
+            for b in 0..n {
+                delay[a * n + b] = if a == b { 0 } else { 500_000 };
+            }
+        }
+    }
+    let imported = if role == Role::Wan {
+        checkpoint::imports(Path::new(&a[16]), blocks, n, duration * percent / 100)?
+    } else {
+        vec![]
+    };
     let mut model = Model {
+        role,
+        batch,
+        imported,
+        site_free: 0,
+        site_rate: env::var("MODEL_SITE_BPS")
+            .ok()
+            .map(|s| s.parse())
+            .transpose()?
+            .unwrap_or(0),
         n,
         observer,
         duration,
         percent,
-        access: 500_000 + geography[observer],
-        link_bytes: SOURCE_BYTES,
+        access: if role == Role::Lan {
+            500_000
+        } else {
+            500_000 + geography[observer]
+        },
+        link_bytes: if role == Role::Wan { 192 } else { SOURCE_BYTES },
         now: 0,
         next_slot: 0,
         next_probe: 0,
@@ -240,7 +286,7 @@ fn main() -> Result<()> {
         },
     };
     let mut lines = BufReader::new(File::open(&a[12])?).lines().skip(offset);
-    for _h in 0..count {
+    for h in 0..count {
         let line = lines.next().ok_or("draw file too short")??;
         let mut fields = line.split_whitespace();
         let leader: usize = fields.next().ok_or("missing leader")?.parse()?;
@@ -253,7 +299,11 @@ fn main() -> Result<()> {
         }
         model.draws.push(Draw { leader, relay });
         model.slots.push(Slot {
-            ready: 0,
+            ready: if role == Role::Wan {
+                model.end_of_batch(h, leader).end
+            } else {
+                0
+            },
             start: -1,
             block: -1,
             final_at: -1,
@@ -275,6 +325,10 @@ fn main() -> Result<()> {
                     first_replay: -1,
                     executed_at: -1,
                     first_vote: -1,
+                    certified: -1,
+                    sent: -1,
+                    delivered: -1,
+                    proposal_received: -1,
                     ..Replica::default()
                 };
                 n
@@ -285,23 +339,25 @@ fn main() -> Result<()> {
             first_probe: 0,
         });
     }
-    let mut client_free = 0;
-    for s in fs::read_to_string(&a[14])?.split_whitespace() {
-        let submit: Time = s.parse()?;
-        client_free = submit.max(client_free);
-        model.probes.push(Probe {
-            submit,
-            client_start: client_free,
-            at_leader: -1,
-            admitted: -1,
-            slot: 0,
-            received: -1,
-        });
-        client_free += n as Time * 1024;
-    }
-    if model.probes.len() == 1 {
-        let leader = model.draws[0].leader;
-        model.slots[0].ready = model.client_link(leader) + (leader + 1) as Time * 1024;
+    if role != Role::Wan {
+        let mut client_free = 0;
+        for s in fs::read_to_string(&a[14])?.split_whitespace() {
+            let submit: Time = s.parse()?;
+            client_free = submit.max(client_free);
+            model.probes.push(Probe {
+                submit,
+                client_start: client_free,
+                at_leader: -1,
+                admitted: -1,
+                slot: 0,
+                received: -1,
+            });
+            client_free += n as Time * 1024;
+        }
+        if model.probes.len() == 1 {
+            let leader = model.draws[0].leader;
+            model.slots[0].ready = model.client_link(leader) + (leader + 1) as Time * 1024;
+        }
     }
     model.start_next();
     while let Some((t, e)) = model.clock.next() {
@@ -310,6 +366,11 @@ fn main() -> Result<()> {
     }
     let mut rows = file(dir, "blocks.csv")?;
     let mut clients = file(dir, "clients.csv")?;
+    let mut pairs = if role == Role::Lan {
+        Some(file(dir, "pairs.bin")?)
+    } else {
+        None
+    };
     let mut replicas = if detail {
         Some(file(dir, "replicas.csv")?)
     } else {
@@ -343,12 +404,25 @@ fn main() -> Result<()> {
             s.bytes,
             s.peak
         )?;
-        if let Some(out) = &mut replicas {
-            for (v, r) in height.replicas.iter().enumerate() {
+        for (v, r) in height.replicas.iter().enumerate() {
+            if let Some(out) = &mut pairs {
+                if r.certified < height.seal || r.sent < r.certified || r.delivered <= r.sent {
+                    return Err("unfinished upload".into());
+                }
+                out.write_all(&r.delivered.to_le_bytes())?;
+                out.write_all(&s.nodes[v].proof_bytes.to_le_bytes())?;
+            }
+            if let Some(out) = &mut replicas {
+                let (decoded, start, end) = if role == Role::Wan {
+                    let p = model.end_of_batch(h, v);
+                    (p.arrival, p.start, p.end)
+                } else {
+                    (r.decoded, r.first_replay, r.executed_at)
+                };
                 writeln!(
                     out,
-                    "{h},{v},{},{},{},{},-1,-1,-1,-1",
-                    r.decoded, r.first_replay, r.executed_at, r.first_vote
+                    "{h},{v},{decoded},{start},{end},{},{},{},{},{}",
+                    r.first_vote, r.certified, r.sent, r.delivered, r.proposal_received
                 )?;
             }
         }
@@ -358,8 +432,35 @@ fn main() -> Result<()> {
         writeln!(
             clients,
             "{},{},{},{},{}",
-            p.submit, p.at_leader, p.admitted, p.slot, p.received
+            p.submit,
+            p.at_leader,
+            p.admitted,
+            p.slot,
+            if role == Role::Stock {
+                p.received
+            } else {
+                model.slots[p.slot].received
+            }
         )?;
+    }
+    if let Some(out) = &mut pairs {
+        out.flush()?;
+    }
+    if detail && role == Role::Wan {
+        let mut out = file(dir, "replay.csv")?;
+        writeln!(out, "height,node,arrival_ns,replay_start_ns,replay_end_ns")?;
+        for (i, p) in model.imported.iter().enumerate() {
+            writeln!(
+                out,
+                "{},{},{},{},{}",
+                i / n + 1,
+                i % n,
+                p.arrival,
+                p.start,
+                p.end
+            )?;
+        }
+        out.flush()?;
     }
     rows.flush()?;
     clients.flush()?;
