@@ -1,17 +1,17 @@
 {
-  "run_date_utc": "2026-12-06",
-  "upstream_alpenglow": "9e5a804c61c02f20a16a3810a13394f4b6b4dcfe",
+  "run_date_utc": "2026-12-07",
+  "upstream_alpenglow": "b3328bde927a546e67ac3d6b7f7ab6f3688459de",
   "cpp_model": "b6260666c4a2977a91a38b5d3ffe81853a9ab95c",
-  "baseline_branch_commit": "090c2e87386cad1954a49a6086737d459af3ca35",
-  "collision_model_source_commit": "11b46bb42f2792168da403c6a33116f030af9628",
+  "baseline_branch_commit": "110c7c272de653af34784f41748c3dfd571bd088",
+  "collision_model_source_commit": "39c010d616e2259520006c4839cbbbf43776aaec",
   "cpp_oracle_sha256": "478a36b1c536a261d05f7e661d521f4e1aa1954ac96d0d31337bd5cb0cf12969",
-  "rust_executable_sha256": "2ac586c927e518fbe362f5134ee9ba2275cd5356e56e5bd8b4614f78eaea1e87",
+  "rust_executable_sha256": "ae6a0070ad9d7beaf3ccdd7ccacff2ca621996930acc5c13689b545f4a7f4fa8",
   "rust_sources_sha256": {
     "model/src/checkpoint.rs": "08a9e37d5e0a60da52db72b7223e8d86268a94646a480366f553cfe5028530f9",
     "model/src/clock.rs": "737324927c91a596999cd5341886a509df892b50ce6cb6e1390f06a38f9c0ec0",
     "model/src/consensus.rs": "f1a10034673ba62439259bf5b9da31d64574cf98b340e5234f9c9882999dbabc",
-    "model/src/main.rs": "b6ee444e088a7a6883ecd6c487e723db9748888e11f5da0b93e4777b6e765c65",
-    "model/src/source.rs": "b2a69d97ec44a80d04b45e30644457043b73e750d643bd0d2969ccb4fbde54ae"
+    "model/src/main.rs": "1f9b13a68f1dc55a19446b9c22c243d39ece9f6fc6875cb6e16f0983cdbec0d5",
+    "model/src/source.rs": "bd3c6eb62eba6e34e4f62cb2f69a89fd95dcfb776e8b8005fa810883c69f931d"
   },
   "input_manifest_sha256": "bae7ae3ddfb0620d1153950a168ea790ad97e6170fddfde18061ba695739bde4",
   "machine": {
@@ -71,16 +71,15 @@
   },
   "time_resolution_ns": 1,
   "simulation_commands": [
-    "env WORKERS=12 nice -n 10 bash model/reproduce.sh"
+    "env WORKERS=12 nice -n 10 bash model/reproduce.sh",
+    "env MODEL_HANDOFF=deadline MODEL_SITE_BPS=0 nice -n 15 python3 -B model/streaming.py run --workers 2 --heights 512 --replay 25 --loads stream --paces 20"
   ],
   "verification_commands": [
     "python3 -B model/check_trials.py",
     "python3 -B model/check_stock.py",
-    "python3 -B model/parity.py ../collision-model/build/paired-stream",
     "python3 -B model/check_clock.py",
     "python3 -B model/repeat_trial.py",
-    "python3 -B model/check_results.py",
-    "python3 -B model/compare_results.py ../collision-model/results/paired"
+    "python3 -B model/check_results.py"
   ],
   "observer_return_ns": {
     "lan": 500000,
@@ -88,5 +87,12 @@
       "diverse": 1000000,
       "solana": 3192000
     }
-  }
+  },
+  "model_harness_commit": "fe431d593142ab439a11862969ce2c42bf645f15",
+  "source_handoff": "deadline",
+  "reference_timer_results_commit": "9370b786a2d85f276148cdae5c69c024b8fa3054",
+  "reference_control_commands": [
+    "python3 -B model/parity.py /path/to/paired-stream --output model/results/parity.json",
+    "python3 -B model/compare_results.py /path/to/cpp/results/paired --rust-results /path/to/previous/rust/results"
+  ]
 }

@@ -9,7 +9,7 @@
       "tick_ns": 1,
       "site_bps": 0,
       "program": "cpp",
-      "seconds": 0.0388
+      "seconds": 0.0395
     },
     {
       "map": "smoke",
@@ -19,7 +19,7 @@
       "tick_ns": 1,
       "site_bps": 0,
       "program": "rust",
-      "seconds": 0.0295,
+      "seconds": 0.0281,
       "identical_files": 17,
       "verified_wan_block_traces": [
         "wan1/blocks.csv",
@@ -55,7 +55,7 @@
       "tick_ns": 1,
       "site_bps": 0,
       "program": "cpp",
-      "seconds": 2.3745
+      "seconds": 3.3955
     },
     {
       "map": "diverse",
@@ -65,7 +65,7 @@
       "tick_ns": 1,
       "site_bps": 0,
       "program": "rust",
-      "seconds": 3.4347,
+      "seconds": 2.104,
       "identical_files": 7,
       "verified_wan_block_traces": [
         "wan1/blocks.csv",
@@ -91,7 +91,7 @@
       "tick_ns": 1,
       "site_bps": 0,
       "program": "cpp",
-      "seconds": 3.0837
+      "seconds": 4.6325
     },
     {
       "map": "solana",
@@ -101,7 +101,7 @@
       "tick_ns": 1,
       "site_bps": 0,
       "program": "rust",
-      "seconds": 3.0102,
+      "seconds": 5.1223,
       "identical_files": 7,
       "verified_wan_block_traces": [
         "wan1/blocks.csv",
@@ -127,7 +127,7 @@
       "tick_ns": 1000,
       "site_bps": 10000000000,
       "program": "cpp",
-      "seconds": 4.1597
+      "seconds": 6.2072
     },
     {
       "map": "diverse",
@@ -137,7 +137,7 @@
       "tick_ns": 1000,
       "site_bps": 10000000000,
       "program": "rust",
-      "seconds": 1.6926,
+      "seconds": 1.5996,
       "identical_files": 7,
       "verified_wan_block_traces": [
         "wan1/blocks.csv",
