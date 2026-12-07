@@ -17,5 +17,5 @@ python3 -B model/check_clock.py
 python3 -B model/repeat_trial.py
 python3 -B model/stream_report.py pack
 python3 -B model/stream_report.py report
+python3 -B model/check_results.py | tee model/results/verification.txt
 python3 -B model/site_report.py pack
-python3 -B model/check_results.py

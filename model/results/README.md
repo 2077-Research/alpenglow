@@ -1,5 +1,7 @@
 # Alpenglow and Collision event-model results
 
+The tables below are the reference-timer run. The corrected original-deadline sweep is being rerun.
+
 These tables come from the Rust port of the audited C++ scheduler. Every source block carries 248 synthetic sends. Soft and hard latency include modeled delivery to the subscriber. [Direct C++/Rust trace check](parity.json) · [Full comparison with the C++ archive](comparison.json)
 
 The tables show pooled client p50 in milliseconds and unique hard-finalized application blocks/s during each mode’s middle half of production. Each setting uses three seeded rosters, 512 source blocks per seed and 25% replay. A dagger marks a growing outstanding count in at least two seeds. A delivery rate can exceed the production rate for a finite window when previously produced blocks receive their proofs. The summary also gives rates for an identical post-start wall-clock interval where one exists. [Shared 10 Gbit/s site control](site.csv)

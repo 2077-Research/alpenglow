@@ -29,8 +29,10 @@ def is_wan_block(path):
     return path.name == "blocks.csv" and path.parent.name in ("wan1", "wan8")
 
 
-def compare(reference):
-    current=ROOT/"results"
+def compare(reference, current):
+    manifest = json.loads((current / "run.json").read_text())
+    if manifest.get("source_handoff", "reference") != "reference":
+        raise ValueError("C++ comparison requires a reference-timer Rust archive; pass --rust-results")
     comparisons={}
     checked_traces=[]
     for name in ("trials.zip","site-trials.zip","smoke.zip"):
@@ -59,5 +61,6 @@ def compare(reference):
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("reference",type=Path)
+    ap.add_argument("--rust-results", type=Path, default=ROOT/"results")
     args=ap.parse_args()
-    print(json.dumps(compare(args.reference),indent=2))
+    print(json.dumps(compare(args.reference, args.rust_results),indent=2))
