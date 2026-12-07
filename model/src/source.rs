@@ -52,10 +52,12 @@ impl Model {
             return;
         }
         self.heights[h].final_scheduled = true;
-        self.enqueue(
-            self.now + self.duration,
-            Event::new(h, 0, 0, Release, GROUPS - 1),
-        );
+        let seal = if self.reference_handoff {
+            self.now + self.duration
+        } else {
+            self.now.max(self.slots[h].start + self.duration)
+        };
+        self.enqueue(seal, Event::new(h, 0, 0, Release, GROUPS - 1));
     }
     fn replay(&mut self, h: usize, v: usize) {
         if h >= self.heights.len() {

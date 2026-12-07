@@ -4,6 +4,7 @@
 """Check the stock model output against the historical C++ file digests."""
 import hashlib
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -21,7 +22,7 @@ def main():
             dest=root/roster
             command=[ROOT/"target/release/alpenglow-model","stock",n,obs,20000000,25,1,16,1,
                      base/"weights.txt",base/"matrix.bin",draws,0,times,dest,"-",int(name=="smoke")]
-            subprocess.run(list(map(str,command)),check=True)
+            subprocess.run(list(map(str,command)),check=True,env={**os.environ,"MODEL_HANDOFF":"reference"})
             actual={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in dest.iterdir()}
             if actual!=case["sha256"]: raise ValueError(f"{roster} differs from the stock oracle")
             print(f"{roster}: {len(actual)} identical output files")

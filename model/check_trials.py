@@ -25,25 +25,55 @@ class TrialTests(unittest.TestCase):
 
     def trial(self, label, *, role="stock", blocks=1, batch=1, offset=0, submit=0,
               weights=None, detail=False, output=None, pairs="-", site=0,
-              return_ns=None, error=None, roster="smoke"):
+              return_ns=None, error=None, roster="smoke", slot_ns=20_000_000, handoff=None):
         base, count, observer, draws = load_inputs(roster, 307)
         submissions = self.root / (label + ".txt")
         submissions.write_text(f"{submit}\n")
         dest = output or self.root / label
         command = [ROOT / "target/release/alpenglow-model", role, count, observer,
-                   20_000_000, 25, batch, blocks, 1]
+                   slot_ns, 25, batch, blocks, 1]
         if return_ns is not None:
             command.append(return_ns)
         command.extend([weights or base / "weights.txt", base / "matrix.bin", draws,
                         offset, submissions, dest, pairs, int(detail)])
-        run = subprocess.run(list(map(str, command)), capture_output=True, text=True,
-                             env={**os.environ, "MODEL_SITE_BPS": str(site)})
+        env = {**os.environ, "MODEL_SITE_BPS": str(site)}
+        env.pop("MODEL_HANDOFF", None)
+        if handoff is not None:
+            env["MODEL_HANDOFF"] = handoff
+        run = subprocess.run(list(map(str, command)), capture_output=True, text=True, env=env)
         if error is None:
             self.assertEqual(run.returncode, 0, run.stderr)
         else:
             self.assertNotEqual(run.returncode, 0)
             self.assertIn(error, run.stderr)
         return dest
+
+    def check_handoff(self, role, duration, early):
+        for rule in (None, "reference"):
+            label = f"{role}-{duration}-{rule}"
+            trial = self.trial(label, role=role, blocks=6, slot_ns=duration,
+                               detail=True, handoff=rule)
+            blocks = records(trial / "blocks.csv")
+            child = blocks[4]
+            start = int(child["start_ns"])
+            deadline = start + duration
+            with (trial / "consensus.csv").open() as trace:
+                # First qualifying parent certificate accepted and broadcast by the incoming leader.
+                ready = min(int(ns) for ns, op, h, node, _, kind, _ in csv.reader(trace)
+                            if op == "S" and h == "3" and node == child["leader"] and kind in ("2", "3", "4"))
+            self.assertGreater(ready, start)
+            self.assertEqual(ready < deadline, early)
+            self.assertEqual(int(child["first_shred_ns"]), start + duration // 4)
+            expected = max(ready, deadline) if rule is None else ready + duration
+            self.assertEqual(int(child["seal_ns"]), expected)
+            for index in (0, 1, 2, 3, 5):
+                block = blocks[index]
+                self.assertEqual(int(block["seal_ns"]) - int(block["start_ns"]), duration)
+
+    def test_stock_handoff(self):
+        self.check_handoff("stock", 400_000_000, early=True)
+        self.check_handoff("stock", 20_000_000, early=False)
+        self.trial("invalid-rule", handoff="unknown", error="MODEL_HANDOFF")
 
     def test_offset(self):
         self.trial("unaligned", blocks=5, offset=3, error="four")

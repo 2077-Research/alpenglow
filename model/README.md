@@ -6,6 +6,8 @@ This branch ports the stock path from `harness/consensus.hpp` and `harness/strea
 
 The Rust scheduler uses the original four-slot leader windows, four streaming groups of 62 sends, 32-of-64 reconstruction, parent-state replay gates, weighted votes, client routes, finite sender links and stable nanosecond event ordering. The frozen input files contain the reference leader and relay draws. The 504-validator map has equal stake. The 638-validator map uses the Solana epoch 1105 stake distribution. Both use the original measured and proxy link delays.
 
+At a four-slot handoff, production opens after replay of the sealed parent. The first three shred groups stream on schedule. The last group seals once the original slot deadline has elapsed and the incoming leader has matching parent evidence. The default is `MODEL_HANDOFF=deadline`. Set `MODEL_HANDOFF=reference` to reproduce the previous full-timer restart. The historical digest checks select that rule explicitly.
+
 Build and run a stock trial from the repository root.
 
 ```bash
