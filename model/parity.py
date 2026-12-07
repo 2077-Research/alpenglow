@@ -24,7 +24,7 @@ def compare(reference):
              ("solana", 331, 16, 1, 0.5, 0, False),
              ("diverse", 359, 16, 1000, 0, 10_000_000_000, False)]
     for name, seed, heights, tick, slot, site, detail in cases:
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, MODEL_SITE_BPS=str(site)):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, MODEL_SITE_BPS=str(site), MODEL_HANDOFF="reference"):
             root = Path(tmp)
             submissions = root / "submissions"
             submissions.write_text("".join(f"{i*3000000}\n" for i in range(3000)))

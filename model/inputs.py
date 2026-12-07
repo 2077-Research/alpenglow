@@ -16,9 +16,14 @@ BINARY = ROOT / "target/release/alpenglow-model"
 MAPS = ("diverse", "solana")
 
 @lru_cache(None)
+def binary_digest():
+    return hashlib.sha256(BINARY.read_bytes()).hexdigest()[:16]
+
 def cache():
-    digest = hashlib.sha256(BINARY.read_bytes()).hexdigest()[:16]
-    directory = ROOT / "target/study" / digest / ("site-" + os.environ.get("MODEL_SITE_BPS", "0"))
+    handoff = os.environ.get("MODEL_HANDOFF", "deadline")
+    if handoff not in ("deadline", "reference"):
+        raise ValueError("MODEL_HANDOFF must be deadline or reference")
+    directory = ROOT / "target/study" / binary_digest() / handoff / ("site-" + os.environ.get("MODEL_SITE_BPS", "0"))
     directory.mkdir(parents=True, exist_ok=True)
     return directory
 

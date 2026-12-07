@@ -1,10 +1,12 @@
 # Collision on the Alpenglow event model
 
-The two local branches contain the Rust port of the audited Alpenglow scheduler at `b6260666c4a2977a91a38b5d3ffe81853a9ab95c`. The baseline starts at Quentin Kniep’s `9e5a804` and adds the single-committee event model. The Collision branch adds certified paired uploads, ordered WAN replay, and one- or eight-block checkpoints. [Stock → Collision changes](CHANGES.md) · [Results](results/README.md) · [Method and commands](results/METHOD.md)
+The two local branches contain the Rust port of the audited Alpenglow scheduler at `b6260666c4a2977a91a38b5d3ffe81853a9ab95c`. The baseline starts at Quentin Kniep’s `9e5a804` and adds the single-committee event model. The Collision branch adds certified paired uploads, ordered WAN replay, and one- or eight-block checkpoints. [Upstream → stock changes](STOCK.md) · [Stock → Collision changes](CHANGES.md) · [Results](results/README.md) · [Method and commands](results/METHOD.md)
 
 The model represents valid votes and certificates by kind, stake, byte count and arrival time. The native certificate-assembly fix has its own commit, `572c232`.
 
 The Rust scheduler uses the original four-slot leader windows, four streaming groups of 62 sends, 32-of-64 reconstruction, parent-state replay gates, weighted votes, client routes, finite sender links and stable nanosecond event ordering. The frozen input files contain the reference leader and relay draws. The 504-validator map has equal stake. The 638-validator map uses the Solana epoch 1105 stake distribution. Both use the original measured and proxy link delays.
+
+At a four-slot handoff, production opens after replay of the sealed parent. The first three shred groups stream on schedule. The last group seals once the original slot deadline has elapsed and the incoming leader has matching parent evidence. The default is `MODEL_HANDOFF=deadline`. Set `MODEL_HANDOFF=reference` to reproduce the previous full-timer restart. The historical digest checks select that rule explicitly.
 
 Build and run a stock trial from the repository root.
 

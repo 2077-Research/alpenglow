@@ -125,6 +125,7 @@ struct Model {
     n: usize,
     observer: usize,
     duration: Time,
+    reference_handoff: bool,
     percent: Time,
     access: Time,
     link_bytes: Time,
@@ -203,6 +204,12 @@ fn main() -> Result<()> {
     let n: usize = a[2].parse()?;
     let observer: usize = a[3].parse()?;
     let duration: Time = a[4].parse()?;
+    let reference_handoff = match env::var("MODEL_HANDOFF") {
+        Err(env::VarError::NotPresent) => false,
+        Ok(value) if value == "deadline" => false,
+        Ok(value) if value == "reference" => true,
+        _ => return Err("MODEL_HANDOFF must be deadline or reference".into()),
+    };
     let percent: Time = a[5].parse()?;
     let batch: usize = a[6].parse()?;
     let blocks: usize = a[7].parse()?;
@@ -284,6 +291,7 @@ fn main() -> Result<()> {
         n,
         observer,
         duration,
+        reference_handoff,
         percent,
         access: return_override.unwrap_or(if role == Role::Lan {
             500_000

@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 workers=${WORKERS:-6}
+export MODEL_HANDOFF=deadline MODEL_SITE_BPS=0
 cargo build --release --locked --offline --manifest-path model/Cargo.toml
 python3 -B model/check_trials.py
 python3 -B model/check_stock.py
