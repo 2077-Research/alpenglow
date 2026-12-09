@@ -2,26 +2,11 @@
 
 Collision gives clients a soft receipt from a local Alpenglow committee. A second, geographically distributed committee replays the certified blocks and finalizes them in checkpoints. This Rust event model compares that design with stock Alpenglow, which produces and finalizes blocks in one geographic committee. Each Collision tier has the same validator count and stake distribution as the stock committee. [Model](model/README.md) · [Changes from stock](model/CHANGES.md)
 
-## Results at a 20 ms slot
-
-With eight blocks per checkpoint, Collision delivered **5.0× the stock hard-finalized block rate** on the equal-stake map and reduced median client hard finality from **563 to 417 ms**. On the Solana-weighted map it delivered **1.8× the rate**, while stock returned a hard receipt sooner (**122 ms** versus **200 ms**).
-
-| Validators per tier | System | Soft p50 (ms) | Hard p50 (ms) | Hard-finalized blocks/s |
-|---|---|---:|---:|---:|
-| 504 equal-stake | Stock Alpenglow | 302.1 | 562.7 | 10.0 |
-| 504 equal-stake | Collision, 1 block | 15.0 | 9,561.7 | 16.9 |
-| 504 equal-stake | Collision, 8 blocks | 15.0 | 417.2 | 50.0 |
-| 638 Solana-weighted | Stock Alpenglow | 95.9 | 122.1 | 27.1 |
-| 638 Solana-weighted | Collision, 1 block | 19.7 | 195.0 | 47.5 |
-| 638 Solana-weighted | Collision, 8 blocks | 19.7 | 200.0 | 48.0 |
-
-Latency runs from client submission to receipt. Stock soft finality is a signed leader promise. Collision soft finality is a LAN quorum receipt shared by both checkpoint cadences. Hard finality includes delivery of the block data and quorum proof. The rate counts source blocks whose hard receipts arrived during the middle half of production.
-
-With one-block checkpoints on the equal-stake map, the LAN produced 48.5 blocks/s and the WAN finalized 16.9. Over the measurement window, the backlog grew by 164–168 blocks per run and median hard finality reached 9.56 s. [Per-seed counts](model/results/seeds.csv)
-
 ## Slot-time sweep
 
 ![Client soft and hard finality and hard-finalized blocks per second for stock Alpenglow and Collision across eight slot settings on both validator maps](slot-sweep.png)
+
+Latency runs from client submission to receipt. Stock soft finality is a signed leader promise. Collision soft finality is a LAN quorum receipt shared by both checkpoint cadences. Hard finality includes delivery of the block data and quorum proof. The rate counts source blocks whose hard receipts arrived during the middle half of production.
 
 In both soft-finality panels, the white triangles (one block) sit on the cyan diamonds (eight blocks). Both settings give each transaction the same LAN receipt. WAN checkpoint frequency changes when the hard receipt arrives.
 
@@ -58,7 +43,7 @@ bash model/reproduce.sh
 
 The script builds the event model, runs the stock and Collision trials, and verifies the reported client latency and hard-finalized block rates against the raw events. It writes the tables and traces to `model/results/`.
 
-To check the results already in the repository, run the verifier directly. To also regenerate `slot-sweep.png` and print both README tables, run the second command with Matplotlib installed.
+To check the results already in the repository, run the verifier directly. To also regenerate `slot-sweep.png` and print the soft-finality table, run the second command with Matplotlib installed.
 
 ```bash
 python3 -B model/check_results.py
