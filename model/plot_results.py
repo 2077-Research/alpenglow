@@ -1,26 +1,25 @@
 # Copyright (c) Anza Technology, Inc.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Draw the README slot sweep and print its 20 ms table from the published summary."""
+"""Draw the README slot sweep and print its tables from the published summary and raw events."""
 import csv
+import zipfile
 
 from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.ticker import NullLocator, StrMethodFormatter
 
-from stream_report import LONG
-from streaming import MODES, OUTPUT, PACES, ROOT
+from stream_report import LONG, RAW, csv_rows, key
+from streaming import MODES, MS, OUTPUT, PACES, PAIRED, ROOT
 
 ROSTERS = {"diverse": "504 equal-stake validators", "solana": "638 Solana-weighted validators"}
 # Background, foreground, neutral grays and cyan accents from https://2077.xyz/.
 BACKGROUND = "#0a0a0a"
 FOREGROUND = "#fafafa"
 
-# The two checkpoint cadences share a single LAN soft receipt.
 SERIES = {
     "stock": ("Stock Alpenglow", "#b4b4b4", "o", "-"),
-    "soft": ("Collision, both cadences", "#0bc8d2", "s", "-"),
     "one": ("Collision, 1 block", FOREGROUND, "^", "--"),
     "eight": ("Collision, 8 blocks", "#0cdee9", "D", "-"),
 }
@@ -35,8 +34,10 @@ def plot(rows):
                  ha="left", size=18, weight="bold", color=FOREGROUND)
     legend = [Line2D([], [], label=label, color=color, marker=marker, linestyle=style)
               for label, color, marker, style in SERIES.values()]
-    fig.legend(handles=legend, ncol=4, frameon=False, fontsize=10, labelcolor=FOREGROUND, loc="upper left",
+    fig.legend(handles=legend, ncol=3, frameon=False, fontsize=10, labelcolor=FOREGROUND, loc="upper left",
                bbox_to_anchor=(.098, .932), borderaxespad=0, columnspacing=1.5)
+    fig.text(.98, .910, "Soft receipts coincide for 1 and 8 blocks", ha="right", va="center",
+             fontsize=9, color="#e6e6e6")
     metrics = [
         ("soft_p50_ms", "Soft finality\np50 (ms)", (5, 10, 30, 100, 300)),
         ("hard_p50_ms", "Hard finality\np50 (ms)", (100, 300, 1000, 3000, 10000)),
@@ -47,14 +48,21 @@ def plot(rows):
         for i, (metric, label, ticks) in enumerate(metrics):
             ax = axes[i, col]
             ax.set_facecolor(BACKGROUND)
-            for mode in (("stock", "soft") if metric == "soft_p50_ms" else MODES):
-                key = "one" if mode == "soft" else mode
-                points = [rows[roster, slot, key] for slot in PACES]
+            soft = metric == "soft_p50_ms"
+            # The identical soft receipts share coordinates. Draw the broad cyan diamonds
+            # underneath the smaller dashed white triangles so both cadences stay visible.
+            for mode in (("stock", "eight", "one") if soft else MODES):
+                points = [rows[roster, slot, mode] for slot in PACES]
                 values = [float(point[metric]) for point in points]
                 _, color, marker, style = SERIES[mode]
+                width, size = 1.8, 5
+                if soft and mode == "eight":
+                    width, size = 3.4, 9
+                if soft and mode == "one":
+                    width, size = 1.3, 4.5
                 ax.plot(range(len(PACES)), values, color=color, marker=marker,
-                        linestyle=style, linewidth=1.8, markersize=5, zorder=3)
-                if metric != "soft_p50_ms":
+                        linestyle=style, linewidth=width, markersize=size, zorder=3)
+                if not soft:
                     growing = [x for x, point in enumerate(points) if int(point["growing_seeds"]) >= 2]
                     ax.scatter(growing, [values[x] for x in growing], marker=marker,
                                s=26, facecolors=BACKGROUND, edgecolors=color, zorder=4)
@@ -77,6 +85,36 @@ def plot(rows):
     fig.savefig(ROOT.parent / "slot-sweep.png", dpi=175)
 
 
+def soft_overhead(archive, roster, slot):
+    """Median time past the configured deadline across tagged sends, in milliseconds."""
+    samples = []
+    for seed in PAIRED:
+        folder = key((roster, float(slot), 25, seed, "stream", LONG))
+        opened = {r["height"] - 1: r["open_ns"]
+                  for mode, r in csv_rows(archive, folder + "/blocks.csv.gz") if mode == "one"}
+        for mode, r in csv_rows(archive, folder + "/clients.csv.gz"):
+            if mode == "one":
+                samples.append(r["soft_ns"] - opened[r["slot"]] - int(slot * MS))
+    samples.sort()
+    return samples[(len(samples) - 1) // 2] / MS
+
+
+def print_soft_table(rows):
+    print("| Slot (ms) | 504 · 1 block | 504 · 8 blocks | 504 overhead | "
+          "638 · 1 block | 638 · 8 blocks | 638 overhead |")
+    print("|---:|---:|---:|---:|---:|---:|---:|")
+    with zipfile.ZipFile(RAW) as archive:
+        for slot in PACES:
+            cells = [f"{slot:g}"]
+            for roster in ROSTERS:
+                for mode in ("one", "eight"):
+                    cells.append(f"{float(rows[roster, slot, mode]['soft_p50_ms']):.1f}")
+                extra = soft_overhead(archive, roster, slot)
+                percent = f"{100 * extra / slot:+,.1f}%" if slot else "n/a"
+                cells.append(f"{extra:.2f} ms ({percent})")
+            print("| " + " | ".join(cells) + " |")
+
+
 def main():
     with (OUTPUT / "summary.csv").open() as f:
         rows = {(r["map"], float(r["slot_ms"]), r["mode"]): r for r in csv.DictReader(f)
@@ -93,6 +131,9 @@ def main():
             print(f"| {title.removesuffix(' validators')} | {SERIES[mode][0]} | "
                   f"{float(row['soft_p50_ms']):,.1f} | {float(row['hard_p50_ms']):,.1f} | "
                   f"{float(row['blocks_s']):.1f} |")
+
+    print()
+    print_soft_table(rows)
 
 
 if __name__ == "__main__":
