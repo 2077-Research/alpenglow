@@ -10,8 +10,8 @@ from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.ticker import NullLocator, StrMethodFormatter
 
-from stream_report import LONG, RAW, csv_rows, key
-from streaming import MODES, MS, OUTPUT, PACES, PAIRED, ROOT
+from stream_report import RAW, csv_rows
+from streaming import LONG, MODES, MS, OUTPUT, PACES, PAIRED, ROOT, Trial
 
 ROSTERS = {"diverse": "504 equal-stake validators", "solana": "638 Solana-weighted validators"}
 # Background, foreground, neutral grays and cyan accents from https://2077.xyz/.
@@ -89,7 +89,7 @@ def soft_overhead(archive, roster, slot):
     """Median time past the configured deadline across tagged sends, in milliseconds."""
     samples = []
     for seed in PAIRED:
-        folder = key((roster, float(slot), 25, seed, "stream", LONG))
+        folder = Trial(roster, float(slot), 25, seed, heights=LONG).key
         opened = {r["height"] - 1: r["open_ns"]
                   for mode, r in csv_rows(archive, folder + "/blocks.csv.gz") if mode == "one"}
         for mode, r in csv_rows(archive, folder + "/clients.csv.gz"):

@@ -7,15 +7,15 @@ import zipfile
 from itertools import product
 
 from inputs import cache
-from streaming import MAPS, MODES, OUTPUT, PAIRED, TICK
-from stream_report import LONG, RAW, checksums, latencies, pack_trials, quantiles, rates, read_trial, write_csv
+from streaming import LONG, MAPS, MODES, OUTPUT, PAIRED, TICK, Trial
+from stream_report import RAW, checksums, latencies, pack_trials, quantiles, rates, read_trial, write_csv
 
 SITE = OUTPUT / "site-trials.zip"
 PACES = (20., .5)
 
 
 def cases(name, pace):
-    return [(name, pace, 25, seed, "stream", LONG) for seed in PAIRED]
+    return [Trial(name, pace, 25, seed, heights=LONG) for seed in PAIRED]
 
 
 def report():

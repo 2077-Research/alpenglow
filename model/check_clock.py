@@ -8,13 +8,12 @@ import subprocess
 import tempfile
 
 from inputs import ROOT
-from streaming import OUTPUT, check_trial, run
+from streaming import OUTPUT, Trial, check_trial, run
 
 
 def main():
-    case = ("diverse", 0.5, 25, 307, "stream", 128, 16)
-    key = "-".join(map(str, case))
-    report = [key + "; independent stable heap vs Rust calendar, exact nanoseconds"]
+    case = Trial("diverse", 0.5, 25, 307)
+    report = [case.key + "; independent stable heap vs Rust calendar, exact nanoseconds"]
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
         source = root / "src"

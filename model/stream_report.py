@@ -14,9 +14,9 @@ from collections import defaultdict
 from itertools import product
 
 from inputs import cache
-from streaming import HEIGHTS, ISOLATED_DRAWS, MAPS, MODES, MS, OUTPUT, PACES, PAIRED, TICK, production_window, tag_times
+from streaming import (HEIGHTS, LONG, MAPS, MODES, MS, OUTPUT, PACES, PAIRED, TICK,
+                       Trial, production_window, tag_times)
 
-LONG = 512
 PERCENTILES = ((50, .5), (95, .95), (99, .99), (999, .999))
 RAW = OUTPUT / "trials.zip"
 FILES = ("blocks.csv.gz", "clients.csv.gz", "windows.json")
@@ -26,12 +26,8 @@ CONTROL_TICKS = (1000, 10000)
 def cases():
     for name, pace, seed in product(MAPS, PACES, PAIRED):
         for pct, load in product((0,25,50), ("idle","stream")):
-            yield name, float(pace), pct, seed, load, HEIGHTS
-        yield name, float(pace), 25, seed, "stream", LONG
-
-
-def key(case):
-    return "-".join(map(str,(*case, ISOLATED_DRAWS)))
+            yield Trial(name, float(pace), pct, seed, load)
+        yield Trial(name, float(pace), 25, seed, heights=LONG)
 
 
 def pack_trials(destination, base, trials):
@@ -39,17 +35,17 @@ def pack_trials(destination, base, trials):
     temporary = destination.with_suffix(".tmp")
     with zipfile.ZipFile(temporary, "w") as z:
         for case, tick in trials:
-            folder = key(case)
+            folder = case.key
             prefix = "" if tick == TICK else f"tick-{tick}/"
             for file in FILES:
-                data = (base / f"runs-{tick}" / folder / file).read_bytes()
+                data = (case.directory(base, tick) / file).read_bytes()
                 z.writestr(zipfile.ZipInfo(f"{prefix}{folder}/{file}"), data)
     temporary.replace(destination)
 
 
 def controls(ticks):
     for name, tick in product(MAPS, ticks):
-        yield (name, .5, 25, 307, "stream", HEIGHTS), tick
+        yield Trial(name, .5, 25, 307), tick
 
 
 def pack():
@@ -91,10 +87,9 @@ def quantiles(samples, digits=5):
 
 def read_trial(z, case, tick=TICK):
     """Join each tagged send to its source block and validate the recorded window."""
-    name, pace, pct, seed, load, count = case
-    folder = ("" if tick == TICK else f"tick-{tick}/") + key(case)
-    if pace == 0 and pct != 25 and count == HEIGHTS:
-        other = key((name, pace, 25, seed, load, count))
+    folder = ("" if tick == TICK else f"tick-{tick}/") + case.key
+    if case.slot_ms == 0 and case.replay_pct != 25 and case.heights == HEIGHTS:
+        other = case._replace(replay_pct=25).key
         for file in FILES:
             assert z.read(f"{folder}/{file}") == z.read(f"{other}/{file}")
 
@@ -109,8 +104,8 @@ def read_trial(z, case, tick=TICK):
         clients[mode].append(row)
 
     windows = json.loads(z.read(folder + "/windows.json"))
-    if load == "idle":
-        assert not windows and all(len(clients[m]) == ISOLATED_DRAWS for m in MODES)
+    if case.load == "idle":
+        assert not windows and all(len(clients[m]) == case.draws for m in MODES)
         return clients, {}
 
     def tags(mode):
@@ -125,10 +120,10 @@ def read_trial(z, case, tick=TICK):
     for mode, recorded in zip(MODES, windows, strict=True):
         events = blocks[mode, 0]
         lo, hi, w = production_window(events)
-        assert len(events) == count and recorded == dict(mode=mode, **w)
-        assert [t for t in tag_times(seed, hi) if lo <= t < hi] == [t for t, _ in tags(mode)]
+        assert len(events) == case.heights and recorded == dict(mode=mode, **w)
+        assert [t for t in tag_times(case.seed, hi) if lo <= t < hi] == [t for t, _ in tags(mode)]
         receipts = sorted(b["hard_ns"] for b in events)
-        i, j = count // 4, 3 * count // 4
+        i, j = case.heights // 4, 3 * case.heights // 4
         assert receipts[j] > receipts[i]
         delta = w["backlog_end"] - w["backlog_start"]
         batch = 8 if mode == "eight" else 1
@@ -168,7 +163,7 @@ def summarize():
     with zipfile.ZipFile(RAW) as z:
         assert z.testzip() is None
         for case in cases():
-            name, pace, pct, seed, load, count = case
+            name, pace, pct, seed, load, count, _ = case
             clients, details = read_trial(z, case)
             for mode in MODES:
                 k = (name, pace, pct, load, count, mode)
@@ -182,10 +177,10 @@ def summarize():
                                      **medians(soft, hard), **details.get(mode, {})))
         precision = []
         for case, tick in controls((TICK, *CONTROL_TICKS)):
-            name, pace, pct, seed, _, _ = case
             clients, _ = read_trial(z, case, tick)
             for mode in MODES:
-                precision.append(dict(map=name, slot_ms=pace, seed=seed, replay_pct=pct, tick_ns=tick,
+                precision.append(dict(map=case.roster, slot_ms=case.slot_ms, seed=case.seed,
+                                      replay_pct=case.replay_pct, tick_ns=tick,
                                       mode=mode, **medians(*latencies(clients[mode]))))
         write_csv("precision.csv", precision)
     write_csv("seeds.csv", per_seed)

@@ -6,22 +6,20 @@ import tempfile
 from pathlib import Path
 
 from inputs import cache
-from streaming import OUTPUT, check_trial, run
+from streaming import LONG, OUTPUT, Trial, check_trial, run
+
 
 def main():
-    base=cache()
-    case=("diverse",20.0,25,307,"stream",512,16)
-    key="-".join(map(str,case))
-    expected=base/"runs-1"/key
+    case = Trial("diverse", 20., 25, 307, heights=LONG)
+    expected = case.directory(cache())
     if not expected.is_dir():
         raise SystemExit("Run the 504-validator, 20 ms, seed 307 headline first.")
-    report=[key]
-    with tempfile.TemporaryDirectory(dir=base) as tmp:
+    with tempfile.TemporaryDirectory(dir=cache()) as tmp:
         actual = run(case, root=Path(tmp))
-        report.extend(check_trial(actual, expected))
-    text="\n".join(report)+"\n"
-    (OUTPUT/"repeat.txt").write_text(text)
-    print(text,end="")
+        report = [case.key, *check_trial(actual, expected)]
+    (OUTPUT / "repeat.txt").write_text("\n".join(report) + "\n")
+    print(*report, sep="\n")
 
-if __name__=="__main__":
+
+if __name__ == "__main__":
     main()

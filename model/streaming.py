@@ -18,6 +18,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from itertools import product
 from pathlib import Path
+from typing import NamedTuple
 
 from inputs import ROOT, BINARY, MAPS, cache, load_inputs, model_command
 
@@ -29,6 +30,25 @@ MODES = ("stock", "one", "eight")
 TICK = 1
 HEIGHTS = 128
 ISOLATED_DRAWS = 16
+LONG = 512
+FILES = ("clients.csv.gz", "blocks.csv.gz", "windows.json")
+
+
+class Trial(NamedTuple):
+    roster: str
+    slot_ms: float
+    replay_pct: int
+    seed: int
+    load: str = "stream"
+    heights: int = HEIGHTS
+    draws: int = ISOLATED_DRAWS
+
+    @property
+    def key(self):
+        return "-".join(map(str, self))
+
+    def directory(self, base, tick_ns=TICK):
+        return base / f"runs-{tick_ns}" / self.key
 
 
 def rows(path):
@@ -83,23 +103,21 @@ def production_window(events):
     return lo, hi, rates
 
 
-def run_nodes(work, inputs, times, *, pace, pct, count, load, index=0, detail=False,
-              tick_ns=TICK, binary=BINARY):
+def run_nodes(work, inputs, times, case, index=0, tick_ns=TICK, binary=BINARY, *, detail=False):
     def run(role, blocks, batch=1, pairs="-", directory=work):
         dest = directory / f"{role}{batch}"
         command = model_command(inputs, role, times, dest, blocks=blocks, batch=batch,
-                                slot_ns=int(pace * MS), replay_pct=pct, tick_ns=tick_ns,
+                                slot_ns=int(case.slot_ms * MS), replay_pct=case.replay_pct, tick_ns=tick_ns,
                                 offset=4 * index, pairs=pairs, detail=detail, binary=binary)
         subprocess.run(command, check=True)
         return dest
 
-    single = 1 if load == "idle" else count
+    # Isolated trials end at the first checkpoint. Only streaming trials share the LAN run.
+    idle = case.load == "idle"
+    single, count = (1, 8) if idle else (case.heights, case.heights)
     stock = run("stock", single)
     lan = run("lan", count)
-    # A single isolated send must see no later LAN traffic.
-    first = lan
-    if load == "idle":
-        first = run("lan", single, directory=work / "single")
+    first = run("lan", single, directory=work / "single") if idle else lan
     one = run("wan", single, 1, first / "pairs.bin")
     eight = run("wan", count, 8, lan / "pairs.bin")
     return {"stock": (stock, stock, 1), "one": (first, one, 1), "eight": (lan, eight, 8)}
@@ -133,7 +151,7 @@ def compare_files(left, right):
 
 def check_trial(actual, expected):
     digests = compare_files(actual, expected)
-    return [f"{digests[name]} {name}" for name in ("clients.csv.gz", "blocks.csv.gz", "windows.json")]
+    return [f"{digests[name]} {name}" for name in FILES]
 
 
 def tag_times(seed, end):
@@ -142,44 +160,38 @@ def tag_times(seed, end):
         yield t + rng.randrange(5 * MS)
 
 
-def run(case, tick_ns=TICK, *, root=None, binary=BINARY):
-    name, pace, pct, seed, load, count, draws = case
-    key = "-".join(map(str, case))
+def run(case: Trial, tick_ns=TICK, *, root=None, binary=BINARY):
+    idle = case.load == "idle"
     if root is None and binary != BINARY:
         raise ValueError("alternative binaries need a separate trial directory")
     base = cache() if root is None else root
-    dest = base / f"runs-{tick_ns}" / key
-    if (dest / "windows.json").exists():
+    dest = case.directory(base, tick_ns)
+    if all((dest / name).is_file() for name in FILES):
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
-    inputs = load_inputs(name, seed)
+    inputs = load_inputs(case.roster, case.seed)
     with tempfile.TemporaryDirectory(dir=base) as tmp:
         work = Path(tmp)
         export = work / "export"
         export.mkdir()
         clients, blocks, windows = [], [], []
         times = work / "submissions"
-        if load=="stream":
-            # Tags sample the background of full blocks and share capacity with ordinary sends.
-            times.write_text("".join(f"{t}\n" for t in tag_times(seed, (count + 16) * 500 * MS)))
-        else:
-            times.write_text("0\n")
-        for i in range(draws if load=="idle" else 1):
-            trial = work / f"case-{i}"
-            trial.mkdir()
-            paths = run_nodes(trial, inputs, times, pace=pace, pct=pct, load=load, index=i,
-                              count=count if load == "stream" else 8, tick_ns=tick_ns, binary=binary)
+        # Tags sample the background of full blocks and share capacity with ordinary sends.
+        tags = [0] if idle else tag_times(case.seed, (case.heights + 16) * 500 * MS)
+        times.write_text("".join(f"{t}\n" for t in tags))
+        for i in range(case.draws if idle else 1):
+            paths = run_nodes(work / f"case-{i}", inputs, times, case, i, tick_ns, binary)
             for mode, paths_for_mode in paths.items():
-                probes, events, window = measure(*paths_for_mode, load)
+                probes, events, window = measure(*paths_for_mode, case.load)
                 clients.extend(dict(mode=mode,draw=i,**r) for r in probes)
                 blocks.extend(dict(mode=mode,draw=i,**r) for r in events)
                 if window:
                     windows.append(dict(mode=mode, **window))
-        archive_csv(export/"clients.csv.gz",clients)
-        archive_csv(export/"blocks.csv.gz",blocks)
+        archive_csv(export / "clients.csv.gz", clients)
+        archive_csv(export / "blocks.csv.gz", blocks)
         (export/"windows.json").write_text(json.dumps(windows)+"\n")
         publish(export, dest)
-    print(key, flush=True)
+    print(case.key, flush=True)
     return dest
 
 
@@ -195,8 +207,9 @@ def smoke():
 def smoke_trial(work):
     times=work/"submissions"
     times.write_text("".join(f"{t}\n" for t in range(0,20000*MS,5*MS)))
-    inputs=load_inputs("smoke",307)
-    paths = run_nodes(work, inputs, times, pace=20, pct=25, count=64, load="stream", detail=True)
+    case = Trial("smoke", 20., 25, 307, heights=64)
+    inputs = load_inputs(case.roster, case.seed)
+    paths = run_nodes(work, inputs, times, case, detail=True)
     result = {mode: measure(*files, "stream") for mode, files in paths.items()}
     _, count, observer, _ = inputs
     source = rows(work / "lan1/replicas.csv")
@@ -279,11 +292,11 @@ def main():
     tick=args.tick_ns if args.tick_us is None else args.tick_us*1000
     if tick <= 0 or not 16 <= args.heights <= 768 or args.heights % 8 or not 0 < args.draws <= 96:
         ap.error("use a positive tick, 16–768 heights in multiples of 8 and 1–96 draws")
-    if args.action=="smoke":
+    if args.action == "smoke":
         smoke()
         return
-    cases=[(m,float(p),r,s,l,args.heights,args.draws) for r,l,m,p,s in
-           product(args.replay,args.loads,args.maps,args.paces,args.seeds)]
+    cases = [Trial(m, float(p), r, s, load, args.heights, args.draws)
+             for m, p, r, s, load in product(args.maps, args.paces, args.replay, args.seeds, args.loads)]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         list(pool.map(partial(run,tick_ns=tick),cases,chunksize=1))
 
