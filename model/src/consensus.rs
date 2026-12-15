@@ -82,7 +82,7 @@ impl Model {
             }
             if h > 0 {
                 let parent = &self.slots[h - 1].nodes[v];
-                let ready = if h % WINDOW == 0 {
+                let ready = if is_handoff(h) {
                     parent.parent_ready
                 } else {
                     parent.vote == VoteState::Voted
@@ -113,7 +113,7 @@ impl Model {
         }
         x.parent_ready = true;
         let next = h + 1;
-        if next % WINDOW == 0 && next < self.slots.len() {
+        if is_handoff(next) && next < self.slots.len() {
             self.vote_if_ready(next, v);
             if self.slots[next].leader == v {
                 self.parent_ready(next);

@@ -132,14 +132,19 @@ struct Model {
     bitmap_bytes: Time,
     trace: Option<BufWriter<File>>,
 }
+fn is_handoff(slot: usize) -> bool {
+    slot > 0 && slot.is_multiple_of(WINDOW)
+}
+
 fn routes(path: &Path) -> Result<Vec<Time>> {
     let raw = fs::read(path)?;
-    if raw.len() % 4 != 0 {
+    let (routes, tail) = raw.as_chunks::<4>();
+    if !tail.is_empty() {
         return Err("truncated route matrix".into());
     }
-    Ok(raw
-        .chunks_exact(4)
-        .map(|b| Time::from(u32::from_le_bytes(b.try_into().unwrap())) * 1000)
+    Ok(routes
+        .iter()
+        .map(|&bytes| Time::from(u32::from_le_bytes(bytes)) * 1000)
         .collect())
 }
 fn main() -> Result<()> {
@@ -200,7 +205,7 @@ fn main() -> Result<()> {
         || batch == 0
         || blocks == 0
         || blocks >= 65535
-        || blocks % batch != 0
+        || !blocks.is_multiple_of(batch)
         || duration < 0
         || percent < 0
         || tick <= 0
@@ -239,7 +244,7 @@ fn main() -> Result<()> {
         })
         .collect();
     let count = blocks;
-    if count > 1 && offset % WINDOW != 0 {
+    if count > 1 && !offset.is_multiple_of(WINDOW) {
         return Err("multi-slot draw offset must be a multiple of four".into());
     }
     let mut model = Model {
