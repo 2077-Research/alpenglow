@@ -19,7 +19,7 @@ from functools import partial
 from itertools import product
 from pathlib import Path
 
-from inputs import ROOT, BINARY, MAPS, cache, load_inputs
+from inputs import ROOT, BINARY, MAPS, cache, load_inputs, model_command
 
 PACES = (200, 100, 50, 20, 10, 1, 0.5, 0)
 PAIRED = (307, 331, 359)
@@ -42,17 +42,6 @@ def archive_csv(path, records):
     writer.writeheader()
     writer.writerows(records)
     path.write_bytes(gzip.compress(buf.getvalue().encode(), mtime=0))
-
-
-def execute(work, inputs, role, pace, pct, batch, count, offset, times, pair_input="-", detail=False, tick_ns=TICK, *, binary=BINARY):
-    base, n, observer, draws = inputs
-    dest = work / (role + str(batch))
-    dest.mkdir(exist_ok=True)
-    command = [binary, role, n, observer, int(pace*MS), pct, batch, count, tick_ns]
-    command.extend([base/"weights.txt", base/"matrix.bin", draws, offset,
-               times, dest, pair_input, int(detail)])
-    subprocess.run(list(map(str, command)), check=True)
-    return dest
 
 
 def measure(source, checkpoints, batch, load):
@@ -88,11 +77,15 @@ def measure(source, checkpoints, batch, load):
     return keep, events, rates
 
 
-def run_nodes(work, inputs, pace, pct, index, count, times, load, detail=False,
-              tick_ns=TICK, *, binary=BINARY):
+def run_nodes(work, inputs, times, *, pace, pct, count, load, index=0, detail=False,
+              tick_ns=TICK, binary=BINARY):
     def run(role, blocks, batch=1, pairs="-", directory=work):
-        return execute(directory, inputs, role, pace, pct, batch, blocks, 4 * index, times,
-                       pairs, detail, tick_ns, binary=binary)
+        dest = directory / f"{role}{batch}"
+        command = model_command(inputs, role, times, dest, blocks=blocks, batch=batch,
+                                slot_ns=int(pace * MS), replay_pct=pct, tick_ns=tick_ns,
+                                offset=4 * index, pairs=pairs, detail=detail, binary=binary)
+        subprocess.run(command, check=True)
+        return dest
 
     single = 1 if load == "idle" else count
     stock = run("stock", single)
@@ -100,7 +93,6 @@ def run_nodes(work, inputs, pace, pct, index, count, times, load, detail=False,
     # A single isolated send must see no later LAN traffic.
     first = lan
     if load == "idle":
-        (work / "single").mkdir()
         first = run("lan", single, directory=work / "single")
     one = run("wan", single, 1, first / "pairs.bin")
     eight = run("wan", count, 8, lan / "pairs.bin")
@@ -164,8 +156,8 @@ def run(case, tick_ns=TICK, *, root=None, binary=BINARY):
         for i in range(draws if load=="idle" else 1):
             trial = work / f"case-{i}"
             trial.mkdir()
-            paths = run_nodes(trial, inputs, pace, pct, i, count if load == "stream" else 8,
-                              times, load, tick_ns=tick_ns, binary=binary)
+            paths = run_nodes(trial, inputs, times, pace=pace, pct=pct, load=load, index=i,
+                              count=count if load == "stream" else 8, tick_ns=tick_ns, binary=binary)
             for mode, paths_for_mode in paths.items():
                 probes, events, window = measure(*paths_for_mode, load)
                 clients.extend(dict(mode=mode,draw=i,**r) for r in probes)
@@ -193,7 +185,7 @@ def smoke_trial(work):
     times=work/"submissions"
     times.write_text("".join(f"{t}\n" for t in range(0,20000*MS,5*MS)))
     inputs=load_inputs("smoke",307)
-    paths = run_nodes(work, inputs, 20, 25, 0, 64, times, "stream", detail=True)
+    paths = run_nodes(work, inputs, times, pace=20, pct=25, count=64, load="stream", detail=True)
     result = {mode: measure(*files, "stream") for mode, files in paths.items()}
     _, count, observer, _ = inputs
     source = rows(work / "lan1/replicas.csv")
@@ -246,7 +238,9 @@ def smoke_trial(work):
     struct.pack_into("<q", raw, follower * 16, first_proposal + 40 * MS)
     pair_file = delayed / "arrivals.bin"
     pair_file.write_bytes(raw)
-    wan = execute(delayed, inputs, "wan", 20, 25, 8, len(starts), 0, times, pair_file, detail=True)
+    wan = delayed / "wan8"
+    subprocess.run(model_command(inputs, "wan", times, wan, blocks=len(starts), batch=8,
+                                 pairs=pair_file, detail=True), check=True)
     chain = [row for row in rows(wan / "replay.csv") if row["node"] == follower]
     assert chain[1]["arrival_ns"] < chain[0]["arrival_ns"]
     assert chain[1]["replay_start_ns"] == chain[0]["replay_end_ns"]
@@ -272,10 +266,8 @@ def main():
     ap.add_argument("--loads",nargs="+",choices=("idle","stream"),default=("stream","idle"))
     args=ap.parse_args()
     tick=args.tick_ns if args.tick_us is None else args.tick_us*1000
-    assert tick>0
-    assert args.heights>=16 and args.heights%8==0 and args.heights<=768
-    assert 0<args.draws<=96
-    cache()
+    if tick <= 0 or not 16 <= args.heights <= 768 or args.heights % 8 or not 0 < args.draws <= 96:
+        ap.error("use a positive tick, 16–768 heights in multiples of 8 and 1–96 draws")
     if args.action=="smoke":
         smoke()
         return
