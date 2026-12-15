@@ -1,7 +1,7 @@
 // Copyright (c) Anza Technology, Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-//! Rust port of the multi-slot Alpenglow event model in consensus.hpp and stream.cpp.
+//! Multi-slot Alpenglow event simulation.
 mod clock;
 mod consensus;
 mod source;
@@ -22,60 +22,32 @@ const SHREDS: usize = 64;
 const DATA_SHREDS: u8 = (SHREDS / 2) as u8;
 const SHRED_BYTES: Time = 551;
 const SOURCE_BYTES: Time = 31_744 + 40;
-#[derive(Clone, Copy, PartialEq, Eq)]
-#[repr(u8)]
+use consensus::Message;
+#[derive(Clone, Copy)]
 enum Kind {
-    Vote,
-    FinalVote,
-    Fallback,
-    Notar,
-    Fast,
-    Final,
+    Receive(u16, Message),
     Propose,
-    Direct,
-    Forward,
-    Release,
-    ReplayDone,
+    Direct(u8),
+    Forward(u8),
+    Release(u8),
+    ReplayDone(u8),
 }
 #[derive(Clone, Copy)]
 struct Event {
     h: u16,
     to: u16,
-    from: u16,
     kind: Kind,
-    slice: u8,
 }
 impl Event {
-    fn new(h: usize, to: usize, from: usize, kind: Kind, slice: usize) -> Self {
+    fn new(h: usize, to: usize, kind: Kind) -> Self {
         Self {
             h: h as u16,
             to: to as u16,
-            from: from as u16,
             kind,
-            slice: slice as u8,
         }
     }
 }
-#[derive(Clone, Copy, Default, PartialEq, Eq)]
-enum VoteState {
-    #[default]
-    WaitingForBlock,
-    Skipped,
-    Pending,
-    Voted,
-}
-
-#[derive(Clone, Default)]
-struct Node {
-    votes: u64,
-    finals: u64,
-    vote: VoteState,
-    parent_ready: bool,
-    certs: [bool; 4],
-    earliest: [Time; 4],
-    witness: i32,
-    proof_bytes: Time,
-}
+use consensus::Node;
 struct Slot {
     leader: usize,
     relay: Vec<u16>,
@@ -314,13 +286,7 @@ impl Model {
                 received: -1,
                 bytes: 0,
                 peak: 0,
-                nodes: vec![
-                    Node {
-                        witness: -1,
-                        ..Node::default()
-                    };
-                    n
-                ],
+                nodes: vec![Node::default(); n],
                 replicas: vec![
                     Replica {
                         decoded: -1,
