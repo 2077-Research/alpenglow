@@ -19,12 +19,13 @@ pub(super) struct Imported {
 
 pub(super) fn imports(path: &Path, blocks: usize, n: usize, cost: Time) -> Result<Vec<Imported>> {
     let raw = fs::read(path)?;
-    if raw.len() != blocks * n * 16 {
+    let (pairs, tail) = raw.as_chunks::<16>();
+    if !tail.is_empty() || pairs.len() != blocks * n {
         return Err("invalid paired transfer file length".into());
     }
     let mut previous = vec![0; n];
-    let mut records = Vec::with_capacity(blocks * n);
-    for (i, pair) in raw.chunks_exact(16).enumerate() {
+    let mut records = Vec::with_capacity(pairs.len());
+    for (i, pair) in pairs.iter().enumerate() {
         let arrival = Time::from_le_bytes(pair[..8].try_into()?);
         let proof = Time::from_le_bytes(pair[8..].try_into()?);
         let height = i / n;

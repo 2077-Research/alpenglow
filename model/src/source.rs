@@ -40,7 +40,7 @@ impl Model {
     // incoming leader opens it upon replay of the parent.
     fn sealed(&mut self, h: usize) {
         let next = h + 1;
-        if next < self.slots.len() && next % WINDOW != 0 {
+        if next < self.slots.len() && !is_handoff(next) {
             self.propose(next);
         }
     }
@@ -87,7 +87,7 @@ impl Model {
         } else {
             self.available(h, v);
             let next = h + 1;
-            if next < self.slots.len() && next % WINDOW == 0 && self.slots[next].leader == v {
+            if next < self.slots.len() && is_handoff(next) && self.slots[next].leader == v {
                 self.propose(next);
             }
             (next, 0)
@@ -178,7 +178,7 @@ impl Model {
             );
         }
         let leader = self.slots[h].leader;
-        if h == 0 || h % WINDOW != 0 || self.slots[h - 1].nodes[leader].parent_ready {
+        if !is_handoff(h) || self.slots[h - 1].nodes[leader].parent_ready {
             self.schedule_seal(h);
         }
     }
