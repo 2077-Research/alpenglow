@@ -3,24 +3,24 @@
 
 """Archive paired trials and rebuild their statistics directly from client and block events."""
 import argparse
-import bisect
 import csv
 import gzip
 import hashlib
 import io
 import json
 import math
-import random
 import zipfile
 from collections import defaultdict
 from itertools import product
 
 from inputs import cache
-from streaming import HEIGHTS, ISOLATED_DRAWS, MAPS, MODES, MS, OUTPUT, PACES, PAIRED, TICK
+from streaming import HEIGHTS, ISOLATED_DRAWS, MAPS, MODES, MS, OUTPUT, PACES, PAIRED, TICK, production_window, tag_times
 
 LONG = 512
 PERCENTILES = ((50, .5), (95, .95), (99, .99), (999, .999))
-RAW = OUTPUT/"trials.zip"
+RAW = OUTPUT / "trials.zip"
+FILES = ("blocks.csv.gz", "clients.csv.gz", "windows.json")
+CONTROL_TICKS = (1000, 10000)
 
 
 def cases():
@@ -34,43 +34,47 @@ def key(case):
     return "-".join(map(str,(*case, ISOLATED_DRAWS)))
 
 
-def member(z, name, data):
-    z.writestr(zipfile.ZipInfo(str(name), (1980,1,1,0,0,0)), data)
+def pack_trials(destination, base, trials):
+    """Publish only a complete archive. Timestamp and order are fixed for reproducibility."""
+    temporary = destination.with_suffix(".tmp")
+    with zipfile.ZipFile(temporary, "w") as z:
+        for case, tick in trials:
+            folder = key(case)
+            prefix = "" if tick == TICK else f"tick-{tick}/"
+            for file in FILES:
+                data = (base / f"runs-{tick}" / folder / file).read_bytes()
+                z.writestr(zipfile.ZipInfo(f"{prefix}{folder}/{file}"), data)
+    temporary.replace(destination)
+
+
+def controls(ticks):
+    for name, tick in product(MAPS, ticks):
+        yield (name, .5, 25, 307, "stream", HEIGHTS), tick
 
 
 def pack():
-    OUTPUT.mkdir(parents=True,exist_ok=True)
-    base = cache() / f"runs-{TICK}"
-    missing = [key(c) for c in cases() if not (base/key(c)/"windows.json").exists()]
-    if missing:
-        raise SystemExit(f"{len(missing)} trial groups missing, starting with {missing[0]}")
-    temporary=RAW.with_suffix(".tmp")
-    with zipfile.ZipFile(temporary,"w") as z:
-        for case in cases():
-            folder=key(case)
-            for file in ("blocks.csv.gz","clients.csv.gz","windows.json"):
-                member(z, f"{folder}/{file}", (base/folder/file).read_bytes())
-        for name in MAPS:
-            folder=key((name,.5,25,307,"stream",HEIGHTS))
-            for tick in (1000,10000):
-                for file in ("blocks.csv.gz","clients.csv.gz","windows.json"):
-                    member(z,f"tick-{tick}/{folder}/{file}",(cache()/f"runs-{tick}"/folder/file).read_bytes())
-    temporary.replace(RAW)
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    pack_trials(RAW, cache(), [(case, TICK) for case in cases()] + list(controls(CONTROL_TICKS)))
     smoke=cache()/"smoke"
     with zipfile.ZipFile(OUTPUT/"smoke.zip","w",compression=zipfile.ZIP_DEFLATED) as z:
         for path in sorted(smoke.rglob("*.csv")):
             info=zipfile.ZipInfo(str(path.relative_to(smoke)),(1980,1,1,0,0,0))
             info.compress_type=zipfile.ZIP_DEFLATED
             z.writestr(info,path.read_bytes())
-    inputs=[RAW,OUTPUT/"smoke.zip",OUTPUT/"parity.json"]
-    (OUTPUT/"checksums.sha256").write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in inputs))
+
+
+def checksums():
+    files = sorted(p for p in OUTPUT.iterdir() if p.suffix in (".zip", ".csv", ".json", ".txt"))
+    lines = (f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in files)
+    (OUTPUT / "checksums.sha256").write_text("".join(lines))
 
 
 def write_csv(name, records):
-    with (OUTPUT/name).open("w") as f:
-        w=csv.DictWriter(f,fieldnames=list(records[0]),lineterminator="\n")
-        w.writeheader()
-        w.writerows(records)
+    fields = dict.fromkeys(k for row in records for k in row)
+    with (OUTPUT / name).open("w") as f:
+        writer = csv.DictWriter(f, fieldnames=list(fields), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(records)
 
 
 def csv_rows(z,path):
@@ -80,110 +84,121 @@ def csv_rows(z,path):
         yield mode,{k:int(v) for k,v in row.items()}
 
 
-def quantiles(samples):
+def quantiles(samples, digits=5):
     values=sorted(samples)
-    return [round(values[math.ceil(len(values)*p)-1]/MS,5) for _,p in PERCENTILES]
+    return [round(values[math.ceil(len(values)*p)-1]/MS,digits) for _,p in PERCENTILES]
+
+
+def read_trial(z, case, tick=TICK):
+    """Join each tagged send to its source block and validate the recorded window."""
+    name, pace, pct, seed, load, count = case
+    folder = ("" if tick == TICK else f"tick-{tick}/") + key(case)
+    if pace == 0 and pct != 25 and count == HEIGHTS:
+        other = key((name, pace, 25, seed, load, count))
+        for file in FILES:
+            assert z.read(f"{folder}/{file}") == z.read(f"{other}/{file}")
+
+    blocks = defaultdict(list)
+    for mode, row in csv_rows(z, folder + "/blocks.csv.gz"):
+        blocks[mode, row["draw"]].append(row)
+    clients = defaultdict(list)
+    for mode, row in csv_rows(z, folder + "/clients.csv.gz"):
+        block = blocks[mode, row["draw"]][row["slot"]]
+        assert row["submit_ns"] <= row["at_leader_ns"] <= row["included_ns"] <= block["seal_ns"]
+        assert row["hard_ns"] == block["hard_ns"] and block["seal_ns"] <= min(row["soft_ns"], row["hard_ns"])
+        clients[mode].append(row)
+
+    windows = json.loads(z.read(folder + "/windows.json"))
+    if load == "idle":
+        assert not windows and all(len(clients[m]) == ISOLATED_DRAWS for m in MODES)
+        return clients, {}
+
+    def tags(mode):
+        return [(r["submit_ns"], r["soft_ns"]) for r in clients[mode]]
+
+    assert tags("one") == tags("eight")
+    # Use the same post-start wall clock for the secondary rate across all modes.
+    last = min(blocks[m, 0][-1]["seal_ns"] for m in MODES)
+    lower = max(last // 4, max(min(b["hard_ns"] for b in blocks[m, 0]) for m in MODES))
+    upper = 3 * last // 4
+    details = {}
+    for mode, recorded in zip(MODES, windows, strict=True):
+        events = blocks[mode, 0]
+        lo, hi, w = production_window(events)
+        assert len(events) == count and recorded == dict(mode=mode, **w)
+        assert [t for t in tag_times(seed, hi) if lo <= t < hi] == [t for t, _ in tags(mode)]
+        receipts = sorted(b["hard_ns"] for b in events)
+        i, j = count // 4, 3 * count // 4
+        assert receipts[j] > receipts[i]
+        delta = w["backlog_end"] - w["backlog_start"]
+        batch = 8 if mode == "eight" else 1
+        del w["heights"]
+        details[mode] = dict(**w, backlog_delta=delta, growing=int(delta > max(2 * batch, .05 * w["produced"])),
+                             service_blocks=j-i, service_ns=receipts[j]-receipts[i],
+                             common_ns=max(0, upper-lower), common_blocks=sum(lower < t <= upper for t in receipts))
+    return clients, details
+
+
+def latencies(clients):
+    return ([r["soft_ns"] - r["submit_ns"] for r in clients],
+            [r["hard_ns"] - r["submit_ns"] for r in clients])
+
+
+def rates(windows):
+    seconds = sum(w["window_ns"] for w in windows) / 1e9
+    spans = sum(w["common_ns"] for w in windows)
+    deltas = [w["backlog_delta"] for w in windows]
+    return dict(common_blocks_s=round(sum(w["common_blocks"] for w in windows)*1e9/spans, 4) if spans else "",
+                common_seeds=sum(w["common_ns"] > 0 for w in windows),
+                blocks_s=round(sum(w["finalized"] for w in windows)/seconds, 4),
+                production_s=round(sum(w["produced"] for w in windows)/seconds, 4),
+                delivery_s=round(1e9*sum(w["service_blocks"] for w in windows)/sum(w["service_ns"] for w in windows), 4),
+                growing_seeds=sum(w["growing"] for w in windows),
+                min_backlog_delta=min(deltas), max_backlog_delta=max(deltas))
+
+
+def medians(soft, hard):
+    return dict(samples=len(soft), soft_p50_ms=quantiles(soft)[0], hard_p50_ms=quantiles(hard)[0])
 
 
 def summarize():
-    samples=defaultdict(lambda: ([],[]))
-    windows=defaultdict(list)
-    per_seed=[]
+    samples = defaultdict(lambda: ([], []))
+    windows = defaultdict(list)
+    per_seed = []
     with zipfile.ZipFile(RAW) as z:
         assert z.testzip() is None
         for case in cases():
-            name,pace,pct,seed,load,count=case
-            folder=key(case)
-            block_rows=defaultdict(list)
-            for mode,r in csv_rows(z,folder+"/blocks.csv.gz"):
-                block_rows[mode,r["draw"]].append(r)
-            timing=defaultdict(list)
-            tags=defaultdict(list)
-            for mode,r in csv_rows(z,folder+"/clients.csv.gz"):
-                block=block_rows[mode,r["draw"]][r["slot"]]
-                assert block["hard_ns"]==r["hard_ns"] and r["included_ns"]<=block["seal_ns"]<=r["soft_ns"]
-                assert r["submit_ns"]<=r["at_leader_ns"]<=r["included_ns"]
-                timing[mode].append((r["soft_ns"]-r["submit_ns"],r["hard_ns"]-r["submit_ns"]))
-                tags[mode].append((r["submit_ns"],r["soft_ns"]))
-            if load=="stream":
-                assert tags["one"]==tags["eight"]
-            rates={r["mode"]:r for r in json.loads(z.read(folder+"/windows.json"))}
-            if pace==0 and pct!=25 and count==HEIGHTS:
-                other=key((name,pace,25,seed,load,count))
-                for file in ("blocks.csv.gz","clients.csv.gz","windows.json"):
-                    assert z.read(folder+"/"+file)==z.read(other+"/"+file)
+            name, pace, pct, seed, load, count = case
+            clients, details = read_trial(z, case)
             for mode in MODES:
-                k=(name,pace,pct,load,count,mode)
-                soft,hard=zip(*timing[mode])
-                assert load=="stream" or len(soft)==ISOLATED_DRAWS
+                k = (name, pace, pct, load, count, mode)
+                soft, hard = latencies(clients[mode])
                 samples[k][0].extend(soft)
                 samples[k][1].extend(hard)
-                base=dict(map=name,slot_ms=pace,replay_pct=pct,load=load,heights=count if load=="stream" else "",mode=mode)
-                rec=dict(**base,seed=seed,samples=len(soft),soft_p50_ms=quantiles(soft)[0],hard_p50_ms=quantiles(hard)[0])
-                details={}
-                if load=="stream":
-                    blocks=block_rows[mode,0]
-                    assert len(blocks)==count
-                    seals=[b["seal_ns"] for b in blocks]
-                    receipts=[b["hard_ns"] for b in blocks]
-                    assert seals==sorted(seals)
-                    receipts=sorted(receipts)
-                    i,j=count//4,3*count//4
-                    lo,hi=seals[i],seals[j]
-                    w=rates[mode]
-                    hard_count=bisect.bisect_right(receipts,hi)-bisect.bisect_right(receipts,lo)
-                    assert (hi-lo,hard_count)==(w["window_ns"],w["finalized"])
-                    rng=random.Random(seed^9121)
-                    expected=[t+rng.randrange(5*MS) for t in range(0,hi,5*MS)]
-                    assert [t for t in expected if lo<=t<hi]==[t for t,_ in tags[mode]]
-                    span=receipts[j]-receipts[i]
-                    assert span>0
-                    delta=w["backlog_end"]-w["backlog_start"]
-                    details=dict(**{c:w[c] for c in ("window_ns","produced","finalized","backlog_start","backlog_mid","backlog_end")},
-                                 backlog_delta=delta,growing=int(delta>max(2*(8 if mode=="eight" else 1),.05*w["produced"])),
-                                 service_blocks=j-i,service_ns=span)
-                    # A second rate uses exactly the same post-start wall clock in all modes.
-                    last=min(block_rows[m,0][-1]["seal_ns"] for m in MODES)
-                    lower=max(last//4,max(min(b["hard_ns"] for b in block_rows[m,0]) for m in MODES))
-                    upper=3*last//4
-                    details["common_ns"]=max(0,upper-lower)
-                    details["common_blocks"]=sum(lower<b["hard_ns"]<=upper for b in blocks)
-                    windows[k].append(details)
-                per_seed.append({**rec,**details})
-        precision=[]
-        for name in MAPS:
-            folder=key((name,.5,25,307,"stream",HEIGHTS))
-            for tick,prefix in ((TICK,""),(1000,"tick-1000/"),(10000,"tick-10000/")):
-                result=defaultdict(list)
-                for mode,r in csv_rows(z,prefix+folder+"/clients.csv.gz"):
-                    result[mode].append((r["soft_ns"]-r["submit_ns"],r["hard_ns"]-r["submit_ns"]))
-                for mode,probes in result.items():
-                    soft,hard=zip(*probes)
-                    precision.append(dict(map=name,slot_ms=.5,seed=307,replay_pct=25,tick_ns=tick,mode=mode,
-                                          samples=len(probes),soft_p50_ms=quantiles(soft)[0],hard_p50_ms=quantiles(hard)[0]))
-        write_csv("precision.csv",precision)
-    fields=list(dict.fromkeys(f for r in per_seed for f in r))
-    write_csv("seeds.csv",[{f:r.get(f,"") for f in fields} for r in per_seed])
-    summary=[]
-    for (name,pace,pct,load,count,mode),(soft,hard) in samples.items():
-        row=dict(map=name,slot_ms=pace,replay_pct=pct,load=load,heights=count if load=="stream" else "",
-                 mode=mode,seeds=len(PAIRED),samples=len(soft))
-        for key_,times in (("soft",soft),("hard",hard)):
-            for (p,_),q in zip(PERCENTILES,quantiles(times)):
-                row[f"{key_}_p{p}_ms"]=q
-        w=windows[name,pace,pct,load,count,mode]
-        row.update(common_blocks_s="",common_seeds="",blocks_s="",production_s="",delivery_s="",growing_seeds="",min_backlog_delta="",max_backlog_delta="")
-        if w:
-            seconds=sum(r["window_ns"] for r in w)/1e9
-            span=sum(r["common_ns"] for r in w)
-            row["common_seeds"]=sum(r["common_ns"]>0 for r in w)
-            row["common_blocks_s"]=round(sum(r["common_blocks"] for r in w)*1e9/span,4) if span else ""
-            row.update(blocks_s=round(sum(r["finalized"] for r in w)/seconds,4),
-                       production_s=round(sum(r["produced"] for r in w)/seconds,4),
-                       delivery_s=round(1e9*sum(r["service_blocks"] for r in w)/sum(r["service_ns"] for r in w),4),
-                       growing_seeds=sum(r["growing"] for r in w),
-                       min_backlog_delta=min(r["backlog_delta"] for r in w),
-                       max_backlog_delta=max(r["backlog_delta"] for r in w))
+                if details:
+                    windows[k].append(details[mode])
+                per_seed.append(dict(map=name, slot_ms=pace, replay_pct=pct, load=load,
+                                     heights=count if details else "", mode=mode, seed=seed,
+                                     **medians(soft, hard), **details.get(mode, {})))
+        precision = []
+        for case, tick in controls((TICK, *CONTROL_TICKS)):
+            name, pace, pct, seed, _, _ = case
+            clients, _ = read_trial(z, case, tick)
+            for mode in MODES:
+                precision.append(dict(map=name, slot_ms=pace, seed=seed, replay_pct=pct, tick_ns=tick,
+                                      mode=mode, **medians(*latencies(clients[mode]))))
+        write_csv("precision.csv", precision)
+    write_csv("seeds.csv", per_seed)
+    summary = []
+    for group, (soft, hard) in samples.items():
+        name, pace, pct, load, count, mode = group
+        row = dict(map=name, slot_ms=pace, replay_pct=pct, load=load, heights=count if load == "stream" else "",
+                   mode=mode, seeds=len(PAIRED), samples=len(soft))
+        for label, times in (("soft", soft), ("hard", hard)):
+            for (p, _), value in zip(PERCENTILES, quantiles(times), strict=True):
+                row[f"{label}_p{p}_ms"] = value
+        if load == "stream":
+            row.update(rates(windows[group]))
         summary.append(row)
     write_csv("summary.csv",summary)
     return summary
@@ -258,5 +273,6 @@ if __name__=="__main__":
     args=ap.parse_args()
     if args.action=="pack":
         pack()
+        checksums()
     else:
         render(summarize())

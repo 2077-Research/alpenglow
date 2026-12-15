@@ -60,12 +60,18 @@ def measure(source, checkpoints, batch, load):
     if load == "idle":
         assert clients[0]["submit_ns"] == 0 and len(clients) == 1
         return clients, events, {}
-    seals = [r["seal_ns"] for r in blocks]
-    lo, hi = seals[len(seals)//4], seals[len(seals)*3//4]
-    assert lo < hi
-    deliveries = sorted(hard)
+    lo, hi, rates = production_window(events)
     keep = [r for r in clients if lo <= r["submit_ns"] < hi]
     assert keep and clients[-1]["submit_ns"] >= hi
+    return keep, events, rates
+
+
+def production_window(events):
+    """Count seals and client receipts during the middle half of block production."""
+    seals = [r["seal_ns"] for r in events]
+    deliveries = sorted(r["hard_ns"] for r in events)
+    lo, hi = seals[len(seals)//4], seals[len(seals)*3//4]
+    assert lo < hi and seals == sorted(seals)
 
     def counts(at):
         return bisect.bisect_right(seals, at), bisect.bisect_right(deliveries, at)
@@ -74,7 +80,7 @@ def measure(source, checkpoints, batch, load):
     rates = dict(window_ns=hi - lo, produced=end[0] - start[0], finalized=end[1] - start[1],
                  backlog_start=start[0] - start[1], backlog_mid=mid[0] - mid[1],
                  backlog_end=end[0] - end[1], heights=len(seals))
-    return keep, events, rates
+    return lo, hi, rates
 
 
 def run_nodes(work, inputs, times, *, pace, pct, count, load, index=0, detail=False,
@@ -130,6 +136,12 @@ def check_trial(actual, expected):
     return [f"{digests[name]} {name}" for name in ("clients.csv.gz", "blocks.csv.gz", "windows.json")]
 
 
+def tag_times(seed, end):
+    rng = random.Random(seed ^ 9121)
+    for t in range(0, end, 5 * MS):
+        yield t + rng.randrange(5 * MS)
+
+
 def run(case, tick_ns=TICK, *, root=None, binary=BINARY):
     name, pace, pct, seed, load, count, draws = case
     key = "-".join(map(str, case))
@@ -146,11 +158,10 @@ def run(case, tick_ns=TICK, *, root=None, binary=BINARY):
         export = work / "export"
         export.mkdir()
         clients, blocks, windows = [], [], []
-        rng = random.Random(seed ^ 9121)
         times = work / "submissions"
         if load=="stream":
             # Tags sample the background of full blocks and share capacity with ordinary sends.
-            times.write_text("".join(f"{t+rng.randrange(5*MS)}\n" for t in range(0, (count+16)*500*MS, 5*MS)))
+            times.write_text("".join(f"{t}\n" for t in tag_times(seed, (count + 16) * 500 * MS)))
         else:
             times.write_text("0\n")
         for i in range(draws if load=="idle" else 1):
