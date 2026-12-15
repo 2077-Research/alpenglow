@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import unittest
 
-from inputs import ROOT, load_inputs
+from inputs import load_inputs, model_command
 
 
 def records(path):
@@ -25,22 +25,18 @@ class TrialTests(unittest.TestCase):
 
     def trial(self, label, *, role="stock", blocks=1, batch=1, offset=0, submit=0,
               weights=None, detail=False, output=None, pairs="-", site=0,
-              return_ns=None, error=None, roster="smoke", slot_ns=20_000_000, handoff=None):
-        base, count, observer, draws = load_inputs(roster, 307)
+              return_ns=None, error=None, slot_ns=20_000_000, handoff=None):
         submissions = self.root / (label + ".txt")
         submissions.write_text(f"{submit}\n")
         dest = output or self.root / label
-        command = [ROOT / "target/release/alpenglow-model", role, count, observer,
-                   slot_ns, 25, batch, blocks, 1]
-        if return_ns is not None:
-            command.append(return_ns)
-        command.extend([weights or base / "weights.txt", base / "matrix.bin", draws,
-                        offset, submissions, dest, pairs, int(detail)])
+        command = model_command(load_inputs("smoke", 307), role, submissions, dest,
+                                blocks=blocks, batch=batch, slot_ns=slot_ns, offset=offset,
+                                pairs=pairs, detail=detail, weights=weights, return_ns=return_ns)
         env = {**os.environ, "MODEL_SITE_BPS": str(site)}
         env.pop("MODEL_HANDOFF", None)
         if handoff is not None:
             env["MODEL_HANDOFF"] = handoff
-        run = subprocess.run(list(map(str, command)), capture_output=True, text=True, env=env)
+        run = subprocess.run(command, capture_output=True, text=True, env=env)
         if error is None:
             self.assertEqual(run.returncode, 0, run.stderr)
         else:
