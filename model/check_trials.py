@@ -26,8 +26,8 @@ class TrialTests(unittest.TestCase):
 
     def trial(self, label, *, role="stock", blocks=1, batch=1, offset=0, submit=0,
               weights=None, detail=False, output=None, pairs="-", site=0,
-              return_ns=None, error=None, roster="smoke", slot_ns=20_000_000, handoff=None):
-        base, count, observer, draws = load_inputs(roster, 307)
+              return_ns=None, error=None, slot_ns=20_000_000, handoff=None):
+        base, count, observer, draws = load_inputs("smoke", 307)
         submissions = self.root / (label + ".txt")
         submissions.write_text(f"{submit}\n")
         dest = output or self.root / label
@@ -146,17 +146,27 @@ class TrialTests(unittest.TestCase):
             self.assertEqual(proof, matching_proof)
 
     def test_checkpoint_observer_times(self):
-        lan = self.trial("lan", role="lan", blocks=8, roster="diverse", handoff="reference")
-        wan = self.trial("wan", role="wan", blocks=8, batch=8, roster="diverse",
-                         pairs=lan / "pairs.bin", detail=True)
-        block, = records(wan / "blocks.csv")
-        observer = load_inputs("diverse", 307)[2]
-        replica = records(wan / "replicas.csv")[observer]
-        self.assertEqual(block["executed_ns"], replica["executed_ns"])
-        self.assertEqual(int(block["executed_ns"]), 172_540_556)
-        self.assertEqual(int(block["checkpoint_ready_ns"]), 336_177_194)
-        self.assertEqual(block["checkpoint_ready_ns"], replica["proposal_received_ns"])
-        self.assertGreaterEqual(int(replica["first_vote_ns"]), int(block["checkpoint_ready_ns"]))
+        # Choose a follower as observer, then delay its final block past the proposal.
+        lan = self.trial("lan", role="lan", blocks=8, offset=4)
+        _, count, observer, _ = load_inputs("smoke", 307)
+        pairs = lan / "pairs.bin"
+        for label in ("prompt", "delayed"):
+            wan = self.trial(label, role="wan", blocks=8, batch=8, pairs=pairs, offset=4, detail=True)
+            block, = records(wan / "blocks.csv")
+            replica = records(wan / "replicas.csv")[observer]
+            end = int(replica["executed_ns"])
+            proposal = int(replica["proposal_received_ns"])
+            self.assertEqual(int(block["executed_ns"]), end)
+            self.assertEqual(int(block["checkpoint_ready_ns"]), max(end, proposal))
+            self.assertGreaterEqual(int(replica["first_vote_ns"]), max(end, proposal))
+            if label == "prompt":
+                self.assertLess(end, proposal)
+                transfers = bytearray(pairs.read_bytes())
+                struct.pack_into("<q", transfers, 16 * (7 * count + observer), proposal + 1)
+                pairs = self.root / "delayed.bin"
+                pairs.write_bytes(transfers)
+            else:
+                self.assertGreater(end, proposal)
 
 
 if __name__ == "__main__":

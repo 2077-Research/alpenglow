@@ -2,13 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Repeat one 512-block geographic comparison in a fresh directory and compare raw bytes."""
-import hashlib
 import tempfile
 from pathlib import Path
-from unittest.mock import patch
 
 from inputs import cache
-from streaming import OUTPUT, run
+from streaming import OUTPUT, check_trial, run
 
 def main():
     base=cache()
@@ -19,14 +17,8 @@ def main():
         raise SystemExit("Run the 504-validator, 20 ms, seed 307 headline first.")
     report=[key]
     with tempfile.TemporaryDirectory(dir=base) as tmp:
-        # Only isolate the trial output. The immutable permutation and link inputs stay paired.
-        with patch("streaming.cache",return_value=Path(tmp)):
-            run(case)
-        for name in ("clients.csv.gz","blocks.csv.gz","windows.json"):
-            data=(Path(tmp)/"runs-1"/key/name).read_bytes()
-            if data!=(expected/name).read_bytes():
-                raise ValueError(f"Repeated {name} differs")
-            report.append(f"{hashlib.sha256(data).hexdigest()} {name}")
+        actual = run(case, root=Path(tmp))
+        report.extend(check_trial(actual, expected))
     text="\n".join(report)+"\n"
     (OUTPUT/"repeat.txt").write_text(text)
     print(text,end="")

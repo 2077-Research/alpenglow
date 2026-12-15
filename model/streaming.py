@@ -6,6 +6,7 @@ import argparse
 import bisect
 import csv
 import errno
+import hashlib
 import gzip
 import io
 import json
@@ -43,11 +44,11 @@ def archive_csv(path, records):
     path.write_bytes(gzip.compress(buf.getvalue().encode(), mtime=0))
 
 
-def execute(work, inputs, role, pace, pct, batch, count, offset, times, pair_input="-", detail=False, tick_ns=TICK, receipt_return_ns=None):
+def execute(work, inputs, role, pace, pct, batch, count, offset, times, pair_input="-", detail=False, tick_ns=TICK, receipt_return_ns=None, *, binary=BINARY):
     base, n, observer, draws = inputs
     dest = work / (role + str(batch))
     dest.mkdir(exist_ok=True)
-    command = [BINARY, role, n, observer, int(pace*MS), pct, batch, count, tick_ns]
+    command = [binary, role, n, observer, int(pace*MS), pct, batch, count, tick_ns]
     if receipt_return_ns is not None:
         command.append(receipt_return_ns)
     command.extend([base/"weights.txt", base/"matrix.bin", draws, offset,
@@ -58,8 +59,8 @@ def execute(work, inputs, role, pace, pct, batch, count, offset, times, pair_inp
 
 def measure(source, checkpoints, batch, load):
     blocks = rows(source / "blocks.csv")
-    wan = rows(checkpoints / "blocks.csv")
-    hard = [t for t in (r["receipt_ns"] for r in wan) for _ in range(batch)]
+    wan = blocks if source == checkpoints else rows(checkpoints / "blocks.csv")
+    hard = [row["receipt_ns"] for row in wan for _ in range(batch)]
     assert len(hard) == len(blocks)
     assert all(t >= r["seal_ns"] for r, t in zip(blocks, hard))
     events = [dict(height=i+1, open_ns=r["start_ns"], seal_ns=r["seal_ns"], hard_ns=t)
@@ -75,70 +76,100 @@ def measure(source, checkpoints, batch, load):
     seals = [r["seal_ns"] for r in blocks]
     lo, hi = seals[len(seals)//4], seals[len(seals)*3//4]
     assert lo < hi
-    deliveries=sorted(hard)
-    def prefix(t):
-        return bisect.bisect_right(seals,t), bisect.bisect_right(deliveries,t)
-    produced_start, hard_start = prefix(lo)
-    produced_end, hard_end = prefix(hi)
+    deliveries = sorted(hard)
     keep = [r for r in clients if lo <= r["submit_ns"] < hi]
     assert keep and clients[-1]["submit_ns"] >= hi
-    depth = [p-f for p,f in map(prefix,(lo,(lo+hi)//2,hi))]
-    rates = dict(window_ns=hi-lo, produced=produced_end-produced_start,
-                 finalized=hard_end-hard_start, backlog_start=depth[0],
-                 backlog_mid=depth[1], backlog_end=depth[2], heights=len(seals))
+
+    def counts(at):
+        return bisect.bisect_right(seals, at), bisect.bisect_right(deliveries, at)
+
+    start, mid, end = map(counts, (lo, (lo + hi) // 2, hi))
+    rates = dict(window_ns=hi - lo, produced=end[0] - start[0], finalized=end[1] - start[1],
+                 backlog_start=start[0] - start[1], backlog_mid=mid[0] - mid[1],
+                 backlog_end=end[0] - end[1], heights=len(seals))
     return keep, events, rates
 
 
-def simulate(work, inputs, pace, pct, index, count, times, load, detail=False, tick_ns=TICK):
-    offset = 4*index
-    stock = execute(work, inputs, "stock", pace, pct, 1, count if load=="stream" else 1,
-                    offset, times, detail=detail, tick_ns=tick_ns)
-    lan = execute(work, inputs, "lan", pace, pct, 1, count, offset, times, detail=detail, tick_ns=tick_ns)
-    results = {}
-    for mode, batch in zip(MODES, (1,1,8)):
-        if mode == "stock":
-            results[mode] = measure(stock, stock, 1, load)
-            continue
-        # In an isolated one-block trial future LAN traffic would contaminate the idle network.
-        source = lan
-        blocks = count
-        if mode=="one" and load=="idle":
-            single = work/"single"
-            single.mkdir()
-            blocks = 1
-            source = execute(single, inputs, "lan", pace, pct, 1, blocks,
-                             offset, times, detail=detail, tick_ns=tick_ns)
-        wan = execute(work, inputs, "wan", pace, pct, batch, blocks, offset, times,
-                      source/"pairs.bin", detail=detail, tick_ns=tick_ns)
-        results[mode] = measure(source, wan, batch, load)
-    return results
+def run_nodes(work, inputs, pace, pct, index, count, times, load, detail=False,
+              tick_ns=TICK, *, binary=BINARY, receipt_return_ns=None):
+    def run(role, blocks, batch=1, pairs="-", directory=work):
+        return execute(directory, inputs, role, pace, pct, batch, blocks, 4 * index, times,
+                       pairs, detail, tick_ns, receipt_return_ns, binary=binary)
+
+    single = 1 if load == "idle" else count
+    stock = run("stock", single)
+    lan = run("lan", count)
+    # A single isolated send must see no later LAN traffic.
+    first = lan
+    if load == "idle":
+        (work / "single").mkdir()
+        first = run("lan", single, directory=work / "single")
+    one = run("wan", single, 1, first / "pairs.bin")
+    eight = run("wan", count, 8, lan / "pairs.bin")
+    return {"stock": (stock, stock, 1), "one": (first, one, 1), "eight": (lan, eight, 8)}
 
 
-def run(case, tick_ns=TICK):
+def publish(source, dest):
+    """Concurrent workers can publish the same trial only if every file agrees."""
+    try:
+        source.rename(dest)
+    except OSError as error:
+        if error.errno not in (errno.EEXIST, errno.ENOTEMPTY):
+            raise
+        compare_files(source, dest)
+
+
+def compare_files(left, right):
+    def files(folder):
+        return sorted(p.relative_to(folder) for p in folder.rglob("*") if p.is_file())
+
+    names = files(left)
+    if not names or names != files(right):
+        raise ValueError(f"Trial files differ in {left} and {right}")
+    digests = {}
+    for name in names:
+        data = (left / name).read_bytes()
+        if data != (right / name).read_bytes():
+            raise ValueError(f"Trial output differs for {name} in {left} and {right}")
+        digests[str(name)] = hashlib.sha256(data).hexdigest()
+    return digests
+
+
+def check_trial(actual, expected):
+    digests = compare_files(actual, expected)
+    return [f"{digests[name]} {name}" for name in ("clients.csv.gz", "blocks.csv.gz", "windows.json")]
+
+
+def run(case, tick_ns=TICK, *, root=None, binary=BINARY):
     name, pace, pct, seed, load, count, draws = case
-    key = f"{name}-{pace}-{pct}-{seed}-{load}-{count}-{draws}"
-    dest = cache() / f"runs-{tick_ns}" / key
-    if (dest/"windows.json").exists():
-        return
+    key = "-".join(map(str, case))
+    if root is None and binary != BINARY:
+        raise ValueError("alternative binaries need a separate trial directory")
+    base = cache() if root is None else root
+    dest = base / f"runs-{tick_ns}" / key
+    if (dest / "windows.json").exists():
+        return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
     inputs = load_inputs(name, seed)
-    with tempfile.TemporaryDirectory(dir=cache()) as tmp:
-        root = Path(tmp)
-        export = root/"export"
+    with tempfile.TemporaryDirectory(dir=base) as tmp:
+        work = Path(tmp)
+        export = work / "export"
         export.mkdir()
         clients, blocks, windows = [], [], []
         rng = random.Random(seed ^ 9121)
-        times = root/"submissions"
+        times = work / "submissions"
         if load=="stream":
             # Tags sample the background of full blocks and share capacity with ordinary sends.
             times.write_text("".join(f"{t+rng.randrange(5*MS)}\n" for t in range(0, (count+16)*500*MS, 5*MS)))
         else:
             times.write_text("0\n")
         for i in range(draws if load=="idle" else 1):
-            work=root/f"case-{i}"
-            work.mkdir()
-            outcome=simulate(work,inputs,pace,pct,i,count if load=="stream" else 8,times,load,tick_ns=tick_ns)
-            for mode,(probes,events,window) in outcome.items():
+            trial = work / f"case-{i}"
+            trial.mkdir()
+            paths = run_nodes(trial, inputs, pace, pct, i, count if load == "stream" else 8,
+                              times, load, tick_ns=tick_ns, binary=binary)
+            for mode, paths_for_mode in paths.items():
+                probes, events, window = measure(*paths_for_mode, load)
                 clients.extend(dict(mode=mode,draw=i,**r) for r in probes)
                 blocks.extend(dict(mode=mode,draw=i,**r) for r in events)
                 if window:
@@ -146,93 +177,84 @@ def run(case, tick_ns=TICK):
         archive_csv(export/"clients.csv.gz",clients)
         archive_csv(export/"blocks.csv.gz",blocks)
         (export/"windows.json").write_text(json.dumps(windows)+"\n")
-        try:
-            export.rename(dest)
-        except OSError as error:
-            if error.errno not in (errno.EEXIST, errno.ENOTEMPTY):
-                raise
-            # Two workers can finish the same deterministic trial at the same time.
-            for name in ("blocks.csv.gz", "clients.csv.gz", "windows.json"):
-                if (export / name).read_bytes() != (dest / name).read_bytes():
-                    raise ValueError(f"concurrent exports differ for {key}/{name}") from error
+        publish(export, dest)
     print(key, flush=True)
+    return dest
 
 
 def smoke():
-    # Validate a fresh run even when a complete smoke trace already exists.
-    with tempfile.TemporaryDirectory(dir=cache()) as tmp:
+    base = cache()
+    with tempfile.TemporaryDirectory(dir=base) as tmp:
         work = Path(tmp) / "trial"
         work.mkdir()
         smoke_trial(work)
-        dest = cache() / "smoke"
-        try:
-            work.rename(dest)
-        except OSError as error:
-            if error.errno not in (errno.EEXIST, errno.ENOTEMPTY):
-                raise
-            for path in work.rglob("*"):
-                if path.is_file() and path.read_bytes() != (dest / path.relative_to(work)).read_bytes():
-                    raise ValueError(f"archived smoke output differs: {path.name}") from error
+        publish(work, base / "smoke")
 
 
 def smoke_trial(work):
     times=work/"submissions"
     times.write_text("".join(f"{t}\n" for t in range(0,20000*MS,5*MS)))
     inputs=load_inputs("smoke",307)
-    result=simulate(work,inputs,20,25,0,64,times,"stream",detail=True)
-    source=rows(work/"lan1/replicas.csv")
-    starts=rows(work/"lan1/blocks.csv")
-    assert len(source)==4*64
-    assert all(r["first_shred_ns"]<r["seal_ns"] for r in starts)
-    for r in source:
-        assert r["decoded_ns"] <= r["executed_ns"] and (r["first_vote_ns"]<0 or r["first_vote_ns"]>=r["executed_ns"])
-        assert r["executed_ns"] <= r["cert_ready_ns"] <= r["send_ns"] < r["arrival_ns"]
-        assert r["replay_start_ns"]<=r["executed_ns"]
-    for batch in (1,8):
-        path=work/f"wan{batch}"
-        replay=rows(path/"replay.csv")
-        assert len(replay)==len(source)
-        for i,(p,s) in enumerate(zip(replay,source)):
-            assert p["arrival_ns"]==s["arrival_ns"] and p["node"]==s["node"]
-            previous=0 if i<4 else replay[i-4]["replay_end_ns"]
-            assert p["replay_start_ns"]==max(previous,p["arrival_ns"])
-            assert p["replay_end_ns"]-p["replay_start_ns"]==5*MS
-        replicas = rows(path/"replicas.csv")
-        for v in replicas:
-            p=replay[((v["slot"]+1)*batch-1)*4+v["node"]]
-            assert v["first_vote_ns"]==-1 or v["first_vote_ns"]>=max(v["proposal_received_ns"],p["replay_end_ns"])
-        for block in rows(path/"blocks.csv"):
-            h = block["slot"]
-            observer = inputs[2]
-            end = replay[((h+1)*batch-1)*inputs[1]+observer]["replay_end_ns"]
-            replica = replicas[h*inputs[1]+observer]
-            assert block["executed_ns"] == end
-            assert block["checkpoint_ready_ns"] == max(end, replica["proposal_received_ns"])
-        hard=result["one" if batch==1 else "eight"][1]
-        assert all(r["hard_ns"]>=r["seal_ns"] for r in hard)
-    assert any(r["height"]==1 and r["replay_start_ns"]<starts[7]["seal_ns"]
-               for r in rows(work/"wan8/replay.csv"))
-    h8=rows(work/"wan8/blocks.csv")[0]
-    assert starts[8]["start_ns"]<h8["final_ns"]
-    assert any(h8["start_ns"]<b["seal_ns"]<h8["final_ns"] for b in starts[8:])
-    assert result["one"][0][0]["soft_ns"]==result["eight"][0][0]["soft_ns"]
+    paths = run_nodes(work, inputs, 20, 25, 0, 64, times, "stream", detail=True)
+    result = {mode: measure(*files, "stream") for mode, files in paths.items()}
+    _, count, observer, _ = inputs
+    source = rows(work / "lan1/replicas.csv")
+    starts = rows(work / "lan1/blocks.csv")
+    assert len(source) == count * len(starts) == 256
+    assert all(row["first_shred_ns"] < row["seal_ns"] for row in starts)
+    for row in source:
+        end = row["executed_ns"]
+        assert max(row["decoded_ns"], row["replay_start_ns"]) <= end
+        assert row["first_vote_ns"] == -1 or row["first_vote_ns"] >= end
+        assert end <= row["cert_ready_ns"] <= row["send_ns"] < row["arrival_ns"]
+
+    for batch in (1, 8):
+        path = work / f"wan{batch}"
+        replay = rows(path / "replay.csv")
+        previous = [0] * count
+        for block, delivery in zip(replay, source, strict=True):
+            node = block["node"]
+            assert (block["height"], node) == (delivery["slot"] + 1, delivery["node"])
+            assert block["arrival_ns"] == delivery["arrival_ns"]
+            assert block["replay_start_ns"] == max(previous[node], block["arrival_ns"])
+            assert block["replay_end_ns"] == block["replay_start_ns"] + 5 * MS
+            previous[node] = block["replay_end_ns"]
+
+        blocks = rows(path / "blocks.csv")
+        for replica in rows(path / "replicas.csv"):
+            slot, node = replica["slot"], replica["node"]
+            last = (slot + 1) * batch - 1
+            end = replay[last * count + node]["replay_end_ns"]
+            ready = max(end, replica["proposal_received_ns"])
+            assert replica["executed_ns"] == end
+            assert replica["first_vote_ns"] == -1 or replica["first_vote_ns"] >= ready
+            if node == observer:
+                assert blocks[slot]["executed_ns"] == end
+                assert blocks[slot]["checkpoint_ready_ns"] == ready
+
+    h8 = rows(work / "wan8/blocks.csv")[0]
+    assert any(row["height"] == 1 and row["replay_start_ns"] < starts[7]["seal_ns"]
+               for row in rows(work / "wan8/replay.csv"))
+    assert starts[8]["start_ns"] < h8["final_ns"]
+    assert any(h8["start_ns"] < block["seal_ns"] < h8["final_ns"] for block in starts[8:])
+    assert result["one"][0][0]["soft_ns"] == result["eight"][0][0]["soft_ns"]
+
     # Delay one parent at a follower to exercise both dependencies, even on lossless links.
     delayed = work/"delayed"
     delayed.mkdir(exist_ok=True)
     raw = bytearray((work/"lan1/pairs.bin").read_bytes())
-    observer = inputs[2]
-    observer=(h8["leader"]+1)%inputs[1]
-    first_proposal = rows(work/"wan8/replicas.csv")[observer]["proposal_received_ns"]
-    struct.pack_into("<q", raw, observer*16, first_proposal + 40*MS)
-    pair_file = delayed/"arrivals.bin"
+    follower = (h8["leader"] + 1) % count
+    first_proposal = rows(work / "wan8/replicas.csv")[follower]["proposal_received_ns"]
+    struct.pack_into("<q", raw, follower * 16, first_proposal + 40 * MS)
+    pair_file = delayed / "arrivals.bin"
     pair_file.write_bytes(raw)
-    wan = execute(delayed,inputs,"wan",20,25,8,len(starts),0,times,pair_file,detail=True)
-    chain = [r for r in rows(wan/"replay.csv") if r["node"]==observer]
+    wan = execute(delayed, inputs, "wan", 20, 25, 8, len(starts), 0, times, pair_file, detail=True)
+    chain = [row for row in rows(wan / "replay.csv") if row["node"] == follower]
     assert chain[1]["arrival_ns"] < chain[0]["arrival_ns"]
     assert chain[1]["replay_start_ns"] == chain[0]["replay_end_ns"]
-    vote = rows(wan/"replicas.csv")[observer]
+    vote = rows(wan / "replicas.csv")[follower]
     assert vote["proposal_received_ns"] < chain[7]["replay_end_ns"] <= vote["first_vote_ns"]
-    assert result["eight"][1][0]["hard_ns"]>=starts[7]["seal_ns"]
+    assert result["eight"][1][0]["hard_ns"] >= starts[7]["seal_ns"]
     print("PASS: four pairs, 64 blocks, 256 certified transfers, overlap, out-of-order arrivals and replay-gated voting")
 
 

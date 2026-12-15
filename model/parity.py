@@ -32,15 +32,10 @@ def compare(reference):
                 output = root / variant
                 output.mkdir()
                 start = time.monotonic()
-                with patch.object(streaming, "BINARY", binary):
-                    inputs = load_inputs(name, seed)
-                    def run(role, batch, pairs="-"):
-                        return streaming.execute(output, inputs, role, slot,25,batch,heights,0,
-                                                 submissions,pairs,detail,tick,receipt_return_ns=0 if variant=="cpp" else None)
-                    run("stock", 1)
-                    lan = run("lan", 1)
-                    for batch in (1,8):
-                        run("wan", batch, lan/"pairs.bin")
+                inputs = load_inputs(name, seed)
+                streaming.run_nodes(output, inputs, slot, 25, 0, heights, submissions, "stream",
+                                    detail, tick, binary=binary,
+                                    receipt_return_ns=0 if variant == "cpp" else None)
                 rows.append(dict(map=name,seed=seed,heights=heights,slot_ms=slot,tick_ns=tick,
                                  site_bps=site,program=variant,seconds=round(time.monotonic()-start,4)))
             old = root / "cpp"
