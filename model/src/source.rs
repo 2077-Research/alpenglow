@@ -20,7 +20,7 @@ impl Model {
         if v != self.observer {
             return;
         }
-        let bytes = self.receipt_size(h, v, proof);
+        let bytes = self.slots[h].receipt_bytes + proof;
         let tx = self.transmit(h, v, bytes, 1);
         self.slots[h].received =
             tx.end + self.return_override.unwrap_or_else(|| self.client_link(v));
@@ -81,6 +81,7 @@ impl Model {
         let next = if g + 1 < GROUPS {
             (h, g + 1)
         } else {
+            self.slots[h].replicas[v].executed_at = self.now;
             self.available(h, v);
             let next = h + 1;
             if next < self.slots.len() && is_handoff(next) && self.slots[next].leader == v {
@@ -159,7 +160,6 @@ impl Model {
         self.slots[h].start = self.now;
         if self.role == Role::Wan {
             let leader = self.slots[h].leader;
-            assert!(self.end_of_batch(h, leader).end <= self.now);
             self.slots[h].seal = self.now;
             self.send_checkpoint(h, leader);
             self.sealed(h);
@@ -179,21 +179,14 @@ impl Model {
     pub fn event(&mut self, e: Event) {
         let (h, v) = (e.h as usize, e.to as usize);
         match e.kind {
-            SiteUpload => {
-                let bytes = SOURCE_BYTES + self.slots[h].nodes[v].proof_bytes();
-                self.site_free = self.site_free.max(self.now)
-                    + (bytes as u128 * BITS_NS_PER_BYTE as u128)
-                        .div_ceil(u128::from(self.site_rate)) as Time;
-                self.slots[h].replicas[v].delivered = self.site_free + self.geography[v];
+            SiteUpload => self.finish_upload(h, v),
+            Checkpoint => self.receive_checkpoint(h, v),
+            CheckpointReady => {
+                if v == self.observer {
+                    self.slots[h].checkpoint_ready = self.now;
+                }
+                self.available(h, v);
             }
-            Checkpoint => {
-                self.slots[h].replicas[v].proposal_received = self.now;
-                self.enqueue(
-                    self.now.max(self.end_of_batch(h, v).end),
-                    Event::new(h, v, CheckpointReady),
-                );
-            }
-            CheckpointReady => self.available(h, v),
             Propose => self.start(h),
             Release(group) => {
                 let g = group as usize;

@@ -7,7 +7,7 @@ mod clock;
 mod consensus;
 mod source;
 mod trace;
-use checkpoint::{Imported, Role};
+use checkpoint::Role;
 use clock::Clock;
 use consensus::{Message, Node};
 use std::{
@@ -61,6 +61,8 @@ struct Slot {
     seal: Time,
     first_shred: Time,
     promise: Time,
+    checkpoint_ready: Time,
+    receipt_bytes: Time,
     ready: Time,
     start: Time,
     final_at: Time,
@@ -98,8 +100,7 @@ struct Transmission {
 
 struct Model {
     role: Role,
-    batch: usize,
-    imported: Vec<Imported>,
+    replay_trace: Vec<(Time, Time, Time)>,
     site_rate: u64,
     site_free: Time,
     n: usize,
@@ -257,15 +258,9 @@ fn main() -> Result<()> {
         Err(env::VarError::NotPresent) => 0,
         Err(error) => return Err(error.into()),
     };
-    let imported = if role == Role::Wan {
-        checkpoint::imports(Path::new(pairs), blocks, n, replay_cost)?
-    } else {
-        vec![]
-    };
     let mut model = Model {
         role,
-        batch,
-        imported,
+        replay_trace: vec![],
         site_free: 0,
         site_rate,
         n,
@@ -297,7 +292,9 @@ fn main() -> Result<()> {
         trace: None,
     };
     model.load_slots(Path::new(draws), offset, count)?;
-    if role != Role::Wan {
+    if role == Role::Wan {
+        model.import_pairs(Path::new(pairs), batch, replay_cost, detail)?;
+    } else {
         model.load_probes(Path::new(submissions))?;
     }
     let rows = trace::open(dir)?;
@@ -349,7 +346,7 @@ impl Model {
     fn load_slots(&mut self, path: &Path, offset: usize, count: usize) -> Result<()> {
         let n = self.n;
         let mut lines = BufReader::new(File::open(path)?).lines().skip(offset);
-        for h in 0..count {
+        for _ in 0..count {
             let line = lines.next().ok_or("draw file too short")??;
             let mut fields = line.split_whitespace();
             let leader: usize = fields.next().ok_or("missing leader")?.parse()?;
@@ -366,11 +363,9 @@ impl Model {
             self.slots.push(Slot {
                 leader,
                 relay,
-                ready: if self.role == Role::Wan {
-                    self.end_of_batch(h, leader).end
-                } else {
-                    0
-                },
+                ready: 0,
+                checkpoint_ready: -1,
+                receipt_bytes: self.link_bytes,
                 start: -1,
                 final_at: -1,
                 received: -1,

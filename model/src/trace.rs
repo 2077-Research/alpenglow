@@ -41,11 +41,7 @@ impl Model {
             if s.received < s.final_at || s.final_at < 0 || s.start < s.ready {
                 return Err("unfinished source or proof".into());
             }
-            let executed = if self.role == Role::Wan {
-                self.end_of_batch(h, self.observer).end
-            } else {
-                s.replicas[self.observer].executed_at
-            };
+            let executed = s.replicas[self.observer].executed_at;
             write!(
                 rows,
                 "{h},{},{},{},{},{},{},{},{},{}",
@@ -60,7 +56,7 @@ impl Model {
                 s.peak
             )?;
             if self.role == Role::Wan {
-                write!(rows, ",{}", s.replicas[self.observer].executed_at)?;
+                write!(rows, ",{}", s.checkpoint_ready)?;
             }
             writeln!(rows)?;
         }
@@ -111,16 +107,17 @@ impl Model {
         )?;
         for (h, s) in self.slots.iter().enumerate() {
             for (v, r) in s.replicas.iter().enumerate() {
-                let (decoded, start, end) = if self.role == Role::Wan {
-                    let p = self.end_of_batch(h, v);
-                    (p.arrival, p.start, p.end)
-                } else {
-                    (r.decoded, r.first_replay, r.executed_at)
-                };
                 writeln!(
                     out,
-                    "{h},{v},{decoded},{start},{end},{},{},{},{},{}",
-                    r.first_vote, r.certified, r.sent, r.delivered, r.proposal_received
+                    "{h},{v},{},{},{},{},{},{},{},{}",
+                    r.decoded,
+                    r.first_replay,
+                    r.executed_at,
+                    r.first_vote,
+                    r.certified,
+                    r.sent,
+                    r.delivered,
+                    r.proposal_received
                 )?;
             }
         }
@@ -130,15 +127,12 @@ impl Model {
     fn write_replay(&self, dir: &Path) -> Result<()> {
         let mut out = file(dir, "replay.csv")?;
         writeln!(out, "height,node,arrival_ns,replay_start_ns,replay_end_ns")?;
-        for (i, p) in self.imported.iter().enumerate() {
+        for (i, &(arrival, start, end)) in self.replay_trace.iter().enumerate() {
             writeln!(
                 out,
-                "{},{},{},{},{}",
+                "{},{},{arrival},{start},{end}",
                 i / self.n + 1,
-                i % self.n,
-                p.arrival,
-                p.start,
-                p.end
+                i % self.n
             )?;
         }
         out.flush()?;
