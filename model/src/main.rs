@@ -5,6 +5,7 @@
 mod clock;
 mod consensus;
 mod source;
+mod trace;
 use clock::Clock;
 use std::{
     env,
@@ -131,28 +132,6 @@ struct Model {
     bitmap_bytes: Time,
     trace: Option<BufWriter<File>>,
 }
-fn file(dir: &Path, name: &str) -> io::Result<BufWriter<File>> {
-    Ok(BufWriter::new(File::create_new(dir.join(name))?))
-}
-// Claim the common block trace before opening optional, role-specific outputs.
-fn output(dir: &Path) -> Result<BufWriter<File>> {
-    fs::create_dir_all(dir)?;
-    for name in [
-        "blocks.csv",
-        "clients.csv",
-        "consensus.csv",
-        "replicas.csv",
-        "replay.csv",
-        "pairs.bin",
-    ] {
-        if dir.join(name).try_exists()? {
-            return Err(
-                format!("trial output already exists: {}", dir.join(name).display()).into(),
-            );
-        }
-    }
-    Ok(file(dir, "blocks.csv")?)
-}
 fn routes(path: &Path) -> Result<Vec<Time>> {
     let raw = fs::read(path)?;
     if raw.len() % 4 != 0 {
@@ -164,10 +143,10 @@ fn routes(path: &Path) -> Result<Vec<Time>> {
         .collect())
 }
 fn main() -> Result<()> {
-    let mut a: Vec<_> = env::args().collect();
+    let mut args: Vec<_> = env::args().collect();
     // Older callers supplied a numeric observer-to-client return leg after TICK_NS.
-    let return_override = if a.len() == 18 {
-        let ns: Time = a.remove(9).parse()?;
+    let return_override = if args.len() == 18 {
+        let ns: Time = args.remove(9).parse()?;
         if ns < 0 {
             return Err("receipt return time must be nonnegative".into());
         }
@@ -175,28 +154,47 @@ fn main() -> Result<()> {
     } else {
         None
     };
-    if a.len() != 17 {
+    let [
+        _,
+        role,
+        n,
+        observer,
+        duration,
+        percent,
+        batch,
+        blocks,
+        tick,
+        weights,
+        matrix,
+        draws,
+        offset,
+        submissions,
+        dir,
+        _pairs,
+        detail,
+    ] = args.as_slice()
+    else {
         return Err("usage: alpenglow-model ROLE N OBSERVER SLOT_NS REPLAY_PCT BATCH BLOCKS TICK_NS [RECEIPT_RETURN_NS] WEIGHTS MATRIX DRAWS OFFSET SUBMISSIONS OUTPUT PAIRS DETAIL".into());
-    }
-    if a[1] != "stock" {
+    };
+    if role != "stock" {
         return Err("baseline-alpenglow supports the stock role".into());
     }
-    let n: usize = a[2].parse()?;
-    let observer: usize = a[3].parse()?;
-    let duration: Time = a[4].parse()?;
+    let n: usize = n.parse()?;
+    let observer: usize = observer.parse()?;
+    let duration: Time = duration.parse()?;
     let reference_handoff = match env::var("MODEL_HANDOFF") {
         Err(env::VarError::NotPresent) => false,
         Ok(value) if value == "deadline" => false,
         Ok(value) if value == "reference" => true,
         _ => return Err("MODEL_HANDOFF must be deadline or reference".into()),
     };
-    let percent: Time = a[5].parse()?;
-    let batch: usize = a[6].parse()?;
-    let blocks: usize = a[7].parse()?;
-    let tick: Time = a[8].parse()?;
-    let offset: usize = a[12].parse()?;
-    let dir = Path::new(&a[14]);
-    let detail = a[16].parse::<u8>()? != 0;
+    let percent: Time = percent.parse()?;
+    let batch: usize = batch.parse()?;
+    let blocks: usize = blocks.parse()?;
+    let tick: Time = tick.parse()?;
+    let offset: usize = offset.parse()?;
+    let dir = Path::new(dir);
+    let detail = detail.parse::<u8>()? != 0;
     if !(2..=65535).contains(&n)
         || observer >= n
         || batch == 0
@@ -209,7 +207,11 @@ fn main() -> Result<()> {
     {
         return Err("invalid model dimensions".into());
     }
-    let stakes: Vec<u64> = fs::read_to_string(&a[9])?
+    let replay_cost = duration
+        .checked_mul(percent)
+        .ok_or("replay duration exceeds the model clock")?
+        / 100;
+    let stakes: Vec<u64> = fs::read_to_string(weights)?
         .split_whitespace()
         .map(str::parse)
         .collect::<std::result::Result<_, _>>()?;
@@ -217,8 +219,9 @@ fn main() -> Result<()> {
         .iter()
         .try_fold(0_u64, |sum, &weight| sum.checked_add(weight))
         .ok_or("total stake exceeds u64")?;
-    let delay = routes(Path::new(&a[10]))?;
-    let geography = routes(&Path::new(&a[10]).with_file_name("client.bin"))?;
+    let matrix = Path::new(matrix);
+    let delay = routes(matrix)?;
+    let geography = routes(&matrix.with_file_name("client.bin"))?;
     if stakes.len() != n
         || stakes.contains(&0)
         || total >= u64::MAX / 5
@@ -244,7 +247,7 @@ fn main() -> Result<()> {
         observer,
         duration,
         reference_handoff,
-        group_replay: duration * percent / (100 * GROUPS as Time),
+        group_replay: replay_cost / GROUPS as Time,
         access: return_override.unwrap_or(500_000 + geography[observer]),
         link_bytes: SOURCE_BYTES,
         now: 0,
@@ -265,136 +268,93 @@ fn main() -> Result<()> {
         bitmap_bytes: 8 * n.div_ceil(64) as Time,
         trace: None,
     };
-    let mut lines = BufReader::new(File::open(&a[11])?).lines().skip(offset);
-    for _h in 0..count {
-        let line = lines.next().ok_or("draw file too short")??;
-        let mut fields = line.split_whitespace();
-        let leader: usize = fields.next().ok_or("missing leader")?.parse()?;
-        let relay: Vec<u16> = fields
-            .take(SHREDS * GROUPS)
-            .map(str::parse)
-            .collect::<std::result::Result<_, _>>()?;
-        if leader >= n || relay.len() != SHREDS * GROUPS || relay.iter().any(|&v| v as usize >= n) {
-            return Err("invalid relay draw".into());
-        }
-        model.slots.push(Slot {
-            leader,
-            relay,
-            ready: 0,
-            start: -1,
-            final_at: -1,
-            received: -1,
-            bytes: 0,
-            peak: 0,
-            nodes: vec![
-                Node {
-                    witness: -1,
-                    ..Node::default()
-                };
-                n
-            ],
-            replicas: vec![
-                Replica {
-                    decoded: -1,
-                    first_replay: -1,
-                    executed_at: -1,
-                    first_vote: -1,
-                    ..Replica::default()
-                };
-                n
-            ],
-            seal: -1,
-            first_shred: -1,
-            promise: -1,
-        });
-    }
-    let mut client_free = 0;
-    for s in fs::read_to_string(&a[13])?.split_whitespace() {
-        let submit: Time = s.parse()?;
-        client_free = submit.max(client_free);
-        model.probes.push(Probe {
-            submit,
-            client_start: client_free,
-            at_leader: -1,
-            admitted: -1,
-            slot: 0,
-        });
-        client_free += n as Time * 1024;
-    }
-    if model.probes.len() == 1 {
-        let leader = model.slots[0].leader;
-        model.slots[0].ready = model.probes[0]
-            .client_start
-            .checked_add(model.submission_delay(leader))
-            .ok_or("isolated submission time exceeds the model clock")?;
-    }
-    let mut rows = output(dir)?;
+    model.load_slots(Path::new(draws), offset, count)?;
+    model.load_probes(Path::new(submissions))?;
+    let rows = trace::open(dir)?;
     if detail {
-        model.trace = Some(file(dir, "consensus.csv")?);
+        model.trace = Some(trace::file(dir, "consensus.csv")?);
     }
     model.propose(0);
     while let Some((t, e)) = model.clock.next() {
         model.now = t;
         model.event(e);
     }
-    let mut clients = file(dir, "clients.csv")?;
-    let mut replicas = if detail {
-        Some(file(dir, "replicas.csv")?)
-    } else {
-        None
-    };
-    if let Some(out) = &mut replicas {
-        writeln!(
-            out,
-            "slot,node,decoded_ns,replay_start_ns,executed_ns,first_vote_ns,cert_ready_ns,send_ns,arrival_ns,proposal_received_ns"
-        )?;
-    }
-    writeln!(
-        rows,
-        "slot,leader,start_ns,first_shred_ns,seal_ns,executed_ns,final_ns,receipt_ns,bytes,queue_ns"
-    )?;
-    for (h, s) in model.slots.iter().enumerate() {
-        if s.received < s.final_at || s.final_at < 0 || s.start < s.ready {
-            return Err("unfinished source or proof".into());
-        }
-        writeln!(
-            rows,
-            "{h},{},{},{},{},{},{},{},{},{}",
-            s.leader,
-            s.start,
-            s.first_shred,
-            s.seal,
-            s.replicas[observer].executed_at,
-            s.final_at,
-            s.received,
-            s.bytes,
-            s.peak
-        )?;
-        if let Some(out) = &mut replicas {
-            for (v, r) in s.replicas.iter().enumerate() {
-                writeln!(
-                    out,
-                    "{h},{v},{},{},{},{},-1,-1,-1,-1",
-                    r.decoded, r.first_replay, r.executed_at, r.first_vote
-                )?;
+    model.write_results(dir, rows)
+}
+
+impl Model {
+    fn load_slots(&mut self, path: &Path, offset: usize, count: usize) -> Result<()> {
+        let n = self.n;
+        let mut lines = BufReader::new(File::open(path)?).lines().skip(offset);
+        for _h in 0..count {
+            let line = lines.next().ok_or("draw file too short")??;
+            let mut fields = line.split_whitespace();
+            let leader: usize = fields.next().ok_or("missing leader")?.parse()?;
+            let relay: Vec<u16> = fields
+                .take(SHREDS * GROUPS)
+                .map(str::parse)
+                .collect::<std::result::Result<_, _>>()?;
+            if leader >= n
+                || relay.len() != SHREDS * GROUPS
+                || relay.iter().any(|&v| v as usize >= n)
+            {
+                return Err("invalid relay draw".into());
             }
+            self.slots.push(Slot {
+                leader,
+                relay,
+                ready: 0,
+                start: -1,
+                final_at: -1,
+                received: -1,
+                bytes: 0,
+                peak: 0,
+                nodes: vec![
+                    Node {
+                        witness: -1,
+                        ..Node::default()
+                    };
+                    n
+                ],
+                replicas: vec![
+                    Replica {
+                        decoded: -1,
+                        first_replay: -1,
+                        executed_at: -1,
+                        first_vote: -1,
+                        ..Replica::default()
+                    };
+                    n
+                ],
+                seal: -1,
+                first_shred: -1,
+                promise: -1,
+            });
         }
+        Ok(())
     }
-    writeln!(clients, "submit_ns,at_leader_ns,included_ns,slot,soft_ns")?;
-    for p in &model.probes[..model.next_probe] {
-        writeln!(
-            clients,
-            "{},{},{},{},{}",
-            p.submit, p.at_leader, p.admitted, p.slot, model.slots[p.slot].promise
-        )?;
+
+    fn load_probes(&mut self, path: &Path) -> Result<()> {
+        let mut client_free = 0;
+        for s in fs::read_to_string(path)?.split_whitespace() {
+            let submit: Time = s.parse()?;
+            client_free = submit.max(client_free);
+            self.probes.push(Probe {
+                submit,
+                client_start: client_free,
+                at_leader: -1,
+                admitted: -1,
+                slot: 0,
+            });
+            client_free += self.n as Time * 1024;
+        }
+        if self.probes.len() == 1 {
+            let leader = self.slots[0].leader;
+            self.slots[0].ready = self.probes[0]
+                .client_start
+                .checked_add(self.submission_delay(leader))
+                .ok_or("isolated submission time exceeds the model clock")?;
+        }
+        Ok(())
     }
-    rows.flush()?;
-    clients.flush()?;
-    if let Some(o) = &mut replicas {
-        o.flush()?;
-    }
-    if let Some(o) = &mut model.trace {
-        o.flush()?;
-    }
-    Ok(())
 }
