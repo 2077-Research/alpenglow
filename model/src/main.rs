@@ -7,6 +7,7 @@ mod consensus;
 mod source;
 mod trace;
 use clock::Clock;
+use consensus::{Message, Node};
 use std::{
     env,
     error::Error,
@@ -16,13 +17,13 @@ use std::{
 };
 type Time = i64;
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
+const BITS_NS_PER_BYTE: u64 = 8_000_000_000;
 const WINDOW: usize = 4;
 const GROUPS: usize = 4;
 const SHREDS: usize = 64;
 const DATA_SHREDS: u8 = (SHREDS / 2) as u8;
 const SHRED_BYTES: Time = 551;
 const SOURCE_BYTES: Time = 31_744 + 40;
-use consensus::Message;
 #[derive(Clone, Copy)]
 enum Kind {
     Receive(u16, Message),
@@ -47,7 +48,6 @@ impl Event {
         }
     }
 }
-use consensus::Node;
 struct Slot {
     leader: usize,
     relay: Vec<u16>,
@@ -78,12 +78,20 @@ struct Replica {
     executed_at: Time,
     first_vote: Time,
 }
+// All copies occupy one sender queue, including deliveries the simulator can skip.
+struct Transmission {
+    start: Time,
+    end: Time,
+    sender: usize,
+    bytes: Time,
+}
+
 struct Model {
     n: usize,
     observer: usize,
     duration: Time,
     group_replay: Time,
-    access: Time,
+    return_override: Option<Time>,
     link_bytes: Time,
     now: Time,
     next_probe: usize,
@@ -91,11 +99,11 @@ struct Model {
     quorum: u64,
     fast_quorum: u64,
     stakes: Vec<u64>,
-    bandwidth: Vec<Time>,
+    bandwidth: Vec<u64>,
     delay: Vec<Time>,
     geography: Vec<Time>,
     free: Vec<Time>,
-    proof_tip: Vec<i32>,
+    proved_prefix: Vec<usize>,
     highest: Vec<i32>,
     slots: Vec<Slot>,
     probes: Vec<Probe>,
@@ -119,19 +127,9 @@ fn routes(path: &Path) -> Result<Vec<Time>> {
         .collect())
 }
 fn main() -> Result<()> {
-    let mut args: Vec<_> = env::args().collect();
-    // Older callers supplied a numeric observer-to-client return leg after TICK_NS.
-    let return_override = if args.len() == 18 {
-        let ns: Time = args.remove(9).parse()?;
-        if ns < 0 {
-            return Err("receipt return time must be nonnegative".into());
-        }
-        Some(ns)
-    } else {
-        None
-    };
+    const USAGE: &str = "usage: alpenglow-model ROLE N OBSERVER SLOT_NS REPLAY_PCT BATCH BLOCKS TICK_NS [RECEIPT_RETURN_NS] WEIGHTS MATRIX DRAWS OFFSET SUBMISSIONS OUTPUT PAIRS DETAIL";
+    let args: Vec<_> = env::args().skip(1).collect();
     let [
-        _,
         role,
         n,
         observer,
@@ -140,6 +138,7 @@ fn main() -> Result<()> {
         batch,
         blocks,
         tick,
+        receipt @ ..,
         weights,
         matrix,
         draws,
@@ -150,8 +149,16 @@ fn main() -> Result<()> {
         detail,
     ] = args.as_slice()
     else {
-        return Err("usage: alpenglow-model ROLE N OBSERVER SLOT_NS REPLAY_PCT BATCH BLOCKS TICK_NS [RECEIPT_RETURN_NS] WEIGHTS MATRIX DRAWS OFFSET SUBMISSIONS OUTPUT PAIRS DETAIL".into());
+        return Err(USAGE.into());
     };
+    let return_override = match receipt {
+        [] => None,
+        [ns] => Some(ns.parse::<Time>()?),
+        _ => return Err(USAGE.into()),
+    };
+    if return_override.is_some_and(|ns| ns < 0) {
+        return Err("receipt return time must be nonnegative".into());
+    }
     if role != "stock" {
         return Err("baseline-alpenglow supports the stock role".into());
     }
@@ -208,7 +215,7 @@ fn main() -> Result<()> {
         .map(|&w| {
             let rate = (10_000_000_000u128 * n as u128 * w as u128 + u128::from(total) / 2)
                 / u128::from(total);
-            (rate as i64).max(1_000_000_000)
+            (rate as u64).max(1_000_000_000)
         })
         .collect();
     let count = blocks;
@@ -220,7 +227,7 @@ fn main() -> Result<()> {
         observer,
         duration,
         group_replay: replay_cost / GROUPS as Time,
-        access: return_override.unwrap_or(500_000 + geography[observer]),
+        return_override,
         link_bytes: SOURCE_BYTES,
         now: 0,
         next_probe: 0,
@@ -232,7 +239,7 @@ fn main() -> Result<()> {
         delay,
         geography,
         free: vec![0; n],
-        proof_tip: vec![-1; n],
+        proved_prefix: vec![0; n],
         highest: vec![-1; n],
         slots: Vec::with_capacity(count),
         probes: vec![],
@@ -255,6 +262,39 @@ fn main() -> Result<()> {
 }
 
 impl Model {
+    fn transmit(&mut self, h: usize, sender: usize, bytes: Time, copies: usize) -> Transmission {
+        let start = self.now.max(self.free[sender]);
+        let total = bytes * copies as Time;
+        let duration =
+            (total as u128 * BITS_NS_PER_BYTE as u128).div_ceil(self.bandwidth[sender] as u128);
+        let end = start + duration as Time;
+        self.free[sender] = end;
+        let slot = &mut self.slots[h];
+        slot.peak = slot.peak.max(start - self.now);
+        slot.bytes += total;
+        Transmission {
+            start,
+            end,
+            sender,
+            bytes,
+        }
+    }
+
+    // Only fixed-size packets fan out. Even the largest bitmap certificate
+    // times 65,535 destinations fits u64 here. Full receipts above can be larger.
+    // Position is one-based. Round after serializing the entire prefix.
+    #[inline]
+    fn arrival(&self, tx: &Transmission, position: usize, dst: usize) -> Time {
+        let ns = tx.bytes as u64 * position as u64 * BITS_NS_PER_BYTE;
+        let elapsed = ns.div_ceil(self.bandwidth[tx.sender]);
+        tx.start + elapsed as Time + self.delay[tx.sender * self.n + dst]
+    }
+
+    fn enqueue(&mut self, t: Time, e: Event) {
+        debug_assert!(t >= self.now);
+        self.clock.push(t, e);
+    }
+
     fn load_slots(&mut self, path: &Path, offset: usize, count: usize) -> Result<()> {
         let n = self.n;
         let mut lines = BufReader::new(File::open(path)?).lines().skip(offset);

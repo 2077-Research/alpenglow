@@ -14,8 +14,9 @@ impl Model {
             return;
         }
         let bytes = SOURCE_BYTES + proof;
-        let begin = self.reserve(h, v, bytes);
-        self.slots[h].received = begin + self.serial(v, bytes) + self.access;
+        let tx = self.transmit(h, v, bytes, 1);
+        self.slots[h].received =
+            tx.end + self.return_override.unwrap_or_else(|| self.client_link(v));
     }
     pub(super) fn submission_delay(&self, leader: usize) -> Time {
         self.client_link(leader) + (leader + 1) as Time * 1024
@@ -120,24 +121,22 @@ impl Model {
             self.slots[h].seal = self.now;
             self.send_promise(h, leader);
         }
-        let begin = self.reserve(h, leader, SHREDS as Time * SHRED_BYTES);
+        let tx = self.transmit(h, leader, SHRED_BYTES, SHREDS);
         if g == 0 {
-            self.slots[h].first_shred = begin;
+            self.slots[h].first_shred = tx.start;
         }
         self.slots[h].replicas[leader].shards[g] = DATA_SHREDS;
         self.receive_group(h, leader, g);
         for i in 0..SHREDS {
             let dst = self.slots[h].relay[g * SHREDS + i] as usize;
-            let at = begin
-                + self.serial(leader, (i + 1) as Time * SHRED_BYTES)
-                + self.delay[leader * self.n + dst];
+            let at = self.arrival(&tx, i + 1, dst);
             self.enqueue(at, Event::new(h, dst, Direct(g as u8)));
         }
     }
     fn send_promise(&mut self, h: usize, leader: usize) {
         let bytes = 136 + SOURCE_BYTES;
-        let begin = self.reserve(h, leader, bytes);
-        self.slots[h].promise = begin + self.serial(leader, bytes) + self.client_link(leader);
+        let tx = self.transmit(h, leader, bytes, 1);
+        self.slots[h].promise = tx.end + self.client_link(leader);
     }
 
     fn start(&mut self, h: usize) {
@@ -171,7 +170,7 @@ impl Model {
                     self.receive_shred(h, v, g);
                 }
                 let destinations = self.n - if v == leader { 1 } else { 2 };
-                let begin = self.reserve(h, v, destinations as Time * SHRED_BYTES);
+                let tx = self.transmit(h, v, SHRED_BYTES, destinations);
                 let mut position = 0;
                 for dst in 0..self.n {
                     if dst == v || dst == leader {
@@ -181,9 +180,7 @@ impl Model {
                     if self.slots[h].replicas[dst].shards[g] >= DATA_SHREDS {
                         continue;
                     }
-                    let at = begin
-                        + self.serial(v, position * SHRED_BYTES)
-                        + self.delay[v * self.n + dst];
+                    let at = self.arrival(&tx, position, dst);
                     self.enqueue(at, Event::new(h, dst, Forward(g as u8)));
                 }
             }
