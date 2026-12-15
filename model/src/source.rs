@@ -17,56 +17,49 @@ impl Model {
         let begin = self.reserve(h, v, bytes);
         self.slots[h].received = begin + self.serial(v, bytes) + self.access;
     }
-    fn finish(&mut self, h: usize, v: usize) {
-        self.heights[h].replicas[v].executed_at = self.now;
-        self.available(h, v);
+    pub(super) fn submission_delay(&self, leader: usize) -> Time {
+        self.client_link(leader) + (leader + 1) as Time * 1024
     }
-    pub fn start_next(&mut self) {
-        let h = self.next_slot;
+
+    pub(super) fn propose(&mut self, h: usize) {
+        let at = self.now.max(self.slots[h].ready);
+        self.enqueue(at, Event::new(h, 0, 0, Propose, 0));
+    }
+
+    // Inside a window the seal opens the next slot. At a handoff the
+    // incoming leader opens it upon replay of the parent.
+    fn sealed(&mut self, h: usize) {
+        let next = h + 1;
+        if next < self.slots.len() && next % WINDOW != 0 {
+            self.propose(next);
+        }
+    }
+
+    pub(super) fn parent_ready(&mut self, h: usize) {
+        // Evidence can arrive before the incoming leader starts production.
+        if self.slots[h].start >= 0 {
+            self.schedule_seal(h);
+        }
+    }
+
+    fn schedule_seal(&mut self, h: usize) {
+        let start = if self.reference_handoff {
+            self.now
+        } else {
+            self.slots[h].start
+        };
+        let seal = self.now.max(start + self.duration);
+        self.enqueue(seal, Event::new(h, 0, 0, Release, GROUPS - 1));
+    }
+
+    fn replay(&mut self, h: usize, v: usize) {
         if h >= self.slots.len() {
             return;
         }
-        let leader = self.draws[h].leader;
-        if h > 0
-            && (self.heights[h - 1].seal < 0
-                || (h % 4 == 0 && self.heights[h - 1].replicas[leader].executed_at < 0))
-        {
+        if h > 0 && self.slots[h - 1].replicas[v].executed_at < 0 {
             return;
         }
-        self.next_slot += 1;
-        self.enqueue(
-            self.now.max(self.slots[h].ready),
-            Event::new(h, 0, 0, Propose, 0),
-        );
-    }
-    pub fn parent_changed(&mut self, h: usize, v: usize) {
-        if v == self.draws[h].leader && self.slots[h].start >= 0 {
-            self.schedule_final(h);
-        }
-    }
-    fn schedule_final(&mut self, h: usize) {
-        if self.heights[h].final_scheduled {
-            return;
-        }
-        if h != 0 && h % 4 == 0 && !self.slots[h - 1].nodes[self.draws[h].leader].parent_ready {
-            return;
-        }
-        self.heights[h].final_scheduled = true;
-        let seal = if self.reference_handoff {
-            self.now + self.duration
-        } else {
-            self.now.max(self.slots[h].start + self.duration)
-        };
-        self.enqueue(seal, Event::new(h, 0, 0, Release, GROUPS - 1));
-    }
-    fn replay(&mut self, h: usize, v: usize) {
-        if h >= self.heights.len() {
-            return;
-        }
-        if h > 0 && self.heights[h - 1].replicas[v].executed_at < 0 {
-            return;
-        }
-        let r = &mut self.heights[h].replicas[v];
+        let r = &mut self.slots[h].replicas[v];
         if r.busy || r.executed == GROUPS || r.available & (1 << r.executed) == 0 {
             return;
         }
@@ -74,15 +67,23 @@ impl Model {
         if r.executed == 0 {
             r.first_replay = self.now;
         }
-        let cost = if v == self.draws[h].leader {
+        let cost = if v == self.slots[h].leader {
             0
         } else {
-            self.duration * self.percent / (100 * GROUPS as Time)
+            self.group_replay
         };
         self.enqueue(self.now + cost, Event::new(h, v, 0, ReplayDone, 0));
     }
+    fn receive_shred(&mut self, h: usize, v: usize, g: usize) {
+        let count = &mut self.slots[h].replicas[v].shards[g];
+        *count += 1;
+        if *count as usize == SHREDS / 2 {
+            self.receive_group(h, v, g);
+        }
+    }
+
     fn receive_group(&mut self, h: usize, v: usize, g: usize) {
-        let r = &mut self.heights[h].replicas[v];
+        let r = &mut self.slots[h].replicas[v];
         r.available |= 1 << g;
         if r.available == (1 << GROUPS) - 1 && r.decoded < 0 {
             r.decoded = self.now;
@@ -90,7 +91,7 @@ impl Model {
         self.replay(h, v);
     }
     fn admit(&mut self, h: usize, leader: usize) {
-        let travel = self.client_link(leader) + (leader + 1) as Time * 1024;
+        let travel = self.submission_delay(leader);
         for _ in 0..62 {
             let Some(p) = self.probes.get_mut(self.next_probe) else {
                 break;
@@ -105,19 +106,19 @@ impl Model {
         }
     }
     fn release(&mut self, h: usize, g: usize) {
-        let leader = self.draws[h].leader;
+        let leader = self.slots[h].leader;
         self.admit(h, leader);
         if g == GROUPS - 1 {
-            self.heights[h].seal = self.now;
+            self.slots[h].seal = self.now;
             self.send_promise(h, leader);
         }
         let begin = self.reserve(h, leader, SHREDS as Time * SHRED_BYTES);
         if g == 0 {
-            self.heights[h].first_shred = begin;
+            self.slots[h].first_shred = begin;
         }
         self.receive_group(h, leader, g);
         for i in 0..SHREDS {
-            let dst = self.draws[h].relay[g * SHREDS + i] as usize;
+            let dst = self.slots[h].relay[g * SHREDS + i] as usize;
             let at = begin
                 + self.serial(leader, (i + 1) as Time * SHRED_BYTES)
                 + self.delay[leader * self.n + dst];
@@ -127,22 +128,21 @@ impl Model {
     fn send_promise(&mut self, h: usize, leader: usize) {
         let bytes = 136 + SOURCE_BYTES;
         let begin = self.reserve(h, leader, bytes);
-        let arrival = begin + self.serial(leader, bytes) + self.client_link(leader);
-        for p in &mut self.probes[self.heights[h].first_probe..self.next_probe] {
-            p.received = arrival;
-        }
+        self.slots[h].promise = begin + self.serial(leader, bytes) + self.client_link(leader);
     }
+
     fn start(&mut self, h: usize) {
         self.slots[h].start = self.now;
-        self.heights[h].first_probe = self.next_probe;
         for g in 0..GROUPS - 1 {
             self.enqueue(
                 self.now + (g + 1) as Time * self.duration / GROUPS as Time,
                 Event::new(h, 0, 0, Release, g),
             );
         }
-        self.schedule_final(h);
-        self.start_next();
+        let leader = self.slots[h].leader;
+        if h == 0 || h % WINDOW != 0 || self.slots[h - 1].nodes[leader].parent_ready {
+            self.schedule_seal(h);
+        }
     }
     pub fn event(&mut self, e: Event) {
         let (h, v, g) = (e.h as usize, e.to as usize, e.slice as usize);
@@ -151,17 +151,13 @@ impl Model {
             Release => {
                 self.release(h, g);
                 if g == GROUPS - 1 {
-                    self.start_next();
+                    self.sealed(h);
                 }
             }
             Direct => {
-                let leader = self.draws[h].leader;
+                let leader = self.slots[h].leader;
                 if v != leader {
-                    let count = &mut self.heights[h].replicas[v].shards[g];
-                    *count += 1;
-                    if *count == 32 {
-                        self.receive_group(h, v, g);
-                    }
+                    self.receive_shred(h, v, g);
                 }
                 let destinations = self.n - if v == leader { 1 } else { 2 };
                 let begin = self.reserve(h, v, destinations as Time * SHRED_BYTES);
@@ -171,7 +167,7 @@ impl Model {
                         continue;
                     }
                     position += 1;
-                    if self.heights[h].replicas[dst].available & (1 << g) != 0 {
+                    if self.slots[h].replicas[dst].available & (1 << g) != 0 {
                         continue;
                     }
                     let at = begin
@@ -180,20 +176,19 @@ impl Model {
                     self.enqueue(at, Event::new(h, dst, v, Forward, g));
                 }
             }
-            Forward => {
-                let count = &mut self.heights[h].replicas[v].shards[g];
-                *count += 1;
-                if *count == 32 {
-                    self.receive_group(h, v, g);
-                }
-            }
+            Forward => self.receive_shred(h, v, g),
             ReplayDone => {
-                let r = &mut self.heights[h].replicas[v];
+                let r = &mut self.slots[h].replicas[v];
                 r.busy = false;
                 r.executed += 1;
                 if r.executed == GROUPS {
-                    self.finish(h, v);
-                    self.replay(h + 1, v);
+                    self.available(h, v);
+                    let next = h + 1;
+                    if next < self.slots.len() && next % WINDOW == 0 && self.slots[next].leader == v
+                    {
+                        self.propose(next);
+                    }
+                    self.replay(next, v);
                 } else {
                     self.replay(h, v);
                 }

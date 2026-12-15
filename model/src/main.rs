@@ -15,6 +15,7 @@ use std::{
 };
 type Time = i64;
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
+const WINDOW: usize = 4;
 const GROUPS: usize = 4;
 const SHREDS: usize = 64;
 const SHRED_BYTES: Time = 551;
@@ -53,10 +54,6 @@ impl Event {
         }
     }
 }
-struct Draw {
-    leader: usize,
-    relay: Vec<u16>,
-}
 #[derive(Clone, Default)]
 struct Node {
     votes: u64,
@@ -72,9 +69,14 @@ struct Node {
     proof_bytes: Time,
 }
 struct Slot {
+    leader: usize,
+    relay: Vec<u16>,
+    replicas: Vec<Replica>,
+    seal: Time,
+    first_shred: Time,
+    promise: Time,
     ready: Time,
     start: Time,
-    block: Time,
     final_at: Time,
     received: Time,
     bytes: Time,
@@ -87,11 +89,10 @@ struct Probe {
     at_leader: Time,
     admitted: Time,
     slot: usize,
-    received: Time,
 }
 #[derive(Clone, Default)]
 struct Replica {
-    shards: [u8; 4],
+    shards: [u8; GROUPS],
     available: u8,
     executed: usize,
     busy: bool,
@@ -100,23 +101,15 @@ struct Replica {
     executed_at: Time,
     first_vote: Time,
 }
-struct Height {
-    replicas: Vec<Replica>,
-    seal: Time,
-    first_shred: Time,
-    final_scheduled: bool,
-    first_probe: usize,
-}
 struct Model {
     n: usize,
     observer: usize,
     duration: Time,
     reference_handoff: bool,
-    percent: Time,
+    group_replay: Time,
     access: Time,
     link_bytes: Time,
     now: Time,
-    next_slot: usize,
     next_probe: usize,
     total: u64,
     stakes: Vec<u64>,
@@ -126,9 +119,7 @@ struct Model {
     free: Vec<Time>,
     proof_tip: Vec<i32>,
     highest: Vec<i32>,
-    draws: Vec<Draw>,
     slots: Vec<Slot>,
-    heights: Vec<Height>,
     probes: Vec<Probe>,
     clock: Clock,
     wire: [Time; 6],
@@ -239,7 +230,7 @@ fn main() -> Result<()> {
         })
         .collect();
     let count = blocks;
-    if count > 1 && offset % 4 != 0 {
+    if count > 1 && offset % WINDOW != 0 {
         return Err("multi-slot draw offset must be a multiple of four".into());
     }
     let mut model = Model {
@@ -247,11 +238,10 @@ fn main() -> Result<()> {
         observer,
         duration,
         reference_handoff,
-        percent,
+        group_replay: duration * percent / (100 * GROUPS as Time),
         access: return_override.unwrap_or(500_000 + geography[observer]),
         link_bytes: SOURCE_BYTES,
         now: 0,
-        next_slot: 0,
         next_probe: 0,
         total,
         stakes,
@@ -261,9 +251,7 @@ fn main() -> Result<()> {
         free: vec![0; n],
         proof_tip: vec![-1; n],
         highest: vec![-1; n],
-        draws: vec![],
-        slots: vec![],
-        heights: vec![],
+        slots: Vec::with_capacity(count),
         probes: vec![],
         clock: Clock::new(tick),
         wire: {
@@ -291,11 +279,11 @@ fn main() -> Result<()> {
         if leader >= n || relay.len() != SHREDS * GROUPS || relay.iter().any(|&v| v as usize >= n) {
             return Err("invalid relay draw".into());
         }
-        model.draws.push(Draw { leader, relay });
         model.slots.push(Slot {
+            leader,
+            relay,
             ready: 0,
             start: -1,
-            block: -1,
             final_at: -1,
             received: -1,
             bytes: 0,
@@ -307,8 +295,6 @@ fn main() -> Result<()> {
                 };
                 n
             ],
-        });
-        model.heights.push(Height {
             replicas: vec![
                 Replica {
                     decoded: -1,
@@ -321,8 +307,7 @@ fn main() -> Result<()> {
             ],
             seal: -1,
             first_shred: -1,
-            final_scheduled: false,
-            first_probe: 0,
+            promise: -1,
         });
     }
     let mut client_free = 0;
@@ -335,22 +320,21 @@ fn main() -> Result<()> {
             at_leader: -1,
             admitted: -1,
             slot: 0,
-            received: -1,
         });
         client_free += n as Time * 1024;
     }
     if model.probes.len() == 1 {
-        let leader = model.draws[0].leader;
+        let leader = model.slots[0].leader;
         model.slots[0].ready = model.probes[0]
             .client_start
-            .checked_add(model.client_link(leader) + (leader + 1) as Time * 1024)
+            .checked_add(model.submission_delay(leader))
             .ok_or("isolated submission time exceeds the model clock")?;
     }
     let mut rows = output(dir)?;
     if detail {
         model.trace = Some(file(dir, "consensus.csv")?);
     }
-    model.start_next();
+    model.propose(0);
     while let Some((t, e)) = model.clock.next() {
         model.now = t;
         model.event(e);
@@ -375,22 +359,21 @@ fn main() -> Result<()> {
         if s.received < s.final_at || s.final_at < 0 || s.start < s.ready {
             return Err("unfinished source or proof".into());
         }
-        let height = &model.heights[h];
         writeln!(
             rows,
             "{h},{},{},{},{},{},{},{},{},{}",
-            model.draws[h].leader,
+            s.leader,
             s.start,
-            height.first_shred,
-            height.seal,
-            s.block,
+            s.first_shred,
+            s.seal,
+            s.replicas[observer].executed_at,
             s.final_at,
             s.received,
             s.bytes,
             s.peak
         )?;
         if let Some(out) = &mut replicas {
-            for (v, r) in height.replicas.iter().enumerate() {
+            for (v, r) in s.replicas.iter().enumerate() {
                 writeln!(
                     out,
                     "{h},{v},{},{},{},{},-1,-1,-1,-1",
@@ -404,7 +387,7 @@ fn main() -> Result<()> {
         writeln!(
             clients,
             "{},{},{},{},{}",
-            p.submit, p.at_leader, p.admitted, p.slot, p.received
+            p.submit, p.at_leader, p.admitted, p.slot, model.slots[p.slot].promise
         )?;
     }
     rows.flush()?;

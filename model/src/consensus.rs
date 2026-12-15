@@ -71,7 +71,7 @@ impl Model {
             }
             if h > 0 {
                 let parent = &self.slots[h - 1].nodes[v];
-                if !(if h % 4 == 0 {
+                if !(if h % WINDOW == 0 {
                     parent.parent_ready
                 } else {
                     parent.voted
@@ -82,7 +82,7 @@ impl Model {
             let x = &mut self.slots[h].nodes[v];
             x.voted = true;
             x.pending = false;
-            self.heights[h].replicas[v].first_vote = self.now;
+            self.slots[h].replicas[v].first_vote = self.now;
             self.broadcast(h, v, Vote, self.wire[0]);
             self.slow_vote(h, v);
         }
@@ -93,9 +93,12 @@ impl Model {
             return;
         }
         x.parent_ready = true;
-        if (h + 1) % 4 == 0 && h + 1 < self.slots.len() {
-            self.vote_if_ready(h + 1, v);
-            self.parent_changed(h + 1, v);
+        let next = h + 1;
+        if next % WINDOW == 0 && next < self.slots.len() {
+            self.vote_if_ready(next, v);
+            if self.slots[next].leader == v {
+                self.parent_ready(next);
+            }
         }
     }
     fn try_proof(&mut self, h: usize, v: usize) {
@@ -141,18 +144,13 @@ impl Model {
         let x = &mut self.slots[h].nodes[v];
         assert!(!x.decoded);
         x.decoded = true;
-        if v == self.observer {
-            self.slots[h].block = self.now;
-        }
+        self.slots[h].replicas[v].executed_at = self.now;
         self.log('B', h, v, v, 0, 0);
         if h as i32 > self.highest[v] {
             self.slots[h].nodes[v].pending = true;
             self.vote_if_ready(h, v);
         }
         self.try_proof(h, v);
-        if (h + 1) % 4 == 0 {
-            self.start_next();
-        }
     }
     fn accept(&mut self, h: usize, v: usize, k: Kind) {
         let cert = &mut self.slots[h].nodes[v].certs[k as usize - 2];
