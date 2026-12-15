@@ -9,7 +9,7 @@ impl Model {
         if self.role == Role::Lan {
             500_000
         } else {
-            500_000 + self.geography[v]
+            500_000 + self.committee.geography[v]
         }
     }
     pub fn proved(&mut self, h: usize, v: usize, witness: usize, proof: Time) {
@@ -20,7 +20,7 @@ impl Model {
         if v != self.observer {
             return;
         }
-        let bytes = self.slots[h].receipt_bytes + proof;
+        let bytes = self.link_bytes + self.slots[h].payload_bytes + proof;
         let tx = self.transmit(h, v, bytes, 1);
         self.slots[h].received =
             tx.end + self.return_override.unwrap_or_else(|| self.client_link(v));

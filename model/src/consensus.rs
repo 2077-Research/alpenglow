@@ -67,7 +67,7 @@ impl Node {
 
 impl Model {
     fn cert_size(&self, c: Certificate) -> Time {
-        self.bitmap_bytes
+        self.committee.bitmap_bytes
             + match c {
                 Fallback => 170,
                 Notar | Fast => 168,
@@ -243,18 +243,18 @@ impl Model {
             return;
         }
         self.log('R', h, v, from, msg.trace_id(), 0);
-        let weight = self.stakes[from];
+        let weight = self.committee.stakes[from];
         match msg {
             Vote => {
                 let node = &mut self.slots[h].nodes[v];
                 let before = node.votes;
                 node.votes += weight;
                 let after = node.votes;
-                if before < self.quorum && after >= self.quorum {
+                if before < self.committee.quorum && after >= self.committee.quorum {
                     self.accept(h, v, Fallback);
                     self.accept(h, v, Notar);
                 }
-                if before < self.fast_quorum && after >= self.fast_quorum {
+                if before < self.committee.fast_quorum && after >= self.committee.fast_quorum {
                     self.accept(h, v, Fast);
                 }
             }
@@ -262,7 +262,7 @@ impl Model {
                 let node = &mut self.slots[h].nodes[v];
                 let before = node.finals;
                 node.finals += weight;
-                if before < self.quorum && node.finals >= self.quorum {
+                if before < self.committee.quorum && node.finals >= self.committee.quorum {
                     self.accept(h, v, Final);
                 }
             }

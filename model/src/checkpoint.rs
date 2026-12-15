@@ -45,7 +45,7 @@ impl Model {
                     self.replay_trace.push((arrival, start, end));
                 }
                 if v == self.observer {
-                    slot.receipt_bytes += SOURCE_BYTES + proof;
+                    slot.payload_bytes += SOURCE_BYTES + proof;
                 }
                 // The last covered block determines the checkpoint's execution time.
                 if last {
@@ -85,7 +85,7 @@ impl Model {
         if self.site_rate != 0 {
             self.enqueue(tx.end, Event::new(h, v, Kind::SiteUpload));
         } else {
-            r.delivered = tx.end + self.geography[v];
+            r.delivered = tx.end + self.committee.geography[v];
         }
     }
     pub(super) fn finish_upload(&mut self, h: usize, v: usize) {
@@ -93,6 +93,6 @@ impl Model {
         self.site_free = self.site_free.max(self.now)
             + (bytes as u128 * BITS_NS_PER_BYTE as u128).div_ceil(u128::from(self.site_rate))
                 as Time;
-        self.slots[h].replicas[v].delivered = self.site_free + self.geography[v];
+        self.slots[h].replicas[v].delivered = self.site_free + self.committee.geography[v];
     }
 }
