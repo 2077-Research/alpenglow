@@ -82,7 +82,6 @@ struct Model {
     n: usize,
     observer: usize,
     duration: Time,
-    reference_handoff: bool,
     group_replay: Time,
     access: Time,
     link_bytes: Time,
@@ -159,12 +158,9 @@ fn main() -> Result<()> {
     let n: usize = n.parse()?;
     let observer: usize = observer.parse()?;
     let duration: Time = duration.parse()?;
-    let reference_handoff = match env::var("MODEL_HANDOFF") {
-        Err(env::VarError::NotPresent) => false,
-        Ok(value) if value == "deadline" => false,
-        Ok(value) if value == "reference" => true,
-        _ => return Err("MODEL_HANDOFF must be deadline or reference".into()),
-    };
+    if env::var_os("MODEL_HANDOFF").is_some_and(|value| value != "deadline") {
+        return Err("only MODEL_HANDOFF=deadline is supported".into());
+    }
     let percent: Time = percent.parse()?;
     let batch: usize = batch.parse()?;
     let blocks: usize = blocks.parse()?;
@@ -223,7 +219,6 @@ fn main() -> Result<()> {
         n,
         observer,
         duration,
-        reference_handoff,
         group_replay: replay_cost / GROUPS as Time,
         access: return_override.unwrap_or(500_000 + geography[observer]),
         link_bytes: SOURCE_BYTES,

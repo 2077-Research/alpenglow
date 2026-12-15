@@ -49,31 +49,30 @@ class TrialTests(unittest.TestCase):
         return dest
 
     def check_handoff(self, role, duration, early):
-        for rule in (None, "reference"):
-            label = f"{role}-{duration}-{rule}"
-            trial = self.trial(label, role=role, blocks=6, slot_ns=duration,
-                               detail=True, handoff=rule)
-            blocks = records(trial / "blocks.csv")
-            child = blocks[4]
-            start = int(child["start_ns"])
-            deadline = start + duration
-            with (trial / "consensus.csv").open() as trace:
-                # First qualifying parent certificate accepted and broadcast by the incoming leader.
-                ready = min(int(ns) for ns, op, h, node, _, kind, _ in csv.reader(trace)
-                            if op == "S" and h == "3" and node == child["leader"] and kind in ("2", "3", "4"))
-            self.assertGreater(ready, start)
-            self.assertEqual(ready < deadline, early)
-            self.assertEqual(int(child["first_shred_ns"]), start + duration // 4)
-            expected = max(ready, deadline) if rule is None else ready + duration
-            self.assertEqual(int(child["seal_ns"]), expected)
-            for index in (0, 1, 2, 3, 5):
-                block = blocks[index]
-                self.assertEqual(int(block["seal_ns"]) - int(block["start_ns"]), duration)
+        label = f"{role}-{duration}"
+        trial = self.trial(label, role=role, blocks=6, slot_ns=duration,
+                           detail=True)
+        blocks = records(trial / "blocks.csv")
+        child = blocks[4]
+        start = int(child["start_ns"])
+        deadline = start + duration
+        with (trial / "consensus.csv").open() as trace:
+            # First qualifying parent certificate accepted and broadcast by the incoming leader.
+            ready = min(int(ns) for ns, op, h, node, _, kind, _ in csv.reader(trace)
+                        if op == "S" and h == "3" and node == child["leader"] and kind in ("2", "3", "4"))
+        self.assertGreater(ready, start)
+        self.assertEqual(ready < deadline, early)
+        self.assertEqual(int(child["first_shred_ns"]), start + duration // 4)
+        expected = max(ready, deadline)
+        self.assertEqual(int(child["seal_ns"]), expected)
+        for index in (0, 1, 2, 3, 5):
+            block = blocks[index]
+            self.assertEqual(int(block["seal_ns"]) - int(block["start_ns"]), duration)
 
     def test_stock_handoff(self):
         self.check_handoff("stock", 400_000_000, early=True)
         self.check_handoff("stock", 20_000_000, early=False)
-        self.trial("invalid-rule", handoff="unknown", error="MODEL_HANDOFF")
+        self.trial("invalid-rule", handoff="reference", error="MODEL_HANDOFF")
 
     def test_offset(self):
         self.trial("unaligned", blocks=5, offset=3, error="four")
