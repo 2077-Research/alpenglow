@@ -15,7 +15,7 @@ use std::{
     env,
     error::Error,
     fs::{self, File},
-    io::{self, BufRead, BufReader, BufWriter, Write},
+    io::{BufRead, BufReader},
     path::Path,
 };
 type Time = i64;
@@ -120,7 +120,7 @@ struct Model {
     slots: Vec<Slot>,
     probes: Vec<Probe>,
     clock: Clock,
-    trace: Option<BufWriter<File>>,
+    trace: trace::EventLog,
 }
 fn is_handoff(slot: usize) -> bool {
     slot > 0 && slot.is_multiple_of(WINDOW)
@@ -230,26 +230,25 @@ fn main() -> Result<()> {
         slots: load_slots(draws, offset, count, n)?,
         probes: vec![],
         clock: Clock::new(tick),
-        trace: None,
+        trace: trace::EventLog::Off,
     };
     if role == Role::Wan {
         model.import_pairs(pairs, batch, replay_cost, detail)?;
     } else {
         model.load_probes(submissions)?;
     }
-    let rows = trace::open(dir)?;
-    if detail {
-        model.trace = Some(trace::file(dir, "consensus.csv")?);
-    }
-    model.propose(0);
-    while let Some((t, e)) = model.clock.next() {
-        model.now = t;
-        model.event(e);
-    }
-    model.write_results(dir, rows)
+    model.run(dir, detail)
 }
 
 impl Model {
+    fn simulate(&mut self) {
+        self.propose(0);
+        while let Some((t, event)) = self.clock.next() {
+            self.now = t;
+            self.event(event);
+        }
+    }
+
     fn transmit(&mut self, h: usize, sender: usize, bytes: Time, copies: usize) -> Transmission {
         let start = self.now.max(self.free[sender]);
         let total = bytes * copies as Time;

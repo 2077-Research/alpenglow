@@ -79,11 +79,6 @@ impl Model {
         self.cert_size(Final) + self.cert_size(Notar)
     }
 
-    pub fn log(&mut self, op: char, h: usize, v: usize, from: usize, k: usize, bytes: Time) {
-        if let Some(out) = &mut self.trace {
-            writeln!(out, "{},{op},{h},{v},{from},{k},{bytes}", self.now).unwrap();
-        }
-    }
     // Keep deliveries to the last proved slot for the consensus trace.
     fn broadcast(&mut self, h: usize, v: usize, msg: Message) {
         let bytes = match msg {
