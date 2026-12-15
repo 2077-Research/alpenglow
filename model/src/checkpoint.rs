@@ -51,6 +51,15 @@ pub(super) fn imports(path: &Path, blocks: usize, n: usize, cost: Time) -> Resul
     Ok(records)
 }
 impl Model {
+    pub(super) fn send_checkpoint(&mut self, h: usize, leader: usize) {
+        let begin = self.reserve(h, leader, self.n as Time * CHECKPOINT_BYTES);
+        for dst in 0..self.n {
+            let at = begin
+                + self.serial(leader, (dst + 1) as Time * CHECKPOINT_BYTES)
+                + self.delay[leader * self.n + dst];
+            self.enqueue(at, Event::new(h, dst, Kind::Checkpoint));
+        }
+    }
     pub(super) fn end_of_batch(&self, h: usize, v: usize) -> Imported {
         self.imported[((h + 1) * self.batch - 1) * self.n + v]
     }
@@ -62,7 +71,7 @@ impl Model {
         r.certified = self.now;
         r.sent = begin;
         if self.site_rate != 0 {
-            self.enqueue(end, Event::new(h, v, 0, Kind::SiteUpload, 0));
+            self.enqueue(end, Event::new(h, v, Kind::SiteUpload));
         } else {
             r.delivered = end + self.geography[v];
         }

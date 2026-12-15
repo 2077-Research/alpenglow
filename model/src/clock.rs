@@ -97,15 +97,15 @@ impl Clock {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Kind::Vote;
+    use crate::Kind::Propose;
     #[test]
     fn ties_and_pages() {
         let mut c = Clock::new(1);
         for (t, id) in [(65536, 4), (2, 1), (2, 2), (65535, 3)] {
-            c.push(t, Event::new(0, id, 0, Vote, 0));
+            c.push(t, Event::new(0, id, Propose));
         }
         assert_eq!(c.next().unwrap().1.to, 1);
-        c.push(2, Event::new(0, 5, 0, Vote, 0));
+        c.push(2, Event::new(0, 5, Propose));
         let result: Vec<_> = std::iter::from_fn(|| c.next())
             .map(|(t, e)| (t, e.to))
             .collect();

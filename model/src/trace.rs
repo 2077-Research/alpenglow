@@ -96,7 +96,7 @@ impl Model {
                     return Err("unfinished upload".into());
                 }
                 out.write_all(&r.delivered.to_le_bytes())?;
-                out.write_all(&node.proof_bytes.to_le_bytes())?;
+                out.write_all(&node.proof_bytes().to_le_bytes())?;
             }
         }
         out.flush()?;

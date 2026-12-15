@@ -33,7 +33,7 @@ impl Model {
 
     pub(super) fn propose(&mut self, h: usize) {
         let at = self.now.max(self.slots[h].ready);
-        self.enqueue(at, Event::new(h, 0, 0, Propose, 0));
+        self.enqueue(at, Event::new(h, 0, Propose));
     }
 
     // Inside a window the seal opens the next slot. At a handoff the
@@ -63,7 +63,7 @@ impl Model {
             self.slots[h].start
         };
         let seal = self.now.max(start + self.duration);
-        self.enqueue(seal, Event::new(h, 0, 0, Release, GROUPS - 1));
+        self.enqueue(seal, Event::new(h, 0, Release((GROUPS - 1) as u8)));
     }
 
     // Only two events can enable a group: its reconstruction or completion
@@ -78,7 +78,7 @@ impl Model {
         } else {
             self.group_replay
         };
-        self.enqueue(self.now + cost, Event::new(h, v, 0, ReplayDone, g));
+        self.enqueue(self.now + cost, Event::new(h, v, ReplayDone(g as u8)));
     }
 
     fn replay_done(&mut self, h: usize, v: usize, g: usize) {
@@ -152,7 +152,7 @@ impl Model {
             let at = begin
                 + self.serial(leader, (i + 1) as Time * SHRED_BYTES)
                 + self.delay[leader * self.n + dst];
-            self.enqueue(at, Event::new(h, dst, leader, Direct, g));
+            self.enqueue(at, Event::new(h, dst, Direct(g as u8)));
         }
     }
     fn send_promise(&mut self, h: usize, leader: usize) {
@@ -167,14 +167,14 @@ impl Model {
             let leader = self.slots[h].leader;
             assert!(self.end_of_batch(h, leader).end <= self.now);
             self.slots[h].seal = self.now;
-            self.broadcast(h, leader, Checkpoint);
+            self.send_checkpoint(h, leader);
             self.sealed(h);
             return;
         }
         for g in 0..GROUPS - 1 {
             self.enqueue(
                 self.now + (g + 1) as Time * self.duration / GROUPS as Time,
-                Event::new(h, 0, 0, Release, g),
+                Event::new(h, 0, Release(g as u8)),
             );
         }
         let leader = self.slots[h].leader;
@@ -183,10 +183,10 @@ impl Model {
         }
     }
     pub fn event(&mut self, e: Event) {
-        let (h, v, g) = (e.h as usize, e.to as usize, e.slice as usize);
+        let (h, v) = (e.h as usize, e.to as usize);
         match e.kind {
             SiteUpload => {
-                let bytes = SOURCE_BYTES + self.slots[h].nodes[v].proof_bytes;
+                let bytes = SOURCE_BYTES + self.slots[h].nodes[v].proof_bytes();
                 self.site_free = self.site_free.max(self.now)
                     + (bytes as u128 * 8_000_000_000).div_ceil(u128::from(self.site_rate)) as Time;
                 self.slots[h].replicas[v].delivered = self.site_free + self.geography[v];
@@ -195,18 +195,20 @@ impl Model {
                 self.slots[h].replicas[v].proposal_received = self.now;
                 self.enqueue(
                     self.now.max(self.end_of_batch(h, v).end),
-                    Event::new(h, v, 0, CheckpointReady, 0),
+                    Event::new(h, v, CheckpointReady),
                 );
             }
             CheckpointReady => self.available(h, v),
             Propose => self.start(h),
-            Release => {
+            Release(group) => {
+                let g = group as usize;
                 self.release(h, g);
                 if g == GROUPS - 1 {
                     self.sealed(h);
                 }
             }
-            Direct => {
+            Direct(group) => {
+                let g = group as usize;
                 let leader = self.slots[h].leader;
                 if v != leader {
                     self.receive_shred(h, v, g);
@@ -225,12 +227,12 @@ impl Model {
                     let at = begin
                         + self.serial(v, position * SHRED_BYTES)
                         + self.delay[v * self.n + dst];
-                    self.enqueue(at, Event::new(h, dst, v, Forward, g));
+                    self.enqueue(at, Event::new(h, dst, Forward(g as u8)));
                 }
             }
-            Forward => self.receive_shred(h, v, g),
-            ReplayDone => self.replay_done(h, v, g),
-            _ => self.consensus(e),
+            Forward(g) => self.receive_shred(h, v, g as usize),
+            ReplayDone(g) => self.replay_done(h, v, g as usize),
+            Receive(from, msg) => self.consensus(h, v, from as usize, msg),
         }
     }
 }
