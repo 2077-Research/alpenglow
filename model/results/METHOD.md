@@ -28,8 +28,4 @@ python3 -B model/site_report.py pack
 python3 -B model/site_report.py
 ```
 
-The full experiment selects `MODEL_HANDOFF=deadline`. To reproduce the earlier timer restart for a single trial or sweep, set `MODEL_HANDOFF=reference` when running the model or `streaming.py run`. The two rules use separate trial caches. [Previous reference-timer results](https://github.com/2077-Research/alpenglow/tree/9370b786a2d85f276148cdae5c69c024b8fa3054/model/results)
-
-The direct C++ comparison selects the reference timer automatically. Run `python3 -B model/parity.py /path/to/paired-stream`. To reproduce the archived full comparison, run `python3 -B model/compare_results.py /path/to/cpp/results/paired --rust-results /path/to/previous/rust/results` with the reference-timer results directory linked above. The current sweep has its own independent checks. [Direct reference check](parity.json) · [Historical archive comparison](comparison.json) · [Deadline-sweep verification](verification.txt)
-
-The direct executable comparison checks the observer’s WAN replay time against an independent reconstruction from the original LAN deliveries. It compares checkpoint readiness against the historical block timestamp and requires all other block fields, client rows and binary paired uploads to agree. The four-node case also checks every consensus, replay and replica trace.
+The simulator always keeps the original handoff deadline. The earlier timer restart and the C++ port checks are archived with their [original commands](https://github.com/2077-Research/alpenglow/blob/c73b169d0db2ae5559a5a5a2ca5238f79af1225d/model/results/METHOD.md) and [previous results](https://github.com/2077-Research/alpenglow/tree/9370b786a2d85f276148cdae5c69c024b8fa3054/model/results). The published deadline sweep has its own [independent verification](verification.txt).

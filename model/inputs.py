@@ -20,10 +20,12 @@ def binary_digest():
     return hashlib.sha256(BINARY.read_bytes()).hexdigest()[:16]
 
 def cache():
-    handoff = os.environ.get("MODEL_HANDOFF", "deadline")
-    if handoff not in ("deadline", "reference"):
-        raise ValueError("MODEL_HANDOFF must be deadline or reference")
-    directory = ROOT / "target/study" / binary_digest() / handoff / ("site-" + os.environ.get("MODEL_SITE_BPS", "0"))
+    if os.environ.get("MODEL_HANDOFF", "deadline") != "deadline":
+        raise ValueError("only MODEL_HANDOFF=deadline is supported")
+    rate = os.environ.get("MODEL_SITE_BPS", "0")
+    if not rate.isascii() or not rate.isdecimal() or int(rate) >= 2**64:
+        raise ValueError("MODEL_SITE_BPS must be a nonnegative integer within u64")
+    directory = ROOT / "target/study" / binary_digest() / f"site-{int(rate)}"
     directory.mkdir(parents=True, exist_ok=True)
     return directory
 

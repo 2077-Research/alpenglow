@@ -57,12 +57,7 @@ impl Model {
     }
 
     fn schedule_seal(&mut self, h: usize) {
-        let start = if self.reference_handoff {
-            self.now
-        } else {
-            self.slots[h].start
-        };
-        let seal = self.now.max(start + self.duration);
+        let seal = self.now.max(self.slots[h].start + self.duration);
         self.enqueue(seal, Event::new(h, 0, Release((GROUPS - 1) as u8)));
     }
 

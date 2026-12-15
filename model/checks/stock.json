@@ -1,31 +1,20 @@
 {
-  "reference_sha256": "478a36b1c536a261d05f7e661d521f4e1aa1954ac96d0d31337bd5cb0cf12969",
+  "baseline_commit": "9ba0e39a86e948ee4d2fe53827f854648a7a73e6",
+  "binary_sha256": "d26bb081e58b49e9c834001989e79bfcbd3407779f8a4e8f5f9577def755bddc",
   "rosters": {
     "smoke-307": {
-      "cpp_seconds": 0.0058,
-      "sha256": {
-        "blocks.csv": "175860d101deef83810a3a5d26697228a048551045259b0dcf2f99d67fb54756",
-        "clients.csv": "0c8e7c0aac384793c553c9ea960b25b28088efbaae40c02ac2ecb8c7f73036fd",
-        "consensus.csv": "efd9091ae1c4b6f7854ff25b79b0d2cf0f1b6dc32a559dc35cad6b1eb80b5ca0",
-        "replicas.csv": "48062ce3cadd9755af6413153ceb76292f1eb87f911a52577214c199c1589950"
-      },
-      "rust_seconds": 0.0064
+      "blocks.csv": "ab0ec72ad1cdc6323dd598e619b4a9c85c6fcdb0ad1fbfa2c50aaf050e279241",
+      "clients.csv": "c26d8c312e630f9786d498d7098deae71cd2e81b8ece63860fb9bb4358b66603",
+      "consensus.csv": "003a6d1cd70d369a654663846853cd798cb9d105aea78d9508bb6f19385fadba",
+      "replicas.csv": "b13a34fcb0e719ac2af49e4f86ed54e30fa56feb1bd0824d4228c21a0112547b"
     },
     "diverse-307": {
-      "cpp_seconds": 0.5982,
-      "sha256": {
-        "blocks.csv": "0d129208099925ba12af7009d2a53372ac96719db2af52b40fc20e69d4a364a5",
-        "clients.csv": "abc86ce8be92785b96b651ec7025889ad1963df18bc4f1ca31b662e07a2499f0"
-      },
-      "rust_seconds": 0.6125
+      "blocks.csv": "cb2355bf5e0419256d1f9ea96522ca65c50318d175085d2eb2b8000d6ecc03db",
+      "clients.csv": "f0788abf17df80a686a4e60905cd4d696d04b66fa2963d9a4ea9d75ce5b2cc23"
     },
     "solana-307": {
-      "cpp_seconds": 0.6363,
-      "sha256": {
-        "blocks.csv": "a5c9a279210bf3cc960c2bcc514c1c859226fa4e22e6b0397661da0788a41ed4",
-        "clients.csv": "482912ac84a72535046aa9a7e5711215c68a84ce8204c0d9d42a022406f971c0"
-      },
-      "rust_seconds": 0.6572
+      "blocks.csv": "1a028ed9f24a2f1255224ae34398e0aa3b3a2a7f04c258dacf0f7d4ec79c0f18",
+      "clients.csv": "40c66898c857c6ef6292223848ddc60ea5c20b0ac3ce83cc0b5ad64764e18029"
     }
   }
 }

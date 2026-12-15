@@ -44,13 +44,11 @@ def archive_csv(path, records):
     path.write_bytes(gzip.compress(buf.getvalue().encode(), mtime=0))
 
 
-def execute(work, inputs, role, pace, pct, batch, count, offset, times, pair_input="-", detail=False, tick_ns=TICK, receipt_return_ns=None, *, binary=BINARY):
+def execute(work, inputs, role, pace, pct, batch, count, offset, times, pair_input="-", detail=False, tick_ns=TICK, *, binary=BINARY):
     base, n, observer, draws = inputs
     dest = work / (role + str(batch))
     dest.mkdir(exist_ok=True)
     command = [binary, role, n, observer, int(pace*MS), pct, batch, count, tick_ns]
-    if receipt_return_ns is not None:
-        command.append(receipt_return_ns)
     command.extend([base/"weights.txt", base/"matrix.bin", draws, offset,
                times, dest, pair_input, int(detail)])
     subprocess.run(list(map(str, command)), check=True)
@@ -91,10 +89,10 @@ def measure(source, checkpoints, batch, load):
 
 
 def run_nodes(work, inputs, pace, pct, index, count, times, load, detail=False,
-              tick_ns=TICK, *, binary=BINARY, receipt_return_ns=None):
+              tick_ns=TICK, *, binary=BINARY):
     def run(role, blocks, batch=1, pairs="-", directory=work):
         return execute(directory, inputs, role, pace, pct, batch, blocks, 4 * index, times,
-                       pairs, detail, tick_ns, receipt_return_ns, binary=binary)
+                       pairs, detail, tick_ns, binary=binary)
 
     single = 1 if load == "idle" else count
     stock = run("stock", single)
