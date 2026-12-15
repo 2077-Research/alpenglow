@@ -18,6 +18,7 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const WINDOW: usize = 4;
 const GROUPS: usize = 4;
 const SHREDS: usize = 64;
+const DATA_SHREDS: u8 = (SHREDS / 2) as u8;
 const SHRED_BYTES: Time = 551;
 const SOURCE_BYTES: Time = 31_744 + 40;
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -99,9 +100,6 @@ struct Probe {
 #[derive(Clone, Default)]
 struct Replica {
     shards: [u8; GROUPS],
-    available: u8,
-    executed: usize,
-    busy: bool,
     decoded: Time,
     first_replay: Time,
     executed_at: Time,
@@ -117,6 +115,7 @@ struct Model {
     link_bytes: Time,
     now: Time,
     next_probe: usize,
+    next_replay: Vec<(usize, usize)>,
     quorum: u64,
     fast_quorum: u64,
     stakes: Vec<u64>,
@@ -250,6 +249,7 @@ fn main() -> Result<()> {
         link_bytes: SOURCE_BYTES,
         now: 0,
         next_probe: 0,
+        next_replay: vec![(0, 0); n],
         quorum: (3 * total).div_ceil(5),
         fast_quorum: (4 * total).div_ceil(5),
         stakes,

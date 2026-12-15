@@ -52,44 +52,57 @@ impl Model {
         self.enqueue(seal, Event::new(h, 0, 0, Release, GROUPS - 1));
     }
 
-    fn replay(&mut self, h: usize, v: usize) {
-        if h >= self.slots.len() {
-            return;
+    // Only two events can enable a group: its reconstruction or completion
+    // of the preceding group. The latter can belong to the previous slot.
+    fn replay(&mut self, h: usize, v: usize, g: usize) {
+        let slot = &mut self.slots[h];
+        if g == 0 {
+            slot.replicas[v].first_replay = self.now;
         }
-        if h > 0 && self.slots[h - 1].replicas[v].executed_at < 0 {
-            return;
-        }
-        let r = &mut self.slots[h].replicas[v];
-        if r.busy || r.executed == GROUPS || r.available & (1 << r.executed) == 0 {
-            return;
-        }
-        r.busy = true;
-        if r.executed == 0 {
-            r.first_replay = self.now;
-        }
-        let cost = if v == self.slots[h].leader {
+        let cost = if v == slot.leader {
             0
         } else {
             self.group_replay
         };
-        self.enqueue(self.now + cost, Event::new(h, v, 0, ReplayDone, 0));
+        self.enqueue(self.now + cost, Event::new(h, v, 0, ReplayDone, g));
     }
+
+    fn replay_done(&mut self, h: usize, v: usize, g: usize) {
+        let next = if g + 1 < GROUPS {
+            (h, g + 1)
+        } else {
+            self.available(h, v);
+            let next = h + 1;
+            if next < self.slots.len() && next % WINDOW == 0 && self.slots[next].leader == v {
+                self.propose(next);
+            }
+            (next, 0)
+        };
+        self.next_replay[v] = next;
+        let (slot, group) = next;
+        if slot < self.slots.len() && self.slots[slot].replicas[v].shards[group] >= DATA_SHREDS {
+            self.replay(slot, v, group);
+        }
+    }
+
     fn receive_shred(&mut self, h: usize, v: usize, g: usize) {
         let count = &mut self.slots[h].replicas[v].shards[g];
         *count += 1;
-        if *count as usize == SHREDS / 2 {
+        if *count == DATA_SHREDS {
             self.receive_group(h, v, g);
         }
     }
 
     fn receive_group(&mut self, h: usize, v: usize, g: usize) {
         let r = &mut self.slots[h].replicas[v];
-        r.available |= 1 << g;
-        if r.available == (1 << GROUPS) - 1 && r.decoded < 0 {
+        if r.shards.iter().all(|&count| count >= DATA_SHREDS) {
             r.decoded = self.now;
         }
-        self.replay(h, v);
+        if self.next_replay[v] == (h, g) {
+            self.replay(h, v, g);
+        }
     }
+
     fn admit(&mut self, h: usize, leader: usize) {
         let travel = self.submission_delay(leader);
         for _ in 0..62 {
@@ -116,6 +129,7 @@ impl Model {
         if g == 0 {
             self.slots[h].first_shred = begin;
         }
+        self.slots[h].replicas[leader].shards[g] = DATA_SHREDS;
         self.receive_group(h, leader, g);
         for i in 0..SHREDS {
             let dst = self.slots[h].relay[g * SHREDS + i] as usize;
@@ -167,7 +181,7 @@ impl Model {
                         continue;
                     }
                     position += 1;
-                    if self.slots[h].replicas[dst].available & (1 << g) != 0 {
+                    if self.slots[h].replicas[dst].shards[g] >= DATA_SHREDS {
                         continue;
                     }
                     let at = begin
@@ -177,22 +191,7 @@ impl Model {
                 }
             }
             Forward => self.receive_shred(h, v, g),
-            ReplayDone => {
-                let r = &mut self.slots[h].replicas[v];
-                r.busy = false;
-                r.executed += 1;
-                if r.executed == GROUPS {
-                    self.available(h, v);
-                    let next = h + 1;
-                    if next < self.slots.len() && next % WINDOW == 0 && self.slots[next].leader == v
-                    {
-                        self.propose(next);
-                    }
-                    self.replay(next, v);
-                } else {
-                    self.replay(h, v);
-                }
-            }
+            ReplayDone => self.replay_done(h, v, g),
             _ => self.consensus(e),
         }
     }
