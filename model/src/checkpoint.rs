@@ -52,11 +52,9 @@ pub(super) fn imports(path: &Path, blocks: usize, n: usize, cost: Time) -> Resul
 }
 impl Model {
     pub(super) fn send_checkpoint(&mut self, h: usize, leader: usize) {
-        let begin = self.reserve(h, leader, self.n as Time * CHECKPOINT_BYTES);
+        let tx = self.transmit(h, leader, CHECKPOINT_BYTES, self.n);
         for dst in 0..self.n {
-            let at = begin
-                + self.serial(leader, (dst + 1) as Time * CHECKPOINT_BYTES)
-                + self.delay[leader * self.n + dst];
+            let at = self.arrival(&tx, dst + 1, dst);
             self.enqueue(at, Event::new(h, dst, Kind::Checkpoint));
         }
     }
@@ -65,15 +63,14 @@ impl Model {
     }
     pub(super) fn upload(&mut self, h: usize, v: usize, proof: Time) {
         let bytes = SOURCE_BYTES + proof;
-        let begin = self.reserve(h, v, bytes);
-        let end = begin + self.serial(v, bytes);
+        let tx = self.transmit(h, v, bytes, 1);
         let r = &mut self.slots[h].replicas[v];
         r.certified = self.now;
-        r.sent = begin;
+        r.sent = tx.start;
         if self.site_rate != 0 {
-            self.enqueue(end, Event::new(h, v, Kind::SiteUpload));
+            self.enqueue(tx.end, Event::new(h, v, Kind::SiteUpload));
         } else {
-            r.delivered = end + self.geography[v];
+            r.delivered = tx.end + self.geography[v];
         }
     }
     pub(super) fn receipt_size(&self, h: usize, v: usize, proof: Time) -> Time {

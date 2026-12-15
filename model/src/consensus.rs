@@ -75,27 +75,12 @@ impl Model {
             }
     }
 
-    #[inline]
-    pub fn serial(&self, v: usize, bytes: Time) -> Time {
-        (bytes * 8_000_000_000 + self.bandwidth[v] - 1) / self.bandwidth[v]
-    }
-    pub fn reserve(&mut self, h: usize, v: usize, bytes: Time) -> Time {
-        let start = self.now.max(self.free[v]);
-        self.free[v] = start + self.serial(v, bytes);
-        let s = &mut self.slots[h];
-        s.peak = s.peak.max(start - self.now);
-        s.bytes += bytes;
-        start
-    }
-    pub fn enqueue(&mut self, t: Time, e: Event) {
-        debug_assert!(t >= self.now);
-        self.clock.push(t, e);
-    }
     pub fn log(&mut self, op: char, h: usize, v: usize, from: usize, k: usize, bytes: Time) {
         if let Some(out) = &mut self.trace {
             writeln!(out, "{},{op},{h},{v},{from},{k},{bytes}", self.now).unwrap();
         }
     }
+    // Keep deliveries to the last proved slot for the consensus trace.
     fn broadcast(&mut self, h: usize, v: usize, msg: Message) {
         let bytes = match msg {
             Vote => 152,
@@ -103,21 +88,19 @@ impl Model {
             Cert(c) => self.cert_size(c),
         };
         self.log('S', h, v, v, msg.trace_id(), bytes);
-        // Charge every destination even when its delivery can no longer affect consensus.
-        let start = self.reserve(h, v, self.n as Time * bytes);
+        let tx = self.transmit(h, v, bytes, self.n);
         for dst in 0..self.n {
-            if (h as i32) < self.proof_tip[dst] {
+            if h + 1 < self.proved_prefix[dst] {
                 continue;
             }
-            let node = &mut self.slots[h].nodes[dst];
+            let node = &self.slots[h].nodes[dst];
             match msg {
                 Vote if node.has(Fast) && node.has(Notar) && node.has(Fallback) => continue,
                 FinalVote if node.has(Final) => continue,
                 Cert(c) if node.has(c) => continue,
                 _ => {}
             }
-            let at =
-                start + self.serial(v, (dst + 1) as Time * bytes) + self.delay[v * self.n + dst];
+            let at = self.arrival(&tx, dst + 1, dst);
             if let Cert(c) = msg {
                 let earliest = &mut self.slots[h].nodes[dst].earliest[c as usize];
                 if *earliest != 0 && *earliest <= at {
@@ -160,7 +143,7 @@ impl Model {
         (h as i32) / (WINDOW as i32) < self.highest[v] / WINDOW as i32
     }
 
-    fn parent(&mut self, h: usize, v: usize) {
+    fn mark_parent_ready(&mut self, h: usize, v: usize) {
         let x = &mut self.slots[h].nodes[v];
         if x.parent_ready {
             return;
@@ -204,16 +187,17 @@ impl Model {
             if v == self.observer {
                 self.slots[j].final_at = self.now;
             }
-            self.parent(j, v);
+            self.mark_parent_ready(j, v);
             self.proved(j, v, proof.witness, proof.bytes);
             proof.bytes += self.link_bytes;
         }
-        while ((self.proof_tip[v] + 1) as usize) < self.slots.len()
-            && self.slots[(self.proof_tip[v] + 1) as usize].nodes[v]
-                .proof
-                .is_some()
+        let prefix = &mut self.proved_prefix[v];
+        while self
+            .slots
+            .get(*prefix)
+            .is_some_and(|s| s.nodes[v].proof.is_some())
         {
-            self.proof_tip[v] += 1;
+            *prefix += 1;
         }
     }
     pub fn available(&mut self, h: usize, v: usize) {
@@ -238,7 +222,7 @@ impl Model {
         }
         *cert = true;
         if matches!(k, Fallback | Notar | Fast) {
-            self.parent(h, v);
+            self.mark_parent_ready(h, v);
         }
         if !self.obsolete(h, v) {
             if k == Notar && self.slots[h].nodes[v].vote == VoteState::Voted {
@@ -252,7 +236,7 @@ impl Model {
         self.try_proof(h, v);
     }
     pub fn consensus(&mut self, h: usize, v: usize, from: usize, msg: Message) {
-        if (h as i32) < self.proof_tip[v] {
+        if h + 1 < self.proved_prefix[v] {
             return;
         }
         self.log('R', h, v, from, msg.trace_id(), 0);
