@@ -57,7 +57,7 @@ impl Model {
         let bytes = SOURCE_BYTES + proof;
         let begin = self.reserve(h, v, bytes);
         let end = begin + self.serial(v, bytes);
-        let r = &mut self.heights[h].replicas[v];
+        let r = &mut self.slots[h].replicas[v];
         r.certified = self.now;
         r.sent = begin;
         if self.site_rate != 0 {
@@ -73,6 +73,6 @@ impl Model {
         let payloads = (h * self.batch..(h + 1) * self.batch)
             .map(|b| SOURCE_BYTES + self.imported[b * self.n + v].proof)
             .sum::<Time>();
-        proof + 192 + payloads
+        proof + CHECKPOINT_BYTES + payloads
     }
 }
