@@ -54,14 +54,20 @@ impl Event {
         }
     }
 }
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum VoteState {
+    #[default]
+    WaitingForBlock,
+    Skipped,
+    Pending,
+    Voted,
+}
+
 #[derive(Clone, Default)]
 struct Node {
     votes: u64,
     finals: u64,
-    decoded: bool,
-    pending: bool,
-    voted: bool,
-    slow: bool,
+    vote: VoteState,
     parent_ready: bool,
     certs: [bool; 4],
     earliest: [Time; 4],
@@ -111,7 +117,8 @@ struct Model {
     link_bytes: Time,
     now: Time,
     next_probe: usize,
-    total: u64,
+    quorum: u64,
+    fast_quorum: u64,
     stakes: Vec<u64>,
     bandwidth: Vec<Time>,
     delay: Vec<Time>,
@@ -122,7 +129,7 @@ struct Model {
     slots: Vec<Slot>,
     probes: Vec<Probe>,
     clock: Clock,
-    wire: [Time; 6],
+    bitmap_bytes: Time,
     trace: Option<BufWriter<File>>,
 }
 fn file(dir: &Path, name: &str) -> io::Result<BufWriter<File>> {
@@ -243,7 +250,8 @@ fn main() -> Result<()> {
         link_bytes: SOURCE_BYTES,
         now: 0,
         next_probe: 0,
-        total,
+        quorum: (3 * total).div_ceil(5),
+        fast_quorum: (4 * total).div_ceil(5),
         stakes,
         bandwidth,
         delay,
@@ -254,17 +262,7 @@ fn main() -> Result<()> {
         slots: Vec::with_capacity(count),
         probes: vec![],
         clock: Clock::new(tick),
-        wire: {
-            let bitmap = 8 * n.div_ceil(64) as Time;
-            [
-                152,
-                120,
-                170 + bitmap,
-                168 + bitmap,
-                168 + bitmap,
-                136 + bitmap,
-            ]
-        },
+        bitmap_bytes: 8 * n.div_ceil(64) as Time,
         trace: None,
     };
     let mut lines = BufReader::new(File::open(&a[11])?).lines().skip(offset);
