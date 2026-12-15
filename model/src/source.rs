@@ -4,10 +4,14 @@
 //! Four streaming erasure-coded groups per block, with serial follower replay.
 use super::*;
 use Kind::*;
+
+const SENDS_PER_GROUP: usize = 62;
+
 impl Model {
     pub(super) fn client_link(&self, v: usize) -> Time {
         500_000 + self.committee.geography[v]
     }
+
     pub fn proved(&mut self, h: usize, v: usize, witness: usize, proof: Time) {
         self.log('P', h, v, witness, 0, proof);
         if v != self.observer {
@@ -36,15 +40,14 @@ impl Model {
         }
     }
 
-    pub(super) fn parent_ready(&mut self, h: usize) {
-        // Evidence can arrive before the incoming leader starts production.
-        if self.slots[h].start >= 0 {
-            self.schedule_seal(h);
+    // Called when production starts and when matching parent evidence arrives.
+    // Only the later event can open the final group at a handoff.
+    pub(super) fn schedule_seal(&mut self, h: usize) {
+        let slot = &self.slots[h];
+        if slot.start < 0 || (is_handoff(h) && !self.slots[h - 1].nodes[slot.leader].parent_ready) {
+            return;
         }
-    }
-
-    fn schedule_seal(&mut self, h: usize) {
-        let seal = self.now.max(self.slots[h].start + self.duration);
+        let seal = self.now.max(slot.start + self.duration);
         self.enqueue(seal, Event::new(h, 0, Release((GROUPS - 1) as u8)));
     }
 
@@ -102,20 +105,23 @@ impl Model {
 
     fn admit(&mut self, h: usize, leader: usize) {
         let travel = self.submission_delay(leader);
-        for _ in 0..62 {
-            let Some(p) = self.probes.get_mut(self.next_probe) else {
-                break;
-            };
-            if p.client_start + travel > self.now {
+        for p in self.probes[self.next_probe..]
+            .iter_mut()
+            .take(SENDS_PER_GROUP)
+        {
+            let arrival = p.client_start + travel;
+            if arrival > self.now {
                 break;
             }
             p.slot = h;
-            p.at_leader = p.client_start + travel;
+            p.at_leader = arrival;
             p.admitted = self.now;
             self.next_probe += 1;
         }
     }
-    fn release(&mut self, h: usize, g: usize) {
+
+    fn release(&mut self, h: usize, group: u8) {
+        let g = group as usize;
         let leader = self.slots[h].leader;
         self.admit(h, leader);
         if g == GROUPS - 1 {
@@ -131,9 +137,13 @@ impl Model {
         for i in 0..SHREDS {
             let dst = self.slots[h].relay[g * SHREDS + i] as usize;
             let at = self.arrival(&tx, i + 1, dst);
-            self.enqueue(at, Event::new(h, dst, Direct(g as u8)));
+            self.enqueue(at, Event::new(h, dst, Direct(group)));
+        }
+        if g == GROUPS - 1 {
+            self.sealed(h);
         }
     }
+
     fn send_promise(&mut self, h: usize, leader: usize) {
         let bytes = 136 + SOURCE_BYTES;
         let tx = self.transmit(h, leader, bytes, 1);
@@ -148,43 +158,37 @@ impl Model {
                 Event::new(h, 0, Release(g as u8)),
             );
         }
+        self.schedule_seal(h);
+    }
+
+    fn forward(&mut self, h: usize, v: usize, group: u8) {
+        let g = group as usize;
         let leader = self.slots[h].leader;
-        if !is_handoff(h) || self.slots[h - 1].nodes[leader].parent_ready {
-            self.schedule_seal(h);
+        if v != leader {
+            self.receive_shred(h, v, g);
+        }
+        let destinations = self.n - if v == leader { 1 } else { 2 };
+        let tx = self.transmit(h, v, SHRED_BYTES, destinations);
+        let mut position = 0;
+        for dst in 0..self.n {
+            if dst == v || dst == leader {
+                continue;
+            }
+            position += 1;
+            if self.slots[h].replicas[dst].shards[g] >= DATA_SHREDS {
+                continue;
+            }
+            let at = self.arrival(&tx, position, dst);
+            self.enqueue(at, Event::new(h, dst, Forward(group)));
         }
     }
+
     pub fn event(&mut self, e: Event) {
         let (h, v) = (e.h as usize, e.to as usize);
         match e.kind {
             Propose => self.start(h),
-            Release(group) => {
-                let g = group as usize;
-                self.release(h, g);
-                if g == GROUPS - 1 {
-                    self.sealed(h);
-                }
-            }
-            Direct(group) => {
-                let g = group as usize;
-                let leader = self.slots[h].leader;
-                if v != leader {
-                    self.receive_shred(h, v, g);
-                }
-                let destinations = self.n - if v == leader { 1 } else { 2 };
-                let tx = self.transmit(h, v, SHRED_BYTES, destinations);
-                let mut position = 0;
-                for dst in 0..self.n {
-                    if dst == v || dst == leader {
-                        continue;
-                    }
-                    position += 1;
-                    if self.slots[h].replicas[dst].shards[g] >= DATA_SHREDS {
-                        continue;
-                    }
-                    let at = self.arrival(&tx, position, dst);
-                    self.enqueue(at, Event::new(h, dst, Forward(g as u8)));
-                }
-            }
+            Release(group) => self.release(h, group),
+            Direct(group) => self.forward(h, v, group),
             Forward(g) => self.receive_shred(h, v, g as usize),
             ReplayDone(g) => self.replay_done(h, v, g as usize),
             Receive(from, msg) => self.consensus(h, v, from as usize, msg),
