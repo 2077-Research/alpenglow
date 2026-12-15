@@ -64,12 +64,16 @@ impl Node {
 
 impl Model {
     fn cert_size(&self, c: Certificate) -> Time {
-        self.bitmap_bytes
+        self.committee.bitmap_bytes
             + match c {
                 Fallback => 170,
                 Notar | Fast => 168,
                 Final => 136,
             }
+    }
+
+    fn slow_proof_size(&self) -> Time {
+        self.cert_size(Final) + self.cert_size(Notar)
     }
 
     pub fn log(&mut self, op: char, h: usize, v: usize, from: usize, k: usize, bytes: Time) {
@@ -167,7 +171,7 @@ impl Model {
         } else if x.has(Final) && x.has(Notar) {
             Proof {
                 witness: h,
-                bytes: self.cert_size(Final) + self.cert_size(Notar),
+                bytes: self.slow_proof_size(),
             }
         } else if let Some(mut child) = self.slots.get(h + 1).and_then(|s| s.nodes[v].proof) {
             child.bytes += self.link_bytes;
@@ -199,7 +203,6 @@ impl Model {
     }
     pub fn available(&mut self, h: usize, v: usize) {
         let slot = &mut self.slots[h];
-        slot.replicas[v].executed_at = self.now;
         let eligible = h as i32 > self.highest[v];
         slot.nodes[v].vote = if eligible {
             VoteState::Pending
@@ -237,18 +240,18 @@ impl Model {
             return;
         }
         self.log('R', h, v, from, msg.trace_id(), 0);
-        let weight = self.stakes[from];
+        let weight = self.committee.stakes[from];
         match msg {
             Vote => {
                 let node = &mut self.slots[h].nodes[v];
                 let before = node.votes;
                 node.votes += weight;
                 let after = node.votes;
-                if before < self.quorum && after >= self.quorum {
+                if before < self.committee.quorum && after >= self.committee.quorum {
                     self.accept(h, v, Fallback);
                     self.accept(h, v, Notar);
                 }
-                if before < self.fast_quorum && after >= self.fast_quorum {
+                if before < self.committee.fast_quorum && after >= self.committee.fast_quorum {
                     self.accept(h, v, Fast);
                 }
             }
@@ -256,7 +259,7 @@ impl Model {
                 let node = &mut self.slots[h].nodes[v];
                 let before = node.finals;
                 node.finals += weight;
-                if before < self.quorum && node.finals >= self.quorum {
+                if before < self.committee.quorum && node.finals >= self.committee.quorum {
                     self.accept(h, v, Final);
                 }
             }

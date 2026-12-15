@@ -3,6 +3,7 @@
 
 //! Multi-slot Alpenglow event simulation.
 mod clock;
+mod committee;
 mod consensus;
 mod source;
 mod trace;
@@ -96,85 +97,57 @@ struct Model {
     now: Time,
     next_probe: usize,
     next_replay: Vec<(usize, usize)>,
-    quorum: u64,
-    fast_quorum: u64,
-    stakes: Vec<u64>,
-    bandwidth: Vec<u64>,
-    delay: Vec<Time>,
-    geography: Vec<Time>,
+    committee: committee::Committee,
     free: Vec<Time>,
     proved_prefix: Vec<usize>,
     highest: Vec<i32>,
     slots: Vec<Slot>,
     probes: Vec<Probe>,
     clock: Clock,
-    bitmap_bytes: Time,
     trace: Option<BufWriter<File>>,
 }
 fn is_handoff(slot: usize) -> bool {
     slot > 0 && slot.is_multiple_of(WINDOW)
 }
 
-fn routes(path: &Path) -> Result<Vec<Time>> {
-    let raw = fs::read(path)?;
-    let (routes, tail) = raw.as_chunks::<4>();
-    if !tail.is_empty() {
-        return Err("truncated route matrix".into());
-    }
-    Ok(routes
-        .iter()
-        .map(|&bytes| Time::from(u32::from_le_bytes(bytes)) * 1000)
-        .collect())
-}
 fn main() -> Result<()> {
     const USAGE: &str = "usage: alpenglow-model ROLE N OBSERVER SLOT_NS REPLAY_PCT BATCH BLOCKS TICK_NS [RECEIPT_RETURN_NS] WEIGHTS MATRIX DRAWS OFFSET SUBMISSIONS OUTPUT PAIRS DETAIL";
-    let args: Vec<_> = env::args().skip(1).collect();
-    let [
-        role,
-        n,
-        observer,
-        duration,
-        percent,
-        batch,
-        blocks,
-        tick,
-        receipt @ ..,
-        weights,
-        matrix,
-        draws,
-        offset,
-        submissions,
-        dir,
-        _pairs,
-        detail,
-    ] = args.as_slice()
-    else {
+    let argv: Vec<_> = env::args().skip(1).collect();
+    if !matches!(argv.len(), 16 | 17) {
         return Err(USAGE.into());
-    };
-    let return_override = match receipt {
-        [] => None,
-        [ns] => Some(ns.parse::<Time>()?),
-        _ => return Err(USAGE.into()),
-    };
-    if return_override.is_some_and(|ns| ns < 0) {
-        return Err("receipt return time must be nonnegative".into());
     }
-    if role != "stock" {
+    let mut args = argv.iter().map(String::as_str);
+    let mut next = || args.next().ok_or(USAGE);
+    if next()? != "stock" {
         return Err("baseline-alpenglow supports the stock role".into());
     }
-    let n: usize = n.parse()?;
-    let observer: usize = observer.parse()?;
-    let duration: Time = duration.parse()?;
+    let n: usize = next()?.parse()?;
+    let observer: usize = next()?.parse()?;
+    let duration: Time = next()?.parse()?;
+    let percent: Time = next()?.parse()?;
+    let batch: usize = next()?.parse()?;
+    let blocks: usize = next()?.parse()?;
+    let tick: Time = next()?.parse()?;
+    let return_override = if argv.len() == 17 {
+        Some(next()?.parse::<Time>()?)
+    } else {
+        None
+    };
+    let weights = Path::new(next()?);
+    let matrix = Path::new(next()?);
+    let draws = Path::new(next()?);
+    let offset: usize = next()?.parse()?;
+    let submissions = Path::new(next()?);
+    let dir = Path::new(next()?);
+    let _pairs = Path::new(next()?);
+    let detail = next()?.parse::<u8>()? != 0;
+
     if env::var_os("MODEL_HANDOFF").is_some_and(|value| value != "deadline") {
         return Err("only MODEL_HANDOFF=deadline is supported".into());
     }
-    let percent: Time = percent.parse()?;
-    let batch: usize = batch.parse()?;
-    let blocks: usize = blocks.parse()?;
-    let tick: Time = tick.parse()?;
-    let offset: usize = offset.parse()?;
-    let dir = Path::new(dir);
-    let detail = detail.parse::<u8>()? != 0;
+    if return_override.is_some_and(|ns| ns < 0) {
+        return Err("receipt return time must be nonnegative".into());
+    }
     if !(2..=65535).contains(&n)
         || observer >= n
         || batch == 0
@@ -191,37 +164,11 @@ fn main() -> Result<()> {
         .checked_mul(percent)
         .ok_or("replay duration exceeds the model clock")?
         / 100;
-    let stakes: Vec<u64> = fs::read_to_string(weights)?
-        .split_whitespace()
-        .map(str::parse)
-        .collect::<std::result::Result<_, _>>()?;
-    let total = stakes
-        .iter()
-        .try_fold(0_u64, |sum, &weight| sum.checked_add(weight))
-        .ok_or("total stake exceeds u64")?;
-    let matrix = Path::new(matrix);
-    let delay = routes(matrix)?;
-    let geography = routes(&matrix.with_file_name("client.bin"))?;
-    if stakes.len() != n
-        || stakes.contains(&0)
-        || total >= u64::MAX / 5
-        || delay.len() != n * n
-        || geography.len() != n
-    {
-        return Err("roster, route or stake mismatch".into());
-    }
-    let bandwidth = stakes
-        .iter()
-        .map(|&w| {
-            let rate = (10_000_000_000u128 * n as u128 * w as u128 + u128::from(total) / 2)
-                / u128::from(total);
-            (rate as u64).max(1_000_000_000)
-        })
-        .collect();
     let count = blocks;
     if count > 1 && !offset.is_multiple_of(WINDOW) {
         return Err("multi-slot draw offset must be a multiple of four".into());
     }
+    let committee = committee::load(n, weights, matrix)?;
     let mut model = Model {
         n,
         observer,
@@ -232,23 +179,16 @@ fn main() -> Result<()> {
         now: 0,
         next_probe: 0,
         next_replay: vec![(0, 0); n],
-        quorum: (3 * total).div_ceil(5),
-        fast_quorum: (4 * total).div_ceil(5),
-        stakes,
-        bandwidth,
-        delay,
-        geography,
+        committee,
         free: vec![0; n],
         proved_prefix: vec![0; n],
         highest: vec![-1; n],
-        slots: Vec::with_capacity(count),
+        slots: load_slots(draws, offset, count, n)?,
         probes: vec![],
         clock: Clock::new(tick),
-        bitmap_bytes: 8 * n.div_ceil(64) as Time,
         trace: None,
     };
-    model.load_slots(Path::new(draws), offset, count)?;
-    model.load_probes(Path::new(submissions))?;
+    model.load_probes(submissions)?;
     let rows = trace::open(dir)?;
     if detail {
         model.trace = Some(trace::file(dir, "consensus.csv")?);
@@ -265,8 +205,8 @@ impl Model {
     fn transmit(&mut self, h: usize, sender: usize, bytes: Time, copies: usize) -> Transmission {
         let start = self.now.max(self.free[sender]);
         let total = bytes * copies as Time;
-        let duration =
-            (total as u128 * BITS_NS_PER_BYTE as u128).div_ceil(self.bandwidth[sender] as u128);
+        let duration = (total as u128 * BITS_NS_PER_BYTE as u128)
+            .div_ceil(self.committee.bandwidth[sender] as u128);
         let end = start + duration as Time;
         self.free[sender] = end;
         let slot = &mut self.slots[h];
@@ -286,58 +226,13 @@ impl Model {
     #[inline]
     fn arrival(&self, tx: &Transmission, position: usize, dst: usize) -> Time {
         let ns = tx.bytes as u64 * position as u64 * BITS_NS_PER_BYTE;
-        let elapsed = ns.div_ceil(self.bandwidth[tx.sender]);
-        tx.start + elapsed as Time + self.delay[tx.sender * self.n + dst]
+        let elapsed = ns.div_ceil(self.committee.bandwidth[tx.sender]);
+        tx.start + elapsed as Time + self.committee.delay[tx.sender * self.n + dst]
     }
 
     fn enqueue(&mut self, t: Time, e: Event) {
         debug_assert!(t >= self.now);
         self.clock.push(t, e);
-    }
-
-    fn load_slots(&mut self, path: &Path, offset: usize, count: usize) -> Result<()> {
-        let n = self.n;
-        let mut lines = BufReader::new(File::open(path)?).lines().skip(offset);
-        for _h in 0..count {
-            let line = lines.next().ok_or("draw file too short")??;
-            let mut fields = line.split_whitespace();
-            let leader: usize = fields.next().ok_or("missing leader")?.parse()?;
-            let relay: Vec<u16> = fields
-                .take(SHREDS * GROUPS)
-                .map(str::parse)
-                .collect::<std::result::Result<_, _>>()?;
-            if leader >= n
-                || relay.len() != SHREDS * GROUPS
-                || relay.iter().any(|&v| v as usize >= n)
-            {
-                return Err("invalid relay draw".into());
-            }
-            self.slots.push(Slot {
-                leader,
-                relay,
-                ready: 0,
-                start: -1,
-                final_at: -1,
-                received: -1,
-                bytes: 0,
-                peak: 0,
-                nodes: vec![Node::default(); n],
-                replicas: vec![
-                    Replica {
-                        decoded: -1,
-                        first_replay: -1,
-                        executed_at: -1,
-                        first_vote: -1,
-                        ..Replica::default()
-                    };
-                    n
-                ],
-                seal: -1,
-                first_shred: -1,
-                promise: -1,
-            });
-        }
-        Ok(())
     }
 
     fn load_probes(&mut self, path: &Path) -> Result<()> {
@@ -363,4 +258,46 @@ impl Model {
         }
         Ok(())
     }
+}
+
+fn load_slots(path: &Path, offset: usize, count: usize, n: usize) -> Result<Vec<Slot>> {
+    let mut slots = Vec::with_capacity(count);
+    let mut lines = BufReader::new(File::open(path)?).lines().skip(offset);
+    for _ in 0..count {
+        let line = lines.next().ok_or("draw file too short")??;
+        let mut fields = line.split_whitespace();
+        let leader: usize = fields.next().ok_or("missing leader")?.parse()?;
+        let relay: Vec<u16> = fields
+            .take(SHREDS * GROUPS)
+            .map(str::parse)
+            .collect::<std::result::Result<_, _>>()?;
+        if leader >= n || relay.len() != SHREDS * GROUPS || relay.iter().any(|&v| v as usize >= n) {
+            return Err("invalid relay draw".into());
+        }
+        slots.push(Slot {
+            leader,
+            relay,
+            ready: 0,
+            start: -1,
+            final_at: -1,
+            received: -1,
+            bytes: 0,
+            peak: 0,
+            nodes: vec![Node::default(); n],
+            replicas: vec![
+                Replica {
+                    decoded: -1,
+                    first_replay: -1,
+                    executed_at: -1,
+                    first_vote: -1,
+                    ..Replica::default()
+                };
+                n
+            ],
+            seal: -1,
+            first_shred: -1,
+            promise: -1,
+        });
+    }
+    Ok(slots)
 }

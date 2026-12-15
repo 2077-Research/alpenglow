@@ -6,7 +6,7 @@ use super::*;
 use Kind::*;
 impl Model {
     pub(super) fn client_link(&self, v: usize) -> Time {
-        500_000 + self.geography[v]
+        500_000 + self.committee.geography[v]
     }
     pub fn proved(&mut self, h: usize, v: usize, witness: usize, proof: Time) {
         self.log('P', h, v, witness, 0, proof);
@@ -67,6 +67,7 @@ impl Model {
         let next = if g + 1 < GROUPS {
             (h, g + 1)
         } else {
+            self.slots[h].replicas[v].executed_at = self.now;
             self.available(h, v);
             let next = h + 1;
             if next < self.slots.len() && is_handoff(next) && self.slots[next].leader == v {
