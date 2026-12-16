@@ -69,5 +69,5 @@ def main():
             assert abs(n*1e9/ns-float(row["blocks_s"]))<=.000051
             if common_ns: assert abs(common*1e9/common_ns-float(row["common_blocks_s"]))<=.000051
             else: assert row["common_blocks_s"]==""
-    print(f"{cases} trial groups, {len(published)} rows, {sum(len(a) for a,b in samples.values()):,} tagged observations; quantiles, both rate windows and both independent trial digests agree.")
+    print(f"{cases} trial groups, {len(published)} rows, {sum(len(a) for a,b in samples.values()):,} tagged observations. Quantiles, both rate windows and trial digests agree.")
 if __name__=="__main__": main()

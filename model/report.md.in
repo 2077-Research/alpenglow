@@ -1,20 +1,20 @@
 # Alpenglow and Collision event-model results
 
-Stock and Collision LAN retain the original slot deadline at a leader handoff. The last shred group is released once both the deadline and matching parent evidence are present. Every source block carries 248 synthetic sends. Soft and hard latency include modeled delivery to the subscriber. [Earlier results with the timer restart](https://github.com/2077-Research/alpenglow/tree/9370b786a2d85f276148cdae5c69c024b8fa3054/model/results)
+**Baseline** is the single-committee extension of [Quentin Kniep’s latency simulator](../STOCK.md). Upstream times one slot. All continuous results use the added schedule, replay and client delivery model. Collision uses two committees, each as large as the baseline. The two modes share one LAN stream during continuous production.
 
 The tables show pooled client p50 in milliseconds and unique hard-finalized application blocks/s during each mode’s middle half of production. Each setting uses three seeded rosters, 512 source blocks per seed and 25% replay. A dagger marks a growing outstanding count in at least two seeds. A delivery rate can exceed the production rate for a finite window when previously produced blocks receive their proofs. The summary also gives rates for an identical post-start wall-clock interval where one exists. [Shared 10 Gbit/s site control](site.csv)
 
-The observer’s client return leg is 0.5 ms on the LAN. For stock and WAN it is 1.000 ms on the equal-stake map and 3.192 ms on the Solana-weighted map. Stock soft is a modeled signed leader response. Collision soft is the LAN quorum response. Both return application data to the same subscribing client. During sustained production both Collision modes share the same LAN soft receipts. Stock hard and Collision hard require a hash-bound quorum proof. Each LAN replica pushes its complete certified block to its WAN partner, which begins replay once the block and parent state are available. [Method](METHOD.md)
+The observer’s client return leg is 0.5 ms on the LAN. For the baseline and WAN it is 1.000 ms on the equal-stake map and 3.192 ms on the Solana-weighted map. Baseline soft is a modeled signed leader response. Collision soft is the LAN quorum response. Both return application data to the same subscribing client. During sustained production both Collision modes share the same LAN soft receipts. Baseline hard and Collision hard require a modeled quorum proof. Each LAN replica pushes its complete certified block to its WAN partner, which begins replay once the block and parent state are available. [Method](METHOD.md)
 
 ## 504 equal-stake validators per tier
 
-| Slot ms | Stock soft ms | Collision soft ms | Stock hard ms | One-block hard ms | Eight-block hard ms | Stock blocks/s | One-block blocks/s | Eight-block blocks/s |
+| Slot ms | Baseline soft ms | Collision soft ms | Baseline hard ms | One-block hard ms | Eight-block hard ms | Baseline blocks/s | One-block blocks/s | Eight-block blocks/s |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
 {diverse}
 
 ## 638 Solana-weighted validators per tier
 
-| Slot ms | Stock soft ms | Collision soft ms | Stock hard ms | One-block hard ms | Eight-block hard ms | Stock blocks/s | One-block blocks/s | Eight-block blocks/s |
+| Slot ms | Baseline soft ms | Collision soft ms | Baseline hard ms | One-block hard ms | Eight-block hard ms | Baseline blocks/s | One-block blocks/s | Eight-block blocks/s |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
 {solana}
 
@@ -22,7 +22,7 @@ The observer’s client return leg is 0.5 ms on the LAN. For stock and WAN it is
 
 A client submits to an idle system. Production time and replay CPU are both zero. The eight-block checkpoint covers the tagged send in its first block. These p50 milliseconds still include network service and proof delivery. Each cell uses 48 observations.
 
-| Map | Stock soft | Stock hard | One-block soft | One-block hard | Eight-block soft | Eight-block hard |
+| Map | Baseline soft | Baseline hard | One-block soft | One-block hard | Eight-block soft | Eight-block hard |
 |---|---:|---:|---:|---:|---:|---:|
 {idle}
 
@@ -44,7 +44,7 @@ The entries are continuous client hard p50 milliseconds for the eight-block chec
 
 ### Event clock check
 
-At a 0.5 ms slot, rounding delivery to coarse ticks changed both the order of queued events and which tagged sends fell inside the sampling window. This control fixes the 504-validator map, seed 307, 128 source blocks, 25% replay and an eight-block checkpoint.
+At a 0.5 ms slot, this control rounds event queue deadlines to coarser ticks. The per-validator calculations inside each matrix retain nanosecond precision. We fix the 504-validator map, seed 307, 128 source blocks, 25% replay and an eight-block checkpoint.
 
 | Event resolution | Client samples | Hard p50 ms |
 |---|---:|---:|

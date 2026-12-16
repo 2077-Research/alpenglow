@@ -19,7 +19,7 @@ BACKGROUND = "#0a0a0a"
 FOREGROUND = "#fafafa"
 
 SERIES = {
-    "stock": ("Stock Alpenglow", "#b4b4b4", "o", "-"),
+    "stock": ("Alpenglow baseline", "#b4b4b4", "o", "-"),
     "one": ("Collision, 1 block", FOREGROUND, "^", "--"),
     "eight": ("Collision, 8 blocks", "#0cdee9", "D", "-"),
 }
@@ -70,7 +70,7 @@ def plot(rows):
                 ax.set_yscale("log")
                 ax.yaxis.set_minor_locator(NullLocator())
             else:
-                ax.set_ylim(bottom=0)
+                ax.set_ylim(bottom=-5)
             ax.set_yticks(ticks)
             ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
             ax.set_xticks(range(len(PACES)), [f"{slot:g}" for slot in PACES])

@@ -232,7 +232,7 @@ def render(rows):
 
         stock, one, eight = (data[name, 20, 25, LONG, m] for m in MODES)
         short = data[name, 20, 25, HEIGHTS, "one"]
-        analysis.append(f"""{label} at 20 ms, the eight-block checkpoint delivered {eight["blocks_s"]/stock["blocks_s"]:.2f}× the stock hard-finalized block rate during the measurement window. Median client hard latency was {stock["hard_p50_ms"]:.1f} ms for stock and {eight["hard_p50_ms"]:.1f} ms for the eight-block checkpoint. The change in outstanding blocks across individual seed windows was {change_range(eight)}.
+        analysis.append(f"""{label} at 20 ms, the eight-block checkpoint delivered {eight["blocks_s"]/stock["blocks_s"]:.2f}× the baseline hard-finalized block rate during the measurement window. Median client hard latency was {stock["hard_p50_ms"]:.1f} ms for the baseline and {eight["hard_p50_ms"]:.1f} ms for the eight-block checkpoint. The change in outstanding blocks across individual seed windows was {change_range(eight)}.
 
 {label} at 20 ms, the LAN produced {one["production_s"]:.1f} blocks/s. One-block checkpoints finalized {one["blocks_s"]:.1f} blocks/s during that window, versus {eight["blocks_s"]:.1f} with eight-block checkpoints. The change in outstanding blocks with one-block checkpoints was {change_range(one)}. Its client hard p50 was {short["hard_p50_ms"]:,.1f} ms in the 128-block run and {one["hard_p50_ms"]:,.1f} ms over 512 blocks.""")
 

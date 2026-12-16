@@ -1,22 +1,14 @@
 {
-  "run_date_utc": "2026-12-07",
+  "run_date_utc": "2026-12-16",
   "upstream_alpenglow": "b3328bde927a546e67ac3d6b7f7ab6f3688459de",
-  "cpp_model": "b6260666c4a2977a91a38b5d3ffe81853a9ab95c",
-  "baseline_branch_commit": "110c7c272de653af34784f41748c3dfd571bd088",
-  "collision_model_source_commit": "39c010d616e2259520006c4839cbbbf43776aaec",
-  "cpp_oracle_sha256": "478a36b1c536a261d05f7e661d521f4e1aa1954ac96d0d31337bd5cb0cf12969",
-  "rust_executable_sha256": "ae6a0070ad9d7beaf3ccdd7ccacff2ca621996930acc5c13689b545f4a7f4fa8",
-  "rust_sources_sha256": {
-    "model/src/checkpoint.rs": "08a9e37d5e0a60da52db72b7223e8d86268a94646a480366f553cfe5028530f9",
-    "model/src/clock.rs": "737324927c91a596999cd5341886a509df892b50ce6cb6e1390f06a38f9c0ec0",
-    "model/src/consensus.rs": "f1a10034673ba62439259bf5b9da31d64574cf98b340e5234f9c9882999dbabc",
-    "model/src/main.rs": "1f9b13a68f1dc55a19446b9c22c243d39ece9f6fc6875cb6e16f0983cdbec0d5",
-    "model/src/source.rs": "bd3c6eb62eba6e34e4f62cb2f69a89fd95dcfb776e8b8005fa810883c69f931d"
-  },
+  "one_slot_fixture_adapter": "51d1ca359421332591e17bed56a1cbbe0f26b753",
+  "baseline_branch_at_run": "765b806f73b4a949d241ae47b2c669f923a56e67",
+  "collision_model_source_commit": "00cb2234554c017d122d55d7e7ebc9f3f3a59c45",
+  "rust_executable_sha256": "4e11ab584a4e3f1899f1a4c1609ec5e97c1f631528d748135790b6536a5dad43",
   "input_manifest_sha256": "bae7ae3ddfb0620d1153950a168ea790ad97e6170fddfde18061ba695739bde4",
   "machine": {
     "os": "Ubuntu 24.04.5 LTS",
-    "kernel": "7.0.0-43-generic",
+    "kernel": "7.0.0-44-generic",
     "architecture": "x86_64",
     "cpu": "Intel Core i9-13900H",
     "physical_cores": 14,
@@ -25,7 +17,20 @@
   },
   "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
   "python": "3.12.3",
-  "release_build": "cargo build --release --locked --offline --manifest-path model/Cargo.toml",
+  "release_build": "cargo build --release --locked --offline --features cli,simulations --bin simulations -j 6",
+  "post_lint_check": {
+    "source": "5c34c99229ca4d70518c286d02e1d8c1709abbde",
+    "binary_sha256": "d3b8e58009a87f3fad23e200282035ed5fbeec779ae8b631e3b7b8abdc298d9c",
+    "identical_trials": [
+      "smoke",
+      "diverse-20.0-25-307-stream-512-16",
+      "solana-20.0-25-307-stream-512-16"
+    ]
+  },
+  "isolation_replica_sha256": {
+    "diverse": "d3a7032f162eaf46f7dfaa6bebb09d3d48007f507feef5757f1927a39fcea9c1",
+    "solana": "a0d3e8c2fe7c3fe551aa134be64edc638b61f77f72c0070a938febfa8e081e94"
+  },
   "map_validator_counts": {
     "diverse": 504,
     "solana": 638
@@ -50,7 +55,6 @@
     "one",
     "eight"
   ],
-  "application_sends_per_block": 248,
   "headline": {
     "heights": 512,
     "replay_pct": 25,
@@ -69,18 +73,6 @@
     ],
     "isolated_placements_per_seed": 16
   },
-  "time_resolution_ns": 1,
-  "simulation_commands": [
-    "env WORKERS=12 nice -n 10 bash model/reproduce.sh",
-    "env MODEL_HANDOFF=deadline MODEL_SITE_BPS=0 nice -n 15 python3 -B model/streaming.py run --workers 2 --heights 512 --replay 25 --loads stream --paces 20"
-  ],
-  "verification_commands": [
-    "python3 -B model/check_trials.py",
-    "python3 -B model/check_stock.py",
-    "python3 -B model/check_clock.py",
-    "python3 -B model/repeat_trial.py",
-    "python3 -B model/check_results.py"
-  ],
   "observer_return_ns": {
     "lan": 500000,
     "stock_and_wan": {
@@ -88,11 +80,50 @@
       "solana": 3192000
     }
   },
-  "model_harness_commit": "fe431d593142ab439a11862969ce2c42bf645f15",
-  "source_handoff": "deadline",
-  "reference_timer_results_commit": "9370b786a2d85f276148cdae5c69c024b8fa3054",
-  "reference_control_commands": [
-    "python3 -B model/parity.py /path/to/paired-stream --output model/results/parity.json",
-    "python3 -B model/compare_results.py /path/to/cpp/results/paired --rust-results /path/to/previous/rust/results"
+  "send_positions_per_block": 248,
+  "rotor_slices": 4,
+  "data_shreds": 32,
+  "total_shreds_per_slice": 64,
+  "shred_bytes": 1024,
+  "block_data_bytes": 131072,
+  "vote_bytes": 192,
+  "certificate_bytes": 448,
+  "checkpoint_bytes": 192,
+  "lan_one_way_ns": 500000,
+  "scheduler_tick_ns": 1,
+  "control_ticks_ns": [
+    1000,
+    10000
+  ],
+  "site_bps": [
+    0,
+    10000000000
+  ],
+  "workers": 10,
+  "counts": {
+    "main": 336,
+    "clock": 4,
+    "site": 12
+  },
+  "submission_sample_interval_ns": 5000000,
+  "simulation_commands": [
+    "python3 -B model/streaming.py smoke",
+    "python3 -B model/streaming.py run --maps diverse --paces 0.5 --replay 25 --seeds 307",
+    "set -e",
+    "export MODEL_SITE_BPS=0",
+    "nice -n 5 python3 -B model/streaming.py run --workers 10 --heights 512 --replay 25 --loads stream",
+    "nice -n 5 python3 -B model/streaming.py run --workers 10",
+    "for tick in 1 10; do",
+    "  nice -n 5 python3 -B model/streaming.py run --workers 10 --tick-us \"$tick\" --paces 0.5 --replay 25 --seeds 307 --loads stream",
+    "done",
+    "MODEL_SITE_BPS=10000000000 nice -n 5 python3 -B model/streaming.py run --workers 10 --paces 20 0.5 --heights 512 --replay 25 --loads stream"
+  ],
+  "controls": [
+    "python3 -B model/check_upstream.py",
+    "python3 -B model/check_trials.py",
+    "python3 -B model/check_isolation.py ../alpenglow-baseline/target/release/simulations",
+    "python3 -B model/check_clock.py",
+    "python3 -B model/repeat_trial.py",
+    "python3 -B model/check_results.py"
   ]
 }
