@@ -93,9 +93,14 @@ impl Resource {
                 i += 1;
             }
             row.insert(i, (actual_start_time, actual_start_time + duration));
-            self.peak = self
-                .peak
-                .max(actual_start_time.nanos().unwrap() - target_start_time.nanos().unwrap());
+            self.peak = self.peak.max(
+                actual_start_time
+                    .nanos()
+                    .expect("finite serialization time")
+                    - target_start_time
+                        .nanos()
+                        .expect("finite serialization time"),
+            );
         }
         self.reserve(validator, actual_start_time, duration)
     }
@@ -110,7 +115,10 @@ impl Resource {
         let duration = env.transmission_delay(bytes, v);
         self.bytes += bytes as u64;
         let end = self.schedule(v, at, duration);
-        SimTime::new(end.nanos().unwrap() - duration.nanos().unwrap())
+        SimTime::new(
+            end.nanos().expect("finite serialization time")
+                - duration.nanos().expect("finite serialization time"),
+        )
     }
 
     /// Reserves the resource for `duration` starting at `start_time`.
@@ -129,6 +137,22 @@ impl Resource {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preserve_reservations_across_matrices() {
+        let mut network = Resource::new(1);
+        let sender = ValidatorIndex::new(0);
+        let book = |net: &mut Resource, start, duration| {
+            net.schedule(sender, SimTime::new(start), SimTime::new(duration))
+        };
+        network.begin_matrix();
+        assert_eq!(book(&mut network, 10, 5), SimTime::new(15));
+        network.begin_matrix();
+        assert_eq!(book(&mut network, 2, 8), SimTime::new(10));
+        assert_eq!(book(&mut network, 8, 2), SimTime::new(17));
+        network.begin_matrix();
+        assert_eq!(book(&mut network, 0, 3), SimTime::new(20));
+    }
 
     #[test]
     fn basic() {
