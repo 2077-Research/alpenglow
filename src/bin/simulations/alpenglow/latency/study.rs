@@ -106,7 +106,9 @@ fn draws(path: &Path, n: usize, offset: usize, count: usize) -> Result<Vec<Rotor
 }
 
 pub(crate) fn run(path: &Path, offset: usize) -> Result<()> {
-    let env = environment(path)?;
+    let mut env = environment(path)?;
+    env.cache_broadcast(VOTE_SIZE);
+    env.cache_broadcast(CERT_SIZE);
     let rotor_instances = draws(path, env.num_validators(), offset, 1)?;
     let params = LatencySimParams::new(ROTOR, 4, 1);
     let builder = RotorInstanceBuilder::new(

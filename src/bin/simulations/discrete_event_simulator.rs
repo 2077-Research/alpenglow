@@ -109,7 +109,7 @@ pub(crate) trait Stage: Clone + Copy + Debug + Eq + Hash {
 /// Matrix-based discrete-event simulation engine.
 pub(crate) struct SimulationEngine<P: Protocol> {
     builder: P::Builder,
-    environment: SimulationEnvironment,
+    pub(crate) environment: SimulationEnvironment,
     stats: RwLock<TimingStats<P>>,
 }
 
@@ -145,8 +145,29 @@ impl<P: Protocol> SimulationEngine<P> {
 
         let mut resources = Resources::new(num_val);
 
+        self.run_stages(instance, timings, &mut resources, P::Stage::all());
+
+        // Frozen matrices have no PingServer locations. Export raw timings instead.
+        if self.environment.routes.is_some() {
+            return;
+        }
+
+        // commit timings to stats
+        let mut stats_map = self.stats.write();
+        stats_map.record_latencies(timings, &self.environment);
+    }
+
+    /// Resume from a supplied dependency row (e.g. replayed blocks).
+    pub(crate) fn run_stages(
+        &self,
+        instance: &P::Instance,
+        timings: &mut Timings<P::Event>,
+        resources: &mut Resources,
+        stages: impl IntoIterator<Item = P::Stage>,
+    ) {
+        let num_val = self.environment.num_validators();
         // simulation loop
-        for stage in P::Stage::all() {
+        for stage in stages {
             for event in stage.events(self.builder.params()) {
                 timings.initialize(event, num_val);
             }
@@ -165,7 +186,7 @@ impl<P: Protocol> SimulationEngine<P> {
                     timings.start_time(),
                     &dep_timings,
                     instance,
-                    &mut resources,
+                    resources,
                     &self.environment,
                 );
                 for (validator, latency) in latencies.iter().enumerate() {
@@ -173,15 +194,6 @@ impl<P: Protocol> SimulationEngine<P> {
                 }
             }
         }
-
-        // Frozen matrices have no PingServer locations. Export raw timings instead.
-        if self.environment.routes.is_some() {
-            return;
-        }
-
-        // commit timings to stats
-        let mut stats_map = self.stats.write();
-        stats_map.record_latencies(timings, &self.environment);
     }
 
     /// References the timing stats.
@@ -228,6 +240,7 @@ pub(crate) struct SimulationEnvironment {
     // optional bandwidth information
     // if provided, these will be used to simulate transmission delays
     // otherwise, transmission delay is ignored
+    delivery: Vec<(usize, std::sync::Arc<[SimTime]>)>,
     routes: Option<std::sync::Arc<[SimTime]>>,
     leader_bandwidth: Option<u64>,
     bandwidths: Option<Vec<u64>>,
@@ -244,6 +257,7 @@ impl SimulationEnvironment {
             validators,
             ping_servers,
             total_stake,
+            delivery: vec![],
             routes: None,
             leader_bandwidth: None,
             bandwidths: None,
@@ -279,6 +293,29 @@ impl SimulationEnvironment {
         self.leader_bandwidth = Some(leader_bandwidth);
         self.bandwidths = Some(bandwidths);
         self
+    }
+
+    /// Precompute the same propagation and serialization offsets for repeated broadcasts.
+    pub(crate) fn cache_broadcast(&mut self, bytes: usize) {
+        let n = self.num_validators();
+        let mut offsets = Vec::with_capacity(n * n);
+        for dst in 0..n {
+            for v in &self.validators {
+                offsets.push(
+                    self.propagation_delay(v.id, ValidatorIndex::new(dst as u64))
+                        + self.transmission_delay((dst + 1) * bytes, v.id),
+                );
+            }
+        }
+        self.delivery.push((bytes, offsets.into()));
+    }
+
+    fn offsets(&self, dst: usize, bytes: usize) -> Option<&[SimTime]> {
+        let n = self.num_validators();
+        self.delivery
+            .iter()
+            .find(|(b, _)| *b == bytes)
+            .map(|(_, d)| &d[dst * n..(dst + 1) * n])
     }
 
     /// Returns the number of validators.
@@ -378,6 +415,12 @@ pub(crate) fn broadcast_first_arrival_or_dep(
     let start_send_times = broadcast(start_times, resources, environment, message_size);
 
     for (recipient, recipient_timing) in timings.iter_mut().enumerate() {
+        if let Some(offsets) = environment.offsets(recipient, message_size) {
+            for (&start, &offset) in start_send_times.iter().zip(offsets) {
+                *recipient_timing = (*recipient_timing).min(start + offset);
+            }
+            continue;
+        }
         // calculate first message arrival time
         let first_arrival_time = start_send_times
             .iter()
@@ -416,7 +459,49 @@ pub(crate) fn broadcast_stake_threshold(
     let mut timings = start_times.to_vec();
     let start_send_times = broadcast(start_times, resources, environment, message_size);
 
+    let mut arrivals = Vec::with_capacity(start_times.len());
+    let threshold_stake = threshold * environment.total_stake.inner() as f64;
+    let unit = environment.validators.iter().all(|v| v.stake.inner() == 1);
     for (recipient, recipient_timing) in timings.iter_mut().enumerate() {
+        if let Some(offsets) = environment.offsets(recipient, message_size) {
+            arrivals.clear();
+            arrivals.extend(
+                start_send_times
+                    .iter()
+                    .zip(offsets)
+                    .enumerate()
+                    .map(|(i, (&start, &offset))| (start + offset, i)),
+            );
+            // Same order statistic as sorting, with ties broken by validator ID.
+            if unit {
+                *recipient_timing = arrivals
+                    .select_nth_unstable(threshold_stake.ceil() as usize - 1)
+                    .1
+                    .0;
+            } else {
+                let mut row = arrivals.as_mut_slice();
+                let mut prior = 0u64;
+                loop {
+                    let (left, pivot, right) = row.select_nth_unstable(row.len() / 2);
+                    let below = prior
+                        + left
+                            .iter()
+                            .map(|&(_, i)| environment.validators[i].stake.inner())
+                            .sum::<u64>();
+                    let through = below + environment.validators[pivot.1].stake.inner();
+                    if below as f64 >= threshold_stake {
+                        row = left;
+                    } else if through as f64 >= threshold_stake {
+                        *recipient_timing = pivot.0;
+                        break;
+                    } else {
+                        prior = through;
+                        row = right;
+                    }
+                }
+            }
+            continue;
+        }
         // calculate message arrival timings
         let mut arrival_timings = start_send_times
             .iter()
@@ -460,28 +545,16 @@ pub(crate) fn broadcast(
     environment: &SimulationEnvironment,
     message_size: usize,
 ) -> Vec<SimTime> {
-    // determine the start time for sending messages
-    let res = &*resources;
-    let send_times = start_times
+    let bytes = environment.num_validators() * message_size;
+    start_times
         .iter()
         .enumerate()
-        .map(|(sender, sender_timing)| {
-            res.network
-                .time_next_free_after(ValidatorIndex::new(sender as u64), *sender_timing)
+        .map(|(v, &at)| {
+            resources
+                .network
+                .send(ValidatorIndex::new(v as u64), at, bytes, environment)
         })
-        .collect();
-
-    // reserve the network resource for the full broadcast
-    for (sender, &start_time) in start_times.iter().enumerate() {
-        let sender = ValidatorIndex::new(sender as u64);
-        let total_bytes = environment.num_validators() * message_size;
-        let total_tx_time = environment.transmission_delay(total_bytes, sender);
-        resources
-            .network
-            .schedule(sender, start_time, total_tx_time);
-    }
-
-    send_times
+        .collect()
 }
 
 #[cfg(test)]
