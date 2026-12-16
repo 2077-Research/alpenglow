@@ -315,6 +315,7 @@ impl SimulationEnvironment {
     /// Use a frozen one-way propagation matrix, in the given validator order.
     pub(crate) fn with_routes(mut self, routes: Vec<SimTime>) -> Self {
         assert_eq!(routes.len(), self.num_validators().pow(2));
+        self.delivery.clear();
         self.routes = Some(routes.into());
         self
     }

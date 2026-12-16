@@ -126,14 +126,18 @@ pub(crate) struct Options {
     idle: bool,
     #[arg(long)]
     detail: bool,
+    /// Share one calendar between stock, the source committee and both WAN controls.
+    #[arg(long)]
+    paired: bool,
+    /// Optional aggregate LAN site uplink cap (zero means independent links).
+    #[arg(long, default_value_t = 0)]
+    site_bps: u64,
 }
 
 type Sampler = ::alpenglow::disseminator::rotor::IidQuorumSampler<StakeWeightedSampler>;
 type Engine = SimulationEngine<AlpenglowLatencySimulation<Sampler, Sampler>>;
 
-fn engine(mut env: SimulationEnvironment, params: LatencySimParams) -> Engine {
-    env.cache_broadcast(VOTE_SIZE);
-    env.cache_broadcast(CERT_SIZE);
+fn engine(env: SimulationEnvironment, params: LatencySimParams) -> Engine {
     let builder = RotorInstanceBuilder::new(
         StakeWeightedSampler::new(env.validators.clone()).into_quorum_strategy(1),
         StakeWeightedSampler::new(env.validators.clone()).into_quorum_strategy(ROTOR.shreds),
@@ -143,7 +147,9 @@ fn engine(mut env: SimulationEnvironment, params: LatencySimParams) -> Engine {
 }
 
 pub(crate) fn run(path: &Path, offset: usize, opts: Options) -> Result<()> {
-    let env = environment(path)?;
+    let mut env = environment(path)?;
+    env.cache_broadcast(VOTE_SIZE);
+    env.cache_broadcast(CERT_SIZE);
     ensure!(
         opts.blocks > 0
             && opts.blocks <= 1024
@@ -161,6 +167,10 @@ pub(crate) fn run(path: &Path, offset: usize, opts: Options) -> Result<()> {
     let rotor_instances = draws(path, env.num_validators(), offset, opts.blocks)?;
     let params = LatencySimParams::new(ROTOR, 4, opts.blocks);
     if let Some(dir) = &opts.output {
+        ensure!(
+            !opts.paired || (opts.blocks.is_multiple_of(8) && (!opts.idle || opts.blocks == 8)),
+            "paired runs need complete eight-block batches"
+        );
         let client = routes(&path.join("client.bin"))?;
         ensure!(
             client.len() == env.num_validators(),
