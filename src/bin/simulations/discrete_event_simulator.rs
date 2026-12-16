@@ -244,7 +244,8 @@ impl<A> Calendar<A> {
     }
     pub(crate) fn push(&mut self, at: SimTime, action: A) {
         assert!(at >= self.now);
-        let rounded = SimTime::new(at.nanos().unwrap().div_ceil(self.tick) * self.tick);
+        let rounded =
+            SimTime::new(at.nanos().expect("finite event time").div_ceil(self.tick) * self.tick);
         self.pending.entry(rounded).or_default().push_back(action);
     }
     pub(crate) fn pop(&mut self) -> Option<(SimTime, A)> {

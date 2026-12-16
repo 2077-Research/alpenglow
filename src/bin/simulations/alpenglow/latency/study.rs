@@ -2,17 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Deterministic inputs for the upstream latency experiment.
-use super::*;
-use ::alpenglow::{
-    Stake, ValidatorIndex, ValidatorInfo,
-    crypto::{aggsig, signature},
-};
+use std::fs;
+use std::io::{BufRead, BufReader, Write};
+use std::path::Path;
+
+use ::alpenglow::crypto::{aggsig, signature};
+use ::alpenglow::{Stake, ValidatorIndex, ValidatorInfo};
 use anyhow::{Context, Result, ensure};
-use std::{
-    fs,
-    io::{BufRead, BufReader, Write},
-    path::Path,
-};
+
+use super::*;
 
 const ROTOR: RotorParams = RotorParams {
     data_shreds: 32,
@@ -82,11 +80,13 @@ fn draws(path: &Path, n: usize, offset: usize, count: usize) -> Result<Vec<Rotor
             .map(str::parse::<usize>)
             .collect::<Result<Vec<_>, _>>()?;
         ensure!(
-            row.len() >= 1 + ROTOR.slices * ROTOR.shreds && row.iter().all(|&v| v < n),
+            row.len() > ROTOR.slices * ROTOR.shreds && row.iter().all(|&v| v < n),
             "invalid relay draw"
         );
         let relays = row[1..]
-            .chunks_exact(ROTOR.shreds)
+            .as_chunks::<{ ROTOR.shreds }>()
+            .0
+            .iter()
             .take(ROTOR.slices)
             .map(|slice| {
                 slice
@@ -143,7 +143,7 @@ fn engine(env: SimulationEnvironment, params: LatencySimParams) -> Engine {
         StakeWeightedSampler::new(env.validators.clone()).into_quorum_strategy(ROTOR.shreds),
         ROTOR,
     );
-    Engine::new(LatencySimInstanceBuilder::new(builder, params.clone()), env)
+    Engine::new(LatencySimInstanceBuilder::new(builder, params), env)
 }
 
 pub(crate) fn run(path: &Path, offset: usize, opts: Options) -> Result<()> {

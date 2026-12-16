@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Time-ordered, overlapping invocations of the Rotor and Alpenglow matrix stages.
+use std::io::BufWriter;
+
+use ::alpenglow::shredder::MAX_DATA_PER_SHRED;
+
 use super::*;
 use crate::discrete_event_simulator::Calendar;
 use crate::rotor::LatencyEvent as Rotor;
-use ::alpenglow::shredder::MAX_DATA_PER_SHRED;
-use std::io::BufWriter;
 
 const PAYLOAD: usize = ROTOR.slices * ROTOR.data_shreds * MAX_DATA_PER_SHRED;
 const ACCESS: SimTime = SimTime::new(500_000);
@@ -220,7 +222,10 @@ impl<'a> Chain<'a> {
                 *t = (*t).max(parent[v]);
             }
         }
-        q.push(*votes.iter().min().unwrap(), Action::Decide(self.tier, h));
+        q.push(
+            *votes.iter().min().expect("nonempty roster"),
+            Action::Decide(self.tier, h),
+        );
         self.blocks[h].votes = votes;
     }
 
@@ -242,7 +247,10 @@ impl<'a> Chain<'a> {
         );
         // A certificate can arrive ahead of the data. A final vote still
         // requires this validator's local state and parent evidence.
-        b.notar = rows.get(LatencyEvent::Notar).unwrap().to_vec();
+        b.notar = rows
+            .get(LatencyEvent::Notar)
+            .expect("missing notarization row")
+            .to_vec();
         rows.initialize(LatencyEvent::Notar, b.votes.len());
         for (v, &at) in b.notar.iter().enumerate() {
             rows.record(LatencyEvent::Notar, at.max(b.votes[v]), id(v));
@@ -255,7 +263,7 @@ impl<'a> Chain<'a> {
         );
         b.finalized = rows
             .get(Final)
-            .unwrap()
+            .expect("missing finality row")
             .iter()
             .zip(&b.votes)
             .map(|(&t, &vote)| t.max(vote))
