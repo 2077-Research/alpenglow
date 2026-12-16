@@ -3,9 +3,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 workers=${WORKERS:-6}
 export MODEL_SITE_BPS=0
-cargo build --release --locked --offline --manifest-path model/Cargo.toml
+cargo build --release --locked --offline --features cli,simulations --bin simulations
 python3 -B model/check_trials.py
-python3 -B model/check_stock.py
+python3 -B model/check_upstream.py
+python3 -B model/check_isolation.py
 python3 -B model/streaming.py smoke
 python3 -B model/streaming.py run --workers "$workers"
 python3 -B model/streaming.py run --workers "$workers" --heights 512 --replay 25 --loads stream

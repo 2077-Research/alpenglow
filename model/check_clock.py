@@ -16,11 +16,21 @@ def main():
     report = [case.key + "; independent stable heap vs Rust calendar, exact nanoseconds"]
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
-        source = root / "src"
-        shutil.copytree(ROOT / "src", source)
-        shutil.copyfile(ROOT / "checks/heap.rs", source / "clock.rs")
-        binary = root / "heap-model"
-        subprocess.run(["rustc", "--edition=2024", "-O", source / "main.rs", "-o", binary], check=True)
+        # Compile a temporary copy, leaving the executable used by the sweep intact.
+        for name in ("Cargo.toml", "Cargo.lock", "README.md"):
+            shutil.copyfile(ROOT.parent / name, root / name)
+        for name in ("src", "benches", ".cargo"):
+            shutil.copytree(ROOT.parent / name, root / name)
+        simulator = root / "src/bin/simulations/discrete_event_simulator.rs"
+        text = simulator.read_text()
+        start = text.index("/// The queued unit")
+        end = text.index("/// Information about the environment", start)
+        simulator.write_text(text[:start] + (ROOT / "checks/heap.rs").read_text() + text[end:])
+        target = ROOT / "target/heap"
+        subprocess.run(["cargo", "build", "--release", "--offline", "--locked", "--features",
+                        "cli,simulations", "--bin", "simulations", "--target-dir", target, "-j", "4"],
+                       cwd=root, check=True)
+        binary = target / "release/simulations"
 
         heap = run(case, root=root / "heap", binary=binary)
         calendar = run(case, root=root / "calendar")
