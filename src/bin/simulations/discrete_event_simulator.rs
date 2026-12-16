@@ -174,6 +174,11 @@ impl<P: Protocol> SimulationEngine<P> {
             }
         }
 
+        // Frozen matrices have no PingServer locations. Export raw timings instead.
+        if self.environment.routes.is_some() {
+            return;
+        }
+
         // commit timings to stats
         let mut stats_map = self.stats.write();
         stats_map.record_latencies(timings, &self.environment);
@@ -223,6 +228,7 @@ pub(crate) struct SimulationEnvironment {
     // optional bandwidth information
     // if provided, these will be used to simulate transmission delays
     // otherwise, transmission delay is ignored
+    routes: Option<std::sync::Arc<[SimTime]>>,
     leader_bandwidth: Option<u64>,
     bandwidths: Option<Vec<u64>>,
 }
@@ -238,6 +244,7 @@ impl SimulationEnvironment {
             validators,
             ping_servers,
             total_stake,
+            routes: None,
             leader_bandwidth: None,
             bandwidths: None,
         }
@@ -258,6 +265,13 @@ impl SimulationEnvironment {
         let vals = vals_with_ping_data.iter().map(|(v, _)| v.clone()).collect();
         let ping_servers = vals_with_ping_data.iter().map(|(_, p)| *p).collect();
         Self::new(vals, ping_servers)
+    }
+
+    /// Use a frozen one-way propagation matrix, in the given validator order.
+    pub(crate) fn with_routes(mut self, routes: Vec<SimTime>) -> Self {
+        assert_eq!(routes.len(), self.num_validators().pow(2));
+        self.routes = Some(routes.into());
+        self
     }
 
     /// Sets the bandwidths for all validators for simulating transmission delays.
@@ -287,6 +301,9 @@ impl SimulationEnvironment {
         sender: ValidatorIndex,
         receiver: ValidatorIndex,
     ) -> SimTime {
+        if let Some(routes) = &self.routes {
+            return routes[sender.as_usize() * self.num_validators() + receiver.as_usize()];
+        }
         let sender_server = self.ping_servers[sender.as_usize()].id;
         let receiver_server = self.ping_servers[receiver.as_usize()].id;
         let rtt_ping_ms = get_ping(sender_server, receiver_server)

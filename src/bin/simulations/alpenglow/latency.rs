@@ -5,6 +5,8 @@
 //!
 //! So far, this test can only simulate the happy path.
 
+pub(crate) mod study;
+
 use std::hash::Hash;
 use std::marker::PhantomData;
 
