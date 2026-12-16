@@ -105,21 +105,81 @@ fn draws(path: &Path, n: usize, offset: usize, count: usize) -> Result<Vec<Rotor
     Ok(result)
 }
 
-pub(crate) fn run(path: &Path, offset: usize) -> Result<()> {
-    let mut env = environment(path)?;
+mod pipeline;
+
+#[derive(Debug, clap::Args)]
+pub(crate) struct Options {
+    /// Run a chain instead of printing the original one-slot latency matrix.
+    #[arg(long)]
+    output: Option<std::path::PathBuf>,
+    #[arg(long, default_value_t = 1)]
+    blocks: usize,
+    #[arg(long, default_value_t = 0)]
+    observer: usize,
+    #[arg(long, default_value_t = 20_000_000)]
+    slot_ns: u64,
+    #[arg(long, default_value_t = 25)]
+    replay_pct: u64,
+    #[arg(long, default_value_t = 1)]
+    tick_ns: u64,
+    #[arg(long)]
+    idle: bool,
+    #[arg(long)]
+    detail: bool,
+}
+
+type Sampler = ::alpenglow::disseminator::rotor::IidQuorumSampler<StakeWeightedSampler>;
+type Engine = SimulationEngine<AlpenglowLatencySimulation<Sampler, Sampler>>;
+
+fn engine(mut env: SimulationEnvironment, params: LatencySimParams) -> Engine {
     env.cache_broadcast(VOTE_SIZE);
     env.cache_broadcast(CERT_SIZE);
-    let rotor_instances = draws(path, env.num_validators(), offset, 1)?;
-    let params = LatencySimParams::new(ROTOR, 4, 1);
     let builder = RotorInstanceBuilder::new(
         StakeWeightedSampler::new(env.validators.clone()).into_quorum_strategy(1),
         StakeWeightedSampler::new(env.validators.clone()).into_quorum_strategy(ROTOR.shreds),
         ROTOR,
     );
-    let engine = SimulationEngine::<AlpenglowLatencySimulation<_, _>>::new(
-        LatencySimInstanceBuilder::new(builder, params.clone()),
-        env,
+    Engine::new(LatencySimInstanceBuilder::new(builder, params.clone()), env)
+}
+
+pub(crate) fn run(path: &Path, offset: usize, opts: Options) -> Result<()> {
+    let env = environment(path)?;
+    ensure!(
+        opts.blocks > 0
+            && opts.blocks <= 1024
+            && opts.observer < env.num_validators()
+            && opts.tick_ns > 0
+            && opts.tick_ns <= 1_000_000_000
+            && opts.slot_ns <= 10_000_000_000
+            && opts.replay_pct <= 1000,
+        "invalid dimensions"
     );
+    ensure!(
+        opts.blocks == 1 || offset.is_multiple_of(4),
+        "draw offset must be a multiple of four"
+    );
+    let rotor_instances = draws(path, env.num_validators(), offset, opts.blocks)?;
+    let params = LatencySimParams::new(ROTOR, 4, opts.blocks);
+    if let Some(dir) = &opts.output {
+        let client = routes(&path.join("client.bin"))?;
+        ensure!(
+            client.len() == env.num_validators(),
+            "wrong client route count"
+        );
+        ensure!(!dir.exists(), "output already exists");
+        return pipeline::run(
+            &opts,
+            dir,
+            env,
+            client,
+            LatencySimInstance {
+                rotor_instances,
+                params,
+            },
+        );
+    }
+    ensure!(opts.blocks == 1, "provide --output for a chain");
+    let engine = engine(env, params.clone());
     let instance = LatencySimInstance {
         rotor_instances,
         params,

@@ -227,6 +227,37 @@ where
     }
 }
 
+/// The queued unit is a matrix event. Rows retain their individual validator
+/// timestamps. Pop equal-time work in insertion order, including new work.
+pub(crate) struct Calendar<A> {
+    pending: std::collections::BTreeMap<SimTime, std::collections::VecDeque<A>>,
+    tick: u64,
+    now: SimTime,
+}
+impl<A> Calendar<A> {
+    pub(crate) fn new(tick: u64) -> Self {
+        Self {
+            pending: Default::default(),
+            tick,
+            now: SimTime::ZERO,
+        }
+    }
+    pub(crate) fn push(&mut self, at: SimTime, action: A) {
+        assert!(at >= self.now);
+        let rounded = SimTime::new(at.nanos().unwrap().div_ceil(self.tick) * self.tick);
+        self.pending.entry(rounded).or_default().push_back(action);
+    }
+    pub(crate) fn pop(&mut self) -> Option<(SimTime, A)> {
+        let mut next = self.pending.first_entry()?;
+        self.now = *next.key();
+        let action = next.get_mut().pop_front()?;
+        if next.get().is_empty() {
+            next.remove();
+        }
+        Some((self.now, action))
+    }
+}
+
 /// Information about the environment in which the simulation is running.
 ///
 /// This includes the validators, their stakes, bandwidths, ping data, etc.

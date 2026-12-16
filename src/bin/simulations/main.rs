@@ -123,12 +123,14 @@ struct Args {
     fixture: Option<PathBuf>,
     #[arg(long, default_value_t = 0)]
     offset: usize,
+    #[command(flatten)]
+    study: crate::alpenglow::study::Options,
 }
 
 fn main() -> Result<()> {
     let args = Args::parse();
     if let Some(path) = args.fixture {
-        return crate::alpenglow::study::run(&path, args.offset);
+        return crate::alpenglow::study::run(&path, args.offset, args.study);
     }
 
     logging::enable_logforth();
