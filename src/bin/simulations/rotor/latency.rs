@@ -181,10 +181,9 @@ impl Event for LatencyEvent {
                 for &relay in &instance.relays[*slice] {
                     let timing = &mut timings[relay.as_usize()];
                     let total_bytes = environment.num_validators() * MAX_DATA_PER_SHRED;
-                    let total_tx_delay = environment.transmission_delay(total_bytes, relay);
-                    let start_time = resources.network.time_next_free_after(relay, *timing);
-                    resources.network.schedule(relay, *timing, total_tx_delay);
-                    *timing = start_time;
+                    *timing = resources
+                        .network
+                        .send(relay, *timing, total_bytes, environment);
                 }
                 timings
             }
@@ -217,8 +216,9 @@ impl Event for LatencyEvent {
                             + environment
                                 .transmission_delay((recipient + 1) * MAX_DATA_PER_SHRED, *relay);
                     }
-                    shred_timings.sort_unstable();
-                    *timing = shred_timings[instance.params.data_shreds - 1];
+                    *timing = *shred_timings
+                        .select_nth_unstable(instance.params.data_shreds - 1)
+                        .1;
                 }
                 timings
             }
