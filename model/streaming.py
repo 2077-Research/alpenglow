@@ -31,6 +31,7 @@ TICK = 1
 HEIGHTS = 128
 ISOLATED_DRAWS = 16
 LONG = 512
+DEFAULT_SENDS = 512
 FILES = ("clients.csv.gz", "blocks.csv.gz", "windows.json")
 
 
@@ -42,10 +43,12 @@ class Trial(NamedTuple):
     load: str = "stream"
     heights: int = HEIGHTS
     draws: int = ISOLATED_DRAWS
+    sends: int = DEFAULT_SENDS
+    nominal: bool = False
 
     @property
     def key(self):
-        return "-".join(map(str, self))
+        return "-".join(map(str, (*self[:-1], "nominal" if self.nominal else "measured")))
 
     def directory(self, base, tick_ns=TICK):
         return base / f"runs-{tick_ns}" / self.key
@@ -116,7 +119,7 @@ def sample_clients(source, case, tick_ns, validators):
             for group in range(1, 5):
                 deadline = block["start_ns"] + int(case.slot_ms * MS) * group // 4
                 release = block["seal_ns"] if group == 4 else -(-deadline // tick_ns) * tick_ns
-                for _ in range(62):
+                for _ in range(case.sends // 4):
                     start = max(submit, free)
                     arrival = start + block["access_ns"] + (block["leader"] + 1) * 1024
                     if arrival > release:
@@ -134,7 +137,10 @@ def run_nodes(work, inputs, case, index=0, tick_ns=TICK, binary=BINARY, *, detai
                "--blocks", str(8 if idle else case.heights), "--offset", str(4 * index),
                "--observer", str(inputs[2]), "--slot-ns", str(int(case.slot_ms * MS)),
                "--replay-pct", str(case.replay_pct), "--tick-ns", str(tick_ns),
+               "--sends-per-block", str(case.sends),
                "--site-bps", os.environ.get("MODEL_SITE_BPS", "0")]
+    if case.nominal:
+        command.append("--nominal-consensus")
     if idle:
         command.append("--idle")
     if detail:
@@ -282,6 +288,8 @@ def main():
     clock.add_argument("--tick-us",type=int)
     clock.add_argument("--tick-ns",type=int,default=TICK)
     ap.add_argument("--heights",type=int,default=HEIGHTS)
+    ap.add_argument("--sends-per-block", type=int, nargs="+", default=[DEFAULT_SENDS])
+    ap.add_argument("--nominal-consensus", action="store_true")
     ap.add_argument("--draws",type=int,default=ISOLATED_DRAWS)
     ap.add_argument("--maps",nargs="+",choices=MAPS,default=MAPS)
     ap.add_argument("--paces",nargs="+",type=float,default=PACES)
@@ -292,11 +300,13 @@ def main():
     tick=args.tick_ns if args.tick_us is None else args.tick_us*1000
     if tick <= 0 or not 16 <= args.heights <= 768 or args.heights % 8 or not 0 < args.draws <= 96:
         ap.error("use a positive tick, 16–768 heights in multiples of 8 and 1–96 draws")
+    if any(n < 4 or n > 1020 or n % 4 for n in args.sends_per_block):
+        ap.error("sends per block must be a multiple of 4 in 4..=1020")
     if args.action == "smoke":
         smoke()
         return
-    cases = [Trial(m, float(p), r, s, load, args.heights, args.draws)
-             for m, p, r, s, load in product(args.maps, args.paces, args.replay, args.seeds, args.loads)]
+    cases = [Trial(m, float(p), r, s, load, args.heights, args.draws, sends, args.nominal)
+             for m, p, r, s, load, sends in product(args.maps, args.paces, args.replay, args.seeds, args.loads, args.sends_per_block)]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         list(pool.map(partial(run,tick_ns=tick),cases,chunksize=1))
 

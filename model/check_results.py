@@ -31,7 +31,8 @@ def main():
         for entry in z.namelist():
             if entry.startswith("tick-") or not entry.endswith("/blocks.csv.gz"): continue
             folder=entry.split("/")[0]
-            name,slot,pct,_,load,height,_=folder.split("-")
+            name,slot,pct,_,load,height,_,sends,profile=folder.split("-")
+            assert (sends,profile)==("512","measured")
             blocks=defaultdict(list)
             for r in rows(z,entry):
                 blocks[r["mode"],int(r["draw"])].append((int(r["seal_ns"]),int(r["hard_ns"])))

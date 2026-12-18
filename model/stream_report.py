@@ -163,7 +163,7 @@ def summarize():
     with zipfile.ZipFile(RAW) as z:
         assert z.testzip() is None
         for case in cases():
-            name, pace, pct, seed, load, count, _ = case
+            name, pace, pct, seed, load, count, *_ = case
             clients, details = read_trial(z, case)
             for mode in MODES:
                 k = (name, pace, pct, load, count, mode)
