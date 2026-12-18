@@ -19,6 +19,7 @@ from streaming import (HEIGHTS, LONG, MAPS, MODES, MS, OUTPUT, PACES, PAIRED, TI
 
 PERCENTILES = ((50, .5), (95, .95), (99, .99), (999, .999))
 RAW = OUTPUT / "trials.zip"
+WORKLOADS = OUTPUT / "workloads.zip"
 FILES = ("blocks.csv.gz", "clients.csv.gz", "windows.json")
 CONTROL_TICKS = (1000, 10000)
 
@@ -48,9 +49,16 @@ def controls(ticks):
         yield Trial(name, .5, 25, 307), tick
 
 
+def workload_groups():
+    for name, pace, sends, nominal in product(MAPS, (20., 1.), (248, 512, 960), (False, True)):
+        yield [Trial(name, pace, 25, seed, heights=LONG, sends=sends, nominal=nominal)
+               for seed in PAIRED]
+
+
 def pack():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     pack_trials(RAW, cache(), [(case, TICK) for case in cases()] + list(controls(CONTROL_TICKS)))
+    pack_trials(WORKLOADS, cache(), ((case, TICK) for group in workload_groups() for case in group))
     smoke=cache()/"smoke"
     with zipfile.ZipFile(OUTPUT/"smoke.zip","w",compression=zipfile.ZIP_DEFLATED) as z:
         for path in sorted(smoke.rglob("*.csv")):
@@ -156,7 +164,25 @@ def medians(soft, hard):
     return dict(samples=len(soft), soft_p50_ms=quantiles(soft)[0], hard_p50_ms=quantiles(hard)[0])
 
 
+def workload_report():
+    rows = []
+    with zipfile.ZipFile(WORKLOADS) as z:
+        assert z.testzip() is None
+        for group in workload_groups():
+            case = group[0]
+            trials = [read_trial(z, c) for c in group]
+            for mode in MODES:
+                pairs = [latencies(clients[mode]) for clients, _ in trials]
+                soft, hard = ([t for pair in pairs for t in pair[i]] for i in (0, 1))
+                rows.append(dict(map=case.roster, slot_ms=case.slot_ms, sends=case.sends,
+                                 application_kib=case.sends / 8, shred_bytes=case.sends + 303,
+                                 consensus="nominal" if case.nominal else "measured", mode=mode,
+                                 **medians(soft, hard), **rates([w[mode] for _, w in trials])))
+    write_csv("workloads.csv", rows)
+
+
 def summarize():
+    workload_report()
     samples = defaultdict(lambda: ([], []))
     windows = defaultdict(list)
     per_seed = []
