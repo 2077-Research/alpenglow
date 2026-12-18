@@ -189,7 +189,11 @@ pub(crate) fn run(path: &Path, offset: usize, opts: Options) -> Result<()> {
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
     writeln!(out, "event,node,ns")?;
     for stage in LatencyTestStage::all() {
-        for event in stage.events(&instance.params) {
+        for event in stage
+            .events(&instance.params)
+            .into_iter()
+            .filter(Event::should_track_stats)
+        {
             for (v, t) in timings
                 .get(event)
                 .context("missing stage")?
