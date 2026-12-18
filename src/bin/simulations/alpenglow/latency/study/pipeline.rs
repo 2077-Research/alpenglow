@@ -4,13 +4,10 @@
 //! Time-ordered, overlapping invocations of the Rotor and Alpenglow matrix stages.
 use std::io::BufWriter;
 
-use ::alpenglow::shredder::MAX_DATA_PER_SHRED;
-
 use super::*;
 use crate::discrete_event_simulator::Calendar;
 use crate::rotor::LatencyEvent as Rotor;
 
-const PAYLOAD: usize = ROTOR.slices * ROTOR.data_shreds * MAX_DATA_PER_SHRED;
 const ACCESS: SimTime = SimTime::new(500_000);
 fn ns(t: SimTime) -> u64 {
     t.nanos().expect("finite event")
@@ -156,7 +153,7 @@ impl<'a> Chain<'a> {
         if last {
             self.blocks[h].seal = now;
             if self.tier == Stock {
-                let bytes = PAYLOAD + 136;
+                let bytes = self.opts.block_bytes() + 136;
                 let at = self.resources.network.send(leader, now, bytes, env);
                 self.blocks[h].soft =
                     at + env.transmission_delay(bytes, leader) + self.access(leader.as_usize());
@@ -164,10 +161,10 @@ impl<'a> Chain<'a> {
         }
         // Reserve only this slice. Direct(0) measures its offsets from the
         // actual send start, so earlier slices are never charged twice.
-        let start =
-            self.resources
-                .network
-                .send(leader, now, ROTOR.shreds * MAX_DATA_PER_SHRED, env);
+        let start = self
+            .resources
+            .network
+            .send(leader, now, ROTOR.shreds * env.shred_bytes, env);
         if g == 0 {
             self.blocks[h].first = start
         }
@@ -270,10 +267,12 @@ impl<'a> Chain<'a> {
             .collect();
         self.account(h);
         let obs = self.opts.observer;
+        let proof = self.opts.proof_bytes(self.instance.params.cert_bytes);
+        let block = self.opts.block_bytes() + proof;
         let bytes = if self.tier.wan() {
-            CHECKPOINT + CERT_SIZE + self.tier.batch() * (PAYLOAD + CERT_SIZE)
+            CHECKPOINT + proof + self.tier.batch() * block
         } else {
-            PAYLOAD + CERT_SIZE
+            block
         };
         let env = &self.engine.environment;
         self.resources.network.begin_matrix();
@@ -465,8 +464,7 @@ pub(super) fn run(
             *t = SimTime::ZERO;
         }
         let mut lan = env.clone().with_routes(routes);
-        lan.cache_broadcast(VOTE_SIZE);
-        lan.cache_broadcast(CERT_SIZE);
+        cache_messages(&mut lan, &instance.params);
         for (tier, links) in [
             (Lan, lan.clone()),
             (One, env.clone()),
@@ -503,7 +501,10 @@ pub(super) fn run(
                     let link = &mut site[usize::from(source == Isolated)].network;
                     link.begin_matrix();
                     let duration = SimTime::new(
-                        ((PAYLOAD + CERT_SIZE) as u64 * 8_000_000_000).div_ceil(opts.site_bps),
+                        ((opts.block_bytes() + opts.proof_bytes(instance.params.cert_bytes))
+                            as u64
+                            * 8_000_000_000)
+                            .div_ceil(opts.site_bps),
                     );
                     let mut order: Vec<_> = (0..arrivals.len()).collect();
                     order.sort_unstable_by_key(|&v| (arrivals[v], v));

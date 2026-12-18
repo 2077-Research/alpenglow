@@ -109,7 +109,7 @@ mod pipeline;
 
 #[derive(Debug, clap::Args)]
 pub(crate) struct Options {
-    /// Run a chain instead of printing the original one-slot latency matrix.
+    /// Run a chain instead of printing the one-slot latency matrix.
     #[arg(long)]
     output: Option<std::path::PathBuf>,
     #[arg(long, default_value_t = 1)]
@@ -120,6 +120,12 @@ pub(crate) struct Options {
     slot_ns: u64,
     #[arg(long, default_value_t = 25)]
     replay_pct: u64,
+    /// 128-byte application sends, equally split across the four slices.
+    #[arg(long, default_value_t = 512)]
+    sends_per_block: usize,
+    /// Retain the simulator's 192-byte votes and 448-byte certificates.
+    #[arg(long)]
+    nominal_consensus: bool,
     #[arg(long, default_value_t = 1)]
     tick_ns: u64,
     #[arg(long)]
@@ -132,6 +138,30 @@ pub(crate) struct Options {
     /// Optional aggregate LAN site uplink cap (zero means independent links).
     #[arg(long, default_value_t = 0)]
     site_bps: u64,
+}
+
+impl Options {
+    fn block_bytes(&self) -> usize {
+        // Four serialized SlicePayloads. Only one carries the 40-byte parent.
+        self.sends_per_block * 128 + 9 * ROTOR.slices + 40
+    }
+
+    fn proof_bytes(&self, cert: usize) -> usize {
+        // Reserve space for both notarization and finalization on the slow path.
+        if self.nominal_consensus {
+            cert
+        } else {
+            2 * cert - 32
+        }
+    }
+}
+
+fn cache_messages(env: &mut SimulationEnvironment, params: &LatencySimParams) {
+    env.cache_broadcast(params.vote_bytes);
+    if params.final_vote_bytes != params.vote_bytes {
+        env.cache_broadcast(params.final_vote_bytes);
+    }
+    env.cache_broadcast(params.cert_bytes);
 }
 
 type Sampler = ::alpenglow::disseminator::rotor::IidQuorumSampler<StakeWeightedSampler>;
@@ -148,8 +178,6 @@ fn engine(env: SimulationEnvironment, params: LatencySimParams) -> Engine {
 
 pub(crate) fn run(path: &Path, offset: usize, opts: Options) -> Result<()> {
     let mut env = environment(path)?;
-    env.cache_broadcast(VOTE_SIZE);
-    env.cache_broadcast(CERT_SIZE);
     ensure!(
         opts.blocks > 0
             && opts.blocks <= 1024
@@ -165,12 +193,26 @@ pub(crate) fn run(path: &Path, offset: usize, opts: Options) -> Result<()> {
         "draw offset must be a multiple of four"
     );
     let rotor_instances = draws(path, env.num_validators(), offset, opts.blocks)?;
-    let params = LatencySimParams::new(ROTOR, 4, opts.blocks);
+    let mut params = LatencySimParams::new(ROTOR, 4, opts.blocks);
     if let Some(dir) = &opts.output {
         ensure!(
             !opts.paired || (opts.blocks.is_multiple_of(8) && (!opts.idle || opts.blocks == 8)),
             "paired runs need complete eight-block batches"
         );
+        ensure!(
+            (4..=1020).contains(&opts.sends_per_block) && opts.sends_per_block.is_multiple_of(4),
+            "sends per block must be a multiple of 4 in 4..=1020"
+        );
+        // The 9 or 49 header bytes plus RS padding always consume one 64-byte
+        // unit. RegularShredder adds 301 wire bytes per shred (study_wire_sizes).
+        env.shred_bytes = 301 + 2 * (opts.sends_per_block / ROTOR.slices * 128 / 64 + 1);
+        if !opts.nominal_consensus {
+            params.vote_bytes = 152;
+            params.final_vote_bytes = 120;
+            // The merged final-certificate stage uses the larger fast certificate.
+            params.cert_bytes = 168 + 8 * env.num_validators().div_ceil(64);
+        }
+        cache_messages(&mut env, &params);
         let client = routes(&path.join("client.bin"))?;
         ensure!(
             client.len() == env.num_validators(),
@@ -189,6 +231,7 @@ pub(crate) fn run(path: &Path, offset: usize, opts: Options) -> Result<()> {
         );
     }
     ensure!(opts.blocks == 1, "provide --output for a chain");
+    cache_messages(&mut env, &params);
     let engine = engine(env, params.clone());
     let instance = LatencySimInstance {
         rotor_instances,
@@ -199,7 +242,11 @@ pub(crate) fn run(path: &Path, offset: usize, opts: Options) -> Result<()> {
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
     writeln!(out, "event,node,ns")?;
     for stage in LatencyTestStage::all() {
-        for event in stage.events(&instance.params) {
+        for event in stage
+            .events(&instance.params)
+            .into_iter()
+            .filter(Event::should_track_stats)
+        {
             for (v, t) in timings
                 .get(event)
                 .context("missing stage")?
