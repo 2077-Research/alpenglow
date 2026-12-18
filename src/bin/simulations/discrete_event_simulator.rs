@@ -488,9 +488,18 @@ pub(crate) fn broadcast_stake_threshold(
     message_size: usize,
     threshold: f64,
 ) -> Vec<SimTime> {
-    let mut timings = start_times.to_vec();
-    let start_send_times = broadcast(start_times, resources, environment, message_size);
+    let sent = broadcast(start_times, resources, environment, message_size);
+    stake_threshold(&sent, environment, message_size, threshold)
+}
 
+/// Time each recipient crosses a stake threshold for an already scheduled broadcast.
+pub(crate) fn stake_threshold(
+    start_send_times: &[SimTime],
+    environment: &SimulationEnvironment,
+    message_size: usize,
+    threshold: f64,
+) -> Vec<SimTime> {
+    let mut timings = start_send_times.to_vec();
     let mut arrivals = Vec::with_capacity(start_times.len());
     let threshold_stake = threshold * environment.total_stake.inner() as f64;
     let unit = environment.validators.iter().all(|v| v.stake.inner() == 1);
