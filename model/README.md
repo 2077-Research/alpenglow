@@ -1,6 +1,6 @@
 # Alpenglow latency experiments
 
-The study runs inside Quentin Kniep’s [simulations binary](../src/bin/simulations/main.rs). The fixture path supplies a frozen roster, routes and draws. Without an output directory it exports the upstream single-slot experiment. With an output directory it runs the continuous single-committee baseline described in [STOCK.md](STOCK.md).
+The study runs inside Quentin Kniep’s [simulations binary](../src/bin/simulations/main.rs). The fixture path supplies a frozen roster, routes and draws. Without an output directory it exports the single-slot experiment with corrected vote timing. With an output directory it runs the continuous single-committee baseline described in [STOCK.md](STOCK.md).
 
 From the repository root, build the simulator, verify the one-slot results and run a 16-block trace. Choose a fresh output directory for each run.
 
@@ -11,7 +11,9 @@ python3 -B model/check_trials.py
 read -r base n observer < <(python3 -B model/inputs.py diverse 307)
 target/release/simulations --fixture "$base" --offset 0
 target/release/simulations --fixture "$base" --observer "$observer" --blocks 16 \
-  --slot-ns 20000000 --replay-pct 25 --detail --output model/target/example
+  --slot-ns 20000000 --replay-pct 25 --sends-per-block 512 --detail --output model/target/example
 ```
+
+Choose a multiple of four from 4 through 1,020 sends per block. The default of 512 models 64 KiB of application data. Add `--nominal-consensus` for the simulator’s original vote and certificate sizes. Both profiles use one broadcast for notarization votes. [Vote and message-size audit](AUDIT.md)
 
 The baseline trace is in `model/target/example/stock`. Times are nanoseconds. Multi-slot draws start on a four-slot boundary. The [frozen inputs](inputs/) include a four-validator smoke fixture, 504 validators with equal stake and 638 validators weighted by Solana epoch 1105 stake. The two geographic maps use both measured and proxy routes.
