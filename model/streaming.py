@@ -305,7 +305,7 @@ def main():
     if args.action == "smoke":
         smoke()
         return
-    cases = [Trial(m, float(p), r, s, load, args.heights, args.draws, sends, args.nominal)
+    cases = [Trial(m, float(p), r, s, load, args.heights, args.draws, sends, args.nominal_consensus)
              for m, p, r, s, load, sends in product(args.maps, args.paces, args.replay, args.seeds, args.loads, args.sends_per_block)]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         list(pool.map(partial(run,tick_ns=tick),cases,chunksize=1))
