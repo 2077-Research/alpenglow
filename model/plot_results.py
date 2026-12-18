@@ -41,7 +41,7 @@ def plot(rows):
     metrics = [
         ("soft_p50_ms", "Soft finality\np50 (ms)", (5, 10, 30, 100, 300)),
         ("hard_p50_ms", "Hard finality\np50 (ms)", (100, 300, 1000, 3000, 10000)),
-        ("blocks_s", "Hard-finalized\nblocks/s", (0, 40, 80, 120, 160)),
+        ("blocks_s", "Hard-finalized\nblocks/s", (0, 50, 100, 150, 200)),
     ]
     for col, (roster, title) in enumerate(ROSTERS.items()):
         axes[0, col].set_title(title + " per tier", size=12, weight="semibold", pad=10, color=FOREGROUND)

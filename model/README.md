@@ -28,4 +28,4 @@ python3 -B model/check_isolation.py
 WORKERS=10 bash model/reproduce.sh
 ```
 
-[Results](results/README.md) · [Measurement method](results/METHOD.md) · [Raw events](results/trials.zip)
+[Results](results/README.md) · [Workload comparison](results/workloads.csv) · [Measurement method](results/METHOD.md) · [Raw events](results/trials.zip)
