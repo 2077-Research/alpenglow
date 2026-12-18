@@ -50,3 +50,10 @@ python3 -B model/check_upstream.py --original "$base/target/release/simulations"
 ```
 
 The 21 one-slot cases contain 72,030 original timestamps. All 30,870 through notarization are identical. The remaining 41,160 are earlier with the correction. These checks use original message sizing on both paths and do not establish full protocol safety or multi-slot parity.
+
+Holding the original single-slot parameters constant isolates the vote correction. Pooling the final event at each validator across nine draws per map gives the following medians. They exclude client traffic and are unweighted across observers.
+
+| Map | Validator observations | Original ms | Corrected ms |
+|---|---:|---:|---:|
+| 504 equal stake | 4,536 | 461.3930 | 384.6615 |
+| 638 Solana weights | 5,742 | 66.5655 | 66.4891 |
