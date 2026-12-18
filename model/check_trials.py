@@ -39,9 +39,27 @@ def check_stock(folder, slot_ns):
                 assert node["vote_ns"] >= parent["notar_ns" if h % 4 == 0 else "vote_ns"]
 
 
+def check_wire(path, tmp):
+    # Four validators. Each of four slices has 64 direct sends and four copies per relay.
+    for sends, shred in [(4, 307), (248, 551), (512, 815), (960, 1263), (1020, 1323)]:
+        for nominal in (False, True):
+            out = Path(tmp) / f"bytes-{sends}-{nominal}"
+            args = [BINARY, "--fixture", path, "--output", out, "--sends-per-block", str(sends)]
+            if nominal:
+                args.append("--nominal-consensus")
+            subprocess.run(args, check=True)
+            block = 128 * sends + 76
+            votes, cert, proof = (384, 448, 448) if nominal else (272, 176, 320)
+            data = 4 * 64 * 5 * shred
+            consensus = 4 * 4 * (votes + 2 * cert)
+            receipts = 2 * block + 136 + proof
+            assert records(out / "stock/blocks.csv")[0]["bytes"] == data + consensus + receipts
+
+
 def main():
     path, _, observer, _ = load_inputs("smoke",307)
     with tempfile.TemporaryDirectory() as tmp:
+        check_wire(path, tmp)
         for duration in (0,20_000_000,400_000_000):
             out=Path(tmp)/str(duration)
             cmd=[BINARY,"--fixture",path,"--output",out,"--detail","--observer",str(observer),
@@ -49,6 +67,8 @@ def main():
             subprocess.run(cmd,check=True)
             check_stock(out/"stock",duration)
             for flag, value, error in [("--offset","3","multiple of four"),("--observer","4","invalid dimensions"),
+                                       ("--sends-per-block","5","multiple of 4"),
+                                       ("--sends-per-block","1024","multiple of 4"),
                                        ("--tick-ns","0","invalid dimensions"),(None,None,"already exists")]:
                 bad = cmd.copy()
                 if flag in bad:
