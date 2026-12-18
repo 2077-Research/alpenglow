@@ -272,6 +272,7 @@ pub(crate) struct SimulationEnvironment {
     // optional bandwidth information
     // if provided, these will be used to simulate transmission delays
     // otherwise, transmission delay is ignored
+    pub(crate) shred_bytes: usize,
     delivery: Vec<(usize, std::sync::Arc<[SimTime]>)>,
     routes: Option<std::sync::Arc<[SimTime]>>,
     leader_bandwidth: Option<u64>,
@@ -289,6 +290,7 @@ impl SimulationEnvironment {
             validators,
             ping_servers,
             total_stake,
+            shred_bytes: alpenglow::shredder::MAX_DATA_PER_SHRED,
             delivery: vec![],
             routes: None,
             leader_bandwidth: None,
@@ -500,7 +502,7 @@ pub(crate) fn stake_threshold(
     threshold: f64,
 ) -> Vec<SimTime> {
     let mut timings = start_send_times.to_vec();
-    let mut arrivals = Vec::with_capacity(start_times.len());
+    let mut arrivals = Vec::with_capacity(start_send_times.len());
     let threshold_stake = threshold * environment.total_stake.inner() as f64;
     let unit = environment.validators.iter().all(|v| v.stake.inner() == 1);
     for (recipient, recipient_timing) in timings.iter_mut().enumerate() {

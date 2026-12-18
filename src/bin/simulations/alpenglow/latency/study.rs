@@ -109,7 +109,7 @@ mod pipeline;
 
 #[derive(Debug, clap::Args)]
 pub(crate) struct Options {
-    /// Run a chain instead of printing the original one-slot latency matrix.
+    /// Run a chain instead of printing the one-slot latency matrix.
     #[arg(long)]
     output: Option<std::path::PathBuf>,
     #[arg(long, default_value_t = 1)]
@@ -120,6 +120,12 @@ pub(crate) struct Options {
     slot_ns: u64,
     #[arg(long, default_value_t = 25)]
     replay_pct: u64,
+    /// 128-byte application sends, equally split across the four slices.
+    #[arg(long, default_value_t = 512)]
+    sends_per_block: usize,
+    /// Retain the simulator's 192-byte votes and 448-byte certificates.
+    #[arg(long)]
+    nominal_consensus: bool,
     #[arg(long, default_value_t = 1)]
     tick_ns: u64,
     #[arg(long)]
@@ -128,12 +134,35 @@ pub(crate) struct Options {
     detail: bool,
 }
 
+impl Options {
+    fn block_bytes(&self) -> usize {
+        // Four serialized SlicePayloads. Only one carries the 40-byte parent.
+        self.sends_per_block * 128 + 9 * ROTOR.slices + 40
+    }
+
+    fn proof_bytes(&self, cert: usize) -> usize {
+        // Reserve space for both notarization and finalization on the slow path.
+        if self.nominal_consensus {
+            cert
+        } else {
+            2 * cert - 32
+        }
+    }
+}
+
+fn cache_messages(env: &mut SimulationEnvironment, params: &LatencySimParams) {
+    env.cache_broadcast(params.vote_bytes);
+    if params.final_vote_bytes != params.vote_bytes {
+        env.cache_broadcast(params.final_vote_bytes);
+    }
+    env.cache_broadcast(params.cert_bytes);
+}
+
 type Sampler = ::alpenglow::disseminator::rotor::IidQuorumSampler<StakeWeightedSampler>;
 type Engine = SimulationEngine<AlpenglowLatencySimulation<Sampler, Sampler>>;
 
 fn engine(mut env: SimulationEnvironment, params: LatencySimParams) -> Engine {
-    env.cache_broadcast(VOTE_SIZE);
-    env.cache_broadcast(CERT_SIZE);
+    cache_messages(&mut env, &params);
     let builder = RotorInstanceBuilder::new(
         StakeWeightedSampler::new(env.validators.clone()).into_quorum_strategy(1),
         StakeWeightedSampler::new(env.validators.clone()).into_quorum_strategy(ROTOR.shreds),
@@ -143,7 +172,7 @@ fn engine(mut env: SimulationEnvironment, params: LatencySimParams) -> Engine {
 }
 
 pub(crate) fn run(path: &Path, offset: usize, opts: Options) -> Result<()> {
-    let env = environment(path)?;
+    let mut env = environment(path)?;
     ensure!(
         opts.blocks > 0
             && opts.blocks <= 1024
@@ -159,8 +188,21 @@ pub(crate) fn run(path: &Path, offset: usize, opts: Options) -> Result<()> {
         "draw offset must be a multiple of four"
     );
     let rotor_instances = draws(path, env.num_validators(), offset, opts.blocks)?;
-    let params = LatencySimParams::new(ROTOR, 4, opts.blocks);
+    let mut params = LatencySimParams::new(ROTOR, 4, opts.blocks);
     if let Some(dir) = &opts.output {
+        ensure!(
+            (4..=1020).contains(&opts.sends_per_block) && opts.sends_per_block.is_multiple_of(4),
+            "sends per block must be a multiple of 4 in 4..=1020"
+        );
+        // The 9 or 49 header bytes plus RS padding always consume one 64-byte
+        // unit. RegularShredder adds 301 wire bytes per shred (study_wire_sizes).
+        env.shred_bytes = 301 + 2 * (opts.sends_per_block / ROTOR.slices * 128 / 64 + 1);
+        if !opts.nominal_consensus {
+            params.vote_bytes = 152;
+            params.final_vote_bytes = 120;
+            // The merged final-certificate stage uses the larger fast certificate.
+            params.cert_bytes = 168 + 8 * env.num_validators().div_ceil(64);
+        }
         let client = routes(&path.join("client.bin"))?;
         ensure!(
             client.len() == env.num_validators(),

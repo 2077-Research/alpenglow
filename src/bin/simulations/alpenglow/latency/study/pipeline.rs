@@ -4,13 +4,10 @@
 //! Time-ordered, overlapping invocations of the Rotor and Alpenglow matrix stages.
 use std::io::BufWriter;
 
-use ::alpenglow::shredder::MAX_DATA_PER_SHRED;
-
 use super::*;
 use crate::discrete_event_simulator::Calendar;
 use crate::rotor::LatencyEvent as Rotor;
 
-const PAYLOAD: usize = ROTOR.slices * ROTOR.data_shreds * MAX_DATA_PER_SHRED;
 const ACCESS: SimTime = SimTime::new(500_000);
 fn ns(t: SimTime) -> u64 {
     t.nanos().expect("finite event")
@@ -119,17 +116,17 @@ impl<'a> Chain<'a> {
         self.resources.network.begin_matrix();
         if last {
             self.blocks[h].seal = now;
-            let bytes = PAYLOAD + 136;
+            let bytes = self.opts.block_bytes() + 136;
             let at = self.resources.network.send(leader, now, bytes, env);
             self.blocks[h].soft =
                 at + env.transmission_delay(bytes, leader) + self.access(leader.as_usize());
         }
         // Reserve only this slice. Direct(0) measures its offsets from the
         // actual send start, so earlier slices are never charged twice.
-        let start =
-            self.resources
-                .network
-                .send(leader, now, ROTOR.shreds * MAX_DATA_PER_SHRED, env);
+        let start = self
+            .resources
+            .network
+            .send(leader, now, ROTOR.shreds * env.shred_bytes, env);
         if g == 0 {
             self.blocks[h].first = start
         }
@@ -229,7 +226,8 @@ impl<'a> Chain<'a> {
             .collect();
         self.account(h);
         let obs = self.opts.observer;
-        let bytes = PAYLOAD + CERT_SIZE;
+        let bytes =
+            self.opts.block_bytes() + self.opts.proof_bytes(self.instance.params.cert_bytes);
         let env = &self.engine.environment;
         self.resources.network.begin_matrix();
         let at = self

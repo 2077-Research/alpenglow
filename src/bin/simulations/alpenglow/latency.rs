@@ -138,11 +138,22 @@ impl Event for LatencyEvent {
         environment: &SimulationEnvironment,
     ) -> Vec<SimTime> {
         // Normal and fast certificates count the same notarization votes.
-        let notar_threshold =
-            |threshold| stake_threshold(dependency_timings[0], environment, VOTE_SIZE, threshold);
+        let notar_threshold = |threshold| {
+            stake_threshold(
+                dependency_timings[0],
+                environment,
+                instance.params.vote_bytes,
+                threshold,
+            )
+        };
 
         let local_or_cert = |resources: &mut Resources| -> Vec<SimTime> {
-            broadcast_first_arrival_or_dep(dependency_timings[0], resources, environment, CERT_SIZE)
+            broadcast_first_arrival_or_dep(
+                dependency_timings[0],
+                resources,
+                environment,
+                instance.params.cert_bytes,
+            )
         };
 
         match self {
@@ -168,7 +179,12 @@ impl Event for LatencyEvent {
                     .expect("rotor block event should be recorded")
                     .to_vec()
             }
-            Self::NotarSend => broadcast(dependency_timings[0], resources, environment, VOTE_SIZE),
+            Self::NotarSend => broadcast(
+                dependency_timings[0],
+                resources,
+                environment,
+                instance.params.vote_bytes,
+            ),
             Self::LocalNotar => notar_threshold(0.6),
             Self::Notar => local_or_cert(resources),
             Self::LocalFastFinal => notar_threshold(0.8),
@@ -176,7 +192,7 @@ impl Event for LatencyEvent {
                 dependency_timings[0],
                 resources,
                 environment,
-                VOTE_SIZE,
+                instance.params.final_vote_bytes,
                 0.6,
             ),
             Self::LocalFinal => column_min(dependency_timings),
@@ -193,6 +209,9 @@ pub(crate) struct LatencySimParams {
     rotor_params: RotorParams,
     num_slots_per_window: usize,
     num_slots: usize,
+    vote_bytes: usize,
+    final_vote_bytes: usize,
+    cert_bytes: usize,
 }
 
 impl LatencySimParams {
@@ -206,6 +225,9 @@ impl LatencySimParams {
             rotor_params,
             num_slots_per_window,
             num_slots,
+            vote_bytes: VOTE_SIZE,
+            final_vote_bytes: VOTE_SIZE,
+            cert_bytes: CERT_SIZE,
         }
     }
 }
