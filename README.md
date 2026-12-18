@@ -4,20 +4,34 @@ This study extends [Quentin Kniep’s Alpenglow latency simulator](model/STOCK.m
 
 ## Client results at a 20 ms slot
 
-Each row pools three 512-block simulations with 25% replay. Latencies are medians from submission to receipt. The rate counts unique source blocks delivered with hard proof during the middle half of production. The default gives each LAN sender an independent uplink.
+Each row pools three 512-block simulations with 25% replay and 512 synthetic sends per block (64 KiB). Latencies are medians from submission to receipt. The rate counts unique source blocks delivered with hard proof during the middle half of production. Each LAN sender has an independent uplink in this table.
 
-| Validators per tier | Mode | Soft ms | Hard ms | Hard blocks/s |
+| Validators per tier | System | Soft p50 (ms) | Hard p50 (ms) | Hard-finalized blocks/s |
 |---|---|---:|---:|---:|
-| 504 equal stake | Alpenglow baseline | 302.1 | 641.1 | 10.0 |
-| 504 equal stake | Collision every block | 16.1 | 9,656.9 | 17.1 |
-| 504 equal stake | Collision every 8 blocks | 16.1 | 483.5 | 49.4 |
-| 638 Solana weights | Alpenglow baseline | 97.0 | 127.3 | 26.9 |
-| 638 Solana weights | Collision every block | 23.9 | 229.7 | 47.1 |
-| 638 Solana weights | Collision every 8 blocks | 23.9 | 213.4 | 47.9 |
+| 504 equal-stake | Alpenglow baseline | 301.7 | 563.6 | 10.0 |
+| 504 equal-stake | Collision, 1 block | 15.0 | 9,548.2 | 16.9 |
+| 504 equal-stake | Collision, 8 blocks | 15.0 | 418.1 | 50.0 |
+| 638 Solana-weighted | Alpenglow baseline | 96.6 | 124.9 | 27.1 |
+| 638 Solana-weighted | Collision, 1 block | 19.1 | 196.7 | 46.6 |
+| 638 Solana-weighted | Collision, 8 blocks | 19.1 | 206.4 | 48.0 |
 
-The baseline soft receipt is a leader promise. Both Collision modes share the same LAN quorum receipt. On the equal-stake map, one-block checkpoints fell behind by 164–168 blocks per window. Batching let the WAN keep up over the observed interval. Its 49.4 blocks/s includes earlier receipts catching up against 48.4 blocks/s of production. On the Solana-weighted map, batching raised the hard delivery rate over the baseline but added 86.1 ms to median hard latency.
+The baseline soft receipt is a leader promise. Both Collision modes share the same LAN quorum receipt. On the equal-stake map, one-block checkpoints fell behind by 164–168 blocks per window. Eight-block checkpoints delivered earlier work during the window, which explains a rate above the 48.5 blocks/s production rate. On the Solana-weighted map, eight-block checkpoints raised the hard delivery rate but increased median hard latency.
 
-**The upload assumption matters.** With one [shared 10 Gbit/s site uplink](model/results/site.csv), the eight-block rate fell to 18.2 and 15.1 blocks/s respectively, with growing queues on both maps. Every LAN validator uploads a full 128 KiB block plus proof to one WAN partner, even when voting once per eight blocks.
+**A shared uplink changes the result.** With a single [10 Gbit/s site link](model/results/site.csv), eight-block Collision delivered 36.9 and 29.3 blocks/s respectively. The backlog grew by 56–64 and 96–104 blocks per window. These rates do not represent sustained capacity. Every LAN validator uploads a complete certified block to its WAN partner regardless of checkpoint cadence.
+
+**Vote timing and block size.** The [audit](model/AUDIT.md) compares upstream’s two scheduled broadcasts with the validator’s single notarization vote stream. These results use one broadcast for the 60% and 80% thresholds. [Workload controls](model/results/workloads.csv) cover 31, 64 and 120 KiB and compare measured message sizes with upstream’s nominal sizes.
+
+### Effect of block size
+
+Eight-block checkpoints on the 638-validator map with independent uplinks illustrate the effect on the client. Shorter slots put more pressure on sender bandwidth.
+
+| Data per block | Sends | 20 ms slot soft / hard p50 | 1 ms slot soft / hard p50 |
+|---|---:|---:|---:|
+| 31 KiB | 248 | 18.4 / 202.7 ms | 55.3 / 223.4 ms |
+| 64 KiB | 512 | 19.1 / 206.4 ms | 102.1 / 224.1 ms |
+| 120 KiB | 960 | 20.4 / 210.1 ms | 176.7 / 271.1 ms |
+
+At 1 ms the backlog grew in some trials. These medians describe 512-block runs. [Per-profile rates and queue growth](model/results/workloads.csv) · [Raw events](model/results/workloads.zip)
 
 ## Slot-time sweep
 

@@ -1,10 +1,10 @@
 {
-  "run_date_utc": "2026-12-16",
+  "run_date_utc": "2026-12-18",
   "upstream_alpenglow": "b3328bde927a546e67ac3d6b7f7ab6f3688459de",
   "one_slot_fixture_adapter": "51d1ca359421332591e17bed56a1cbbe0f26b753",
-  "baseline_branch_at_run": "765b806f73b4a949d241ae47b2c669f923a56e67",
-  "collision_model_source_commit": "00cb2234554c017d122d55d7e7ebc9f3f3a59c45",
-  "rust_executable_sha256": "4e11ab584a4e3f1899f1a4c1609ec5e97c1f631528d748135790b6536a5dad43",
+  "baseline_branch_at_run": "3c3efc2bbac2ea5b21770f287a18d096724c831b",
+  "collision_model_source_commit": "3eb9eb516bf537f8defc08da0a5b6290c99cdb75",
+  "rust_executable_sha256": "daff8a2f85a8e6566ad16432b4b567d00b21b883781187b3adb188ba79e5d34d",
   "input_manifest_sha256": "bae7ae3ddfb0620d1153950a168ea790ad97e6170fddfde18061ba695739bde4",
   "machine": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -17,19 +17,10 @@
   },
   "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
   "python": "3.12.3",
-  "release_build": "cargo build --release --locked --offline --features cli,simulations --bin simulations -j 6",
-  "post_lint_check": {
-    "source": "5c34c99229ca4d70518c286d02e1d8c1709abbde",
-    "binary_sha256": "d3b8e58009a87f3fad23e200282035ed5fbeec779ae8b631e3b7b8abdc298d9c",
-    "identical_trials": [
-      "smoke",
-      "diverse-20.0-25-307-stream-512-16",
-      "solana-20.0-25-307-stream-512-16"
-    ]
-  },
+  "release_build": "cargo build --release --locked --offline --features cli,simulations --bin simulations -j 5",
   "isolation_replica_sha256": {
-    "diverse": "d3a7032f162eaf46f7dfaa6bebb09d3d48007f507feef5757f1927a39fcea9c1",
-    "solana": "a0d3e8c2fe7c3fe551aa134be64edc638b61f77f72c0070a938febfa8e081e94"
+    "diverse": "e09988a30da2bdd4e2b0efc96cd6bce4d9e40e15c1367565f103b63b016320df",
+    "solana": "06e753db8c62aa24387d7ec60113f12d5959fe377b446b21568f122ef8d05e2c"
   },
   "map_validator_counts": {
     "diverse": 504,
@@ -80,14 +71,20 @@
       "solana": 3192000
     }
   },
-  "send_positions_per_block": 248,
+  "send_positions_per_block": 512,
   "rotor_slices": 4,
   "data_shreds": 32,
   "total_shreds_per_slice": 64,
-  "shred_bytes": 1024,
-  "block_data_bytes": 131072,
-  "vote_bytes": 192,
-  "certificate_bytes": 448,
+  "shred_bytes": 815,
+  "block_data_bytes": 65612,
+  "vote_bytes": {
+    "notar": 152,
+    "finalize": 120
+  },
+  "certificate_bytes": {
+    "diverse": 232,
+    "solana": 248
+  },
   "checkpoint_bytes": 192,
   "lan_one_way_ns": 500000,
   "scheduler_tick_ns": 1,
@@ -103,27 +100,51 @@
   "counts": {
     "main": 336,
     "clock": 4,
-    "site": 12
+    "site": 12,
+    "workloads": 72,
+    "workload_overlap": 12,
+    "unique": 412
   },
   "submission_sample_interval_ns": 5000000,
   "simulation_commands": [
-    "python3 -B model/streaming.py smoke",
-    "python3 -B model/streaming.py run --maps diverse --paces 0.5 --replay 25 --seeds 307",
-    "set -e",
-    "export MODEL_SITE_BPS=0",
-    "nice -n 5 python3 -B model/streaming.py run --workers 10 --heights 512 --replay 25 --loads stream",
-    "nice -n 5 python3 -B model/streaming.py run --workers 10",
-    "for tick in 1 10; do",
-    "  nice -n 5 python3 -B model/streaming.py run --workers 10 --tick-us \"$tick\" --paces 0.5 --replay 25 --seeds 307 --loads stream",
-    "done",
-    "MODEL_SITE_BPS=10000000000 nice -n 5 python3 -B model/streaming.py run --workers 10 --paces 20 0.5 --heights 512 --replay 25 --loads stream"
+    "WORKERS=10 nice -n 5 bash model/reproduce.sh",
+    "python3 -B model/plot_results.py"
   ],
   "controls": [
-    "python3 -B model/check_upstream.py",
+    "python3 -B model/check_upstream.py --original ../alpenglow-baseline/target/one-slot",
     "python3 -B model/check_trials.py",
     "python3 -B model/check_isolation.py ../alpenglow-baseline/target/release/simulations",
     "python3 -B model/check_clock.py",
     "python3 -B model/repeat_trial.py",
     "python3 -B model/check_results.py"
-  ]
+  ],
+  "report_commit": "7f82eda38a1d64c5aaf7816804edbb971829ca61",
+  "proof_budget_bytes": {
+    "diverse": 432,
+    "solana": 464
+  },
+  "workload_controls": {
+    "sends_per_block": [
+      248,
+      512,
+      960
+    ],
+    "slot_ms": [
+      20,
+      1
+    ],
+    "profiles": [
+      "measured",
+      "nominal"
+    ],
+    "nominal_vote_bytes": 192,
+    "nominal_certificate_bytes": 448
+  },
+  "audit": {
+    "parent": "98fa4f852e0bf0ba3d1fd4f1055df39fb8e5eabf",
+    "agave": "a6fda88f0e8bf06a3a7756d138471a4cff74be6a",
+    "original_timestamps": 72030,
+    "matched": 30870,
+    "earlier": 41160
+  }
 }
