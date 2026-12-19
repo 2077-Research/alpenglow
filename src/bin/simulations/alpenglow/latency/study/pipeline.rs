@@ -62,12 +62,31 @@ struct Block {
     proposal: Vec<SimTime>,
 }
 
+fn wait_for(times: &mut [SimTime], required: &[SimTime]) {
+    assert_eq!(times.len(), required.len());
+    for (t, &at) in times.iter_mut().zip(required) {
+        *t = (*t).max(at);
+    }
+}
+
+type Csv = BufWriter<fs::File>;
+
+fn csv(dir: &Path, name: &str, header: &str) -> Result<Csv> {
+    let mut out = BufWriter::new(fs::File::create_new(dir.join(name))?);
+    writeln!(out, "{header}")?;
+    Ok(out)
+}
+
 struct Chain<'a> {
     tier: Tier,
     engine: Engine,
     instance: &'a LatencySimInstance,
     resources: Resources,
     blocks: Vec<Block>,
+    written: usize,
+    summary: Csv,
+    replicas: Option<Csv>,
+    transfers: Option<Csv>,
     replay: Vec<SimTime>,
     opts: &'a Options,
     client: &'a [SimTime],
@@ -75,19 +94,42 @@ struct Chain<'a> {
 
 impl<'a> Chain<'a> {
     fn new(
+        dir: &Path,
         tier: Tier,
         env: SimulationEnvironment,
         instance: &'a LatencySimInstance,
         opts: &'a Options,
         client: &'a [SimTime],
-    ) -> Self {
+    ) -> Result<Self> {
         let n = env.num_validators();
         let count = if opts.idle && matches!(tier, Stock | Isolated | One) {
             1
         } else {
             opts.blocks / tier.batch()
         };
-        Self {
+        fs::create_dir_all(dir)?;
+        let detail = |enabled, name, header| {
+            (opts.detail && enabled)
+                .then(|| csv(dir, name, header))
+                .transpose()
+        };
+        Ok(Self {
+            written: 0,
+            summary: csv(
+                dir,
+                "blocks.csv",
+                "slot,leader,start_ns,first_shred_ns,seal_ns,executed_ns,final_ns,receipt_ns,bytes,queue_ns,soft_ns,access_ns,checkpoint_ready_ns",
+            )?,
+            replicas: detail(
+                true,
+                "replicas.csv",
+                "slot,node,executed_ns,vote_ns,notar_ns,final_ns,proposal_received_ns",
+            )?,
+            transfers: detail(
+                tier.wan(),
+                "replay.csv",
+                "height,node,arrival_ns,replay_start_ns,replay_end_ns",
+            )?,
             tier,
             engine: engine(env, instance.params.clone()),
             instance,
@@ -96,7 +138,7 @@ impl<'a> Chain<'a> {
             replay: vec![SimTime::ZERO; n],
             opts,
             client,
-        }
+        })
     }
     fn handoff(&self, h: usize) -> bool {
         h > 0 && h.is_multiple_of(self.instance.params.num_slots_per_window)
@@ -205,8 +247,8 @@ impl<'a> Chain<'a> {
 
     fn prepare(&mut self, h: usize, q: &mut Queue) {
         let mut votes = self.blocks[h].executed.clone();
-        for (v, &arrival) in self.blocks[h].proposal.iter().enumerate() {
-            votes[v] = votes[v].max(arrival);
+        if self.tier.wan() {
+            wait_for(&mut votes, &self.blocks[h].proposal);
         }
         if h > 0 {
             let prev = &self.blocks[h - 1];
@@ -215,9 +257,7 @@ impl<'a> Chain<'a> {
             } else {
                 &prev.votes
             };
-            for (v, t) in votes.iter_mut().enumerate() {
-                *t = (*t).max(parent[v]);
-            }
+            wait_for(&mut votes, parent);
         }
         q.push(
             *votes.iter().min().expect("nonempty roster"),
@@ -226,15 +266,12 @@ impl<'a> Chain<'a> {
         self.blocks[h].votes = votes;
     }
 
-    fn decide(&mut self, h: usize, now: SimTime, q: &mut Queue) {
+    fn decide(&mut self, h: usize, now: SimTime, q: &mut Queue) -> Result<()> {
         use LatencyEvent::*;
         use LatencyTestStage::{Final1, Final2};
         let mut rows = Timings::default();
         let b = &mut self.blocks[h];
-        rows.initialize(Block, b.votes.len());
-        for (v, &at) in b.votes.iter().enumerate() {
-            rows.record(Block, at, id(v));
-        }
+        rows.set(Block, std::mem::take(&mut b.votes));
         self.resources.network.begin_matrix();
         self.engine.run_stages(
             self.instance,
@@ -244,27 +281,19 @@ impl<'a> Chain<'a> {
         );
         // A certificate can arrive ahead of the data. A final vote still
         // requires this validator's local state and parent evidence.
-        b.notar = rows
-            .get(LatencyEvent::Notar)
-            .expect("missing notarization row")
-            .to_vec();
-        rows.initialize(LatencyEvent::Notar, b.votes.len());
-        for (v, &at) in b.notar.iter().enumerate() {
-            rows.record(LatencyEvent::Notar, at.max(b.votes[v]), id(v));
-        }
+        b.votes = rows.take(Block);
+        b.notar = rows.take(Notar);
+        let mut ready = b.notar.clone();
+        wait_for(&mut ready, &b.votes);
+        rows.set(Notar, ready);
         self.engine.run_stages(
             self.instance,
             &mut rows,
             &mut self.resources,
             [Final1, Final2],
         );
-        b.finalized = rows
-            .get(Final)
-            .expect("missing finality row")
-            .iter()
-            .zip(&b.votes)
-            .map(|(&t, &vote)| t.max(vote))
-            .collect();
+        b.finalized = rows.take(Final);
+        wait_for(&mut b.finalized, &b.votes);
         self.account(h);
         let obs = self.opts.observer;
         let proof = self.opts.proof_bytes(self.instance.params.cert_bytes);
@@ -302,6 +331,7 @@ impl<'a> Chain<'a> {
                 self.open(h + 1, now, q);
             }
         }
+        self.record(h)
     }
 
     fn replay_prefix(
@@ -310,13 +340,12 @@ impl<'a> Chain<'a> {
         arrivals: &[SimTime],
         now: SimTime,
         q: &mut Queue,
-        trace: &mut Option<BufWriter<fs::File>>,
     ) -> Result<()> {
         let cost = SimTime::new(self.opts.slot_ns * self.opts.replay_pct / 100);
         for (v, (&arrival, end)) in arrivals.iter().zip(&mut self.replay).enumerate() {
             let start = arrival.max(*end);
             *end = start + cost;
-            if let Some(out) = trace {
+            if let Some(out) = &mut self.transfers {
                 writeln!(
                     out,
                     "{},{v},{},{},{}",
@@ -385,65 +414,64 @@ impl<'a> Chain<'a> {
         }
     }
 
-    fn write(&self, dir: &Path) -> Result<()> {
-        fs::create_dir_all(dir)?;
-        let mut blocks = BufWriter::new(fs::File::create_new(dir.join("blocks.csv"))?);
+    fn record(&mut self, h: usize) -> Result<()> {
+        // A child waits for its parent's votes or certificate. Equal vote
+        // times are processed in insertion order on the shared calendar.
+        ensure!(h == self.written, "out-of-order decision");
+        let b = &self.blocks[h];
+        let v = self.opts.observer;
+        let leader = self.leader(h).as_usize();
+        let access = self.access(leader);
+        ensure!(
+            !b.finalized.is_empty()
+                && b.receipt >= b.finalized[v]
+                && b.finalized[v] >= b.executed[v],
+            "unfinished proof"
+        );
         writeln!(
-            blocks,
-            "slot,leader,start_ns,first_shred_ns,seal_ns,executed_ns,final_ns,receipt_ns,bytes,queue_ns,soft_ns,access_ns,checkpoint_ready_ns"
+            self.summary,
+            "{h},{leader},{},{},{},{},{},{},{},{},{},{},{}",
+            ns(b.start),
+            ns(b.first),
+            ns(b.seal),
+            ns(b.executed[v]),
+            ns(b.finalized[v]),
+            ns(b.receipt),
+            b.bytes,
+            b.peak,
+            ns(b.soft),
+            ns(access),
+            b.proposal.get(v).map_or(0, |&p| ns(p.max(b.executed[v])))
         )?;
-        let mut detail = if self.opts.detail {
-            let mut out = BufWriter::new(fs::File::create_new(dir.join("replicas.csv"))?);
-            writeln!(
-                out,
-                "slot,node,executed_ns,vote_ns,notar_ns,final_ns,proposal_received_ns"
-            )?;
-            Some(out)
-        } else {
-            None
-        };
-        for (h, b) in self.blocks.iter().enumerate() {
-            let v = self.opts.observer;
-            let leader = self.leader(h).as_usize();
-            ensure!(
-                !b.finalized.is_empty()
-                    && b.receipt >= b.finalized[v]
-                    && b.finalized[v] >= b.executed[v],
-                "unfinished proof"
-            );
-            writeln!(
-                blocks,
-                "{h},{leader},{},{},{},{},{},{},{},{},{},{},{}",
-                ns(b.start),
-                ns(b.first),
-                ns(b.seal),
-                ns(b.executed[v]),
-                ns(b.finalized[v]),
-                ns(b.receipt),
-                b.bytes,
-                b.peak,
-                ns(b.soft),
-                ns(self.access(leader)),
-                b.proposal.get(v).map_or(0, |&p| ns(p.max(b.executed[v])))
-            )?;
-            if let Some(out) = &mut detail {
-                for (i, &at) in b.executed.iter().enumerate() {
-                    writeln!(
-                        out,
-                        "{h},{i},{},{},{},{},{}",
-                        ns(at),
-                        ns(b.votes[i]),
-                        ns(b.notar[i]),
-                        ns(b.finalized[i]),
-                        b.proposal.get(i).copied().map_or(0, ns)
-                    )?;
-                }
+        if let Some(out) = &mut self.replicas {
+            for (i, &at) in b.executed.iter().enumerate() {
+                writeln!(
+                    out,
+                    "{h},{i},{},{},{},{},{}",
+                    ns(at),
+                    ns(b.votes[i]),
+                    ns(b.notar[i]),
+                    ns(b.finalized[i]),
+                    b.proposal.get(i).copied().map_or(0, ns)
+                )?;
             }
         }
-        if let Some(mut out) = detail {
+        self.written += 1;
+        if h > 0 {
+            self.blocks[h - 1] = Block::default();
+        }
+        Ok(())
+    }
+
+    fn finish(mut self) -> Result<()> {
+        ensure!(self.written == self.blocks.len(), "unfinished proof");
+        self.summary.flush()?;
+        if let Some(mut out) = self.replicas {
             out.flush()?;
         }
-        blocks.flush()?;
+        if let Some(mut out) = self.transfers {
+            out.flush()?;
+        }
         Ok(())
     }
 }
@@ -456,7 +484,17 @@ pub(super) fn run(
     instance: LatencySimInstance,
 ) -> Result<()> {
     let mut q = Queue::new(opts.tick_ns);
-    let mut chains = vec![Chain::new(Stock, env.clone(), &instance, opts, &client)];
+    let mut chains = Vec::new();
+    let mut add = |tier: Tier, name: &str, links| -> Result<()> {
+        ensure!(chains.len() == tier as usize, "unexpected tier order");
+        let mut chain = Chain::new(&dir.join(name), tier, links, &instance, opts, &client)?;
+        if !tier.wan() {
+            chain.open(0, SimTime::ZERO, &mut q);
+        }
+        chains.push(chain);
+        Ok(())
+    };
+    add(Stock, "stock", env.clone())?;
     if opts.paired {
         let n = env.num_validators();
         let mut routes = vec![ACCESS; n * n];
@@ -465,36 +503,18 @@ pub(super) fn run(
         }
         let mut lan = env.clone().with_routes(routes);
         cache_messages(&mut lan, &instance.params);
-        for (tier, links) in [
-            (Lan, lan.clone()),
-            (One, env.clone()),
-            (Eight, env),
-            (Isolated, lan),
-        ] {
-            if tier != Isolated || opts.idle {
-                chains.push(Chain::new(tier, links, &instance, opts, &client));
-            }
+        add(Lan, "lan", lan.clone())?;
+        add(One, "one", env.clone())?;
+        add(Eight, "eight", env)?;
+        if opts.idle {
+            add(Isolated, "single", lan)?;
         }
     }
     let mut site = [Resources::new(1), Resources::new(1)];
-    let mut traces = [None, None];
-    if opts.detail && opts.paired {
-        for (trace, name) in traces.iter_mut().zip(["one", "eight"]) {
-            fs::create_dir_all(dir.join(name))?;
-            let mut out = BufWriter::new(fs::File::create_new(dir.join(name).join("replay.csv"))?);
-            writeln!(out, "height,node,arrival_ns,replay_start_ns,replay_end_ns")?;
-            *trace = Some(out);
-        }
-    }
-    for chain in &mut chains {
-        if !chain.tier.wan() {
-            chain.open(0, SimTime::ZERO, &mut q);
-        }
-    }
     while let Some((now, action)) = q.pop() {
         match action {
             Action::Slice(t, h, g) => chains[t as usize].slice(h, g, now, &mut q),
-            Action::Decide(t, h) => chains[t as usize].decide(h, now, &mut q),
+            Action::Decide(t, h) => chains[t as usize].decide(h, now, &mut q)?,
             Action::Propose(t, h) => chains[t as usize].propose(h, now, &mut q),
             Action::Replay(source, h, mut arrivals) => {
                 if opts.site_bps != 0 {
@@ -516,34 +536,16 @@ pub(super) fn run(
                     *t += delay;
                 }
                 if !opts.idle || source == Isolated {
-                    chains[One as usize].replay_prefix(
-                        h,
-                        &arrivals,
-                        now,
-                        &mut q,
-                        &mut traces[0],
-                    )?;
+                    chains[One as usize].replay_prefix(h, &arrivals, now, &mut q)?;
                 }
                 if source == Lan {
-                    chains[Eight as usize].replay_prefix(
-                        h,
-                        &arrivals,
-                        now,
-                        &mut q,
-                        &mut traces[1],
-                    )?;
+                    chains[Eight as usize].replay_prefix(h, &arrivals, now, &mut q)?;
                 }
             }
         }
     }
-    for out in traces.iter_mut().flatten() {
-        out.flush()?;
-    }
-    for (chain, name) in chains
-        .iter()
-        .zip(["stock", "lan", "one", "eight", "single"])
-    {
-        chain.write(&dir.join(name))?;
+    for chain in chains {
+        chain.finish()?;
     }
     Ok(())
 }

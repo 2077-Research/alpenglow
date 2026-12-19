@@ -308,10 +308,10 @@ mod tests {
         };
         let mut resources = Resources::new(5);
         let mut rows = Timings::default();
-        rows.initialize(Block, 5);
-        for i in 0..5 {
-            rows.record(Block, SimTime::from_secs(i as f64), ValidatorIndex::new(i));
-        }
+        rows.set(
+            Block,
+            (0..5).map(|i| SimTime::from_secs(i as f64)).collect(),
+        );
         for stage in [LatencyTestStage::Notar, LatencyTestStage::Final1] {
             for event in stage.events(&instance.params) {
                 let deps = event
@@ -321,10 +321,7 @@ mod tests {
                     .collect::<Vec<_>>();
                 let row =
                     event.calculate_timing(SimTime::ZERO, &deps, &instance, &mut resources, &env);
-                rows.initialize(event, 5);
-                for (i, t) in row.into_iter().enumerate() {
-                    rows.record(event, t, ValidatorIndex::new(i as u64));
-                }
+                rows.set(event, row);
             }
         }
         // One second per vote. The third and fourth senders cross 60% and 80%.
