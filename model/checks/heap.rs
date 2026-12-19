@@ -1,45 +1,42 @@
 // Copyright (c) Anza Technology, Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-mod independent {
-    use super::SimTime;
-    use std::{cmp::Ordering, collections::BinaryHeap};
+//! Independent stable queue for the bounded geographic clock check.
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
 
-    struct Entry<A>(SimTime, u64, A);
-    impl<A> Ord for Entry<A> {
-        fn cmp(&self, rhs: &Self) -> Ordering {
-            (rhs.0, rhs.1).cmp(&(self.0, self.1))
-        }
-    }
-    impl<A> PartialOrd for Entry<A> {
-        fn partial_cmp(&self, rhs: &Self) -> Option<Ordering> {
-            Some(self.cmp(rhs))
-        }
-    }
-    impl<A> PartialEq for Entry<A> {
-        fn eq(&self, rhs: &Self) -> bool {
-            (self.0, self.1) == (rhs.0, rhs.1)
-        }
-    }
-    impl<A> Eq for Entry<A> {}
+use super::SimTime;
 
-    pub(crate) struct Calendar<A> {
-        tick: u64,
-        seq: u64,
-        entries: BinaryHeap<Entry<A>>,
+pub(super) struct Calendar<A> {
+    tick: u64,
+    queue: BinaryHeap<Reverse<(SimTime, usize)>>,
+    actions: Vec<Option<A>>,
+}
+
+impl<A> Calendar<A> {
+    pub(super) fn new(tick: u64) -> Self {
+        Self {
+            tick,
+            queue: BinaryHeap::new(),
+            actions: Vec::new(),
+        }
     }
-    impl<A> Calendar<A> {
-        pub(crate) fn new(tick: u64) -> Self {
-            Self { tick, seq: 0, entries: BinaryHeap::new() }
-        }
-        pub(crate) fn push(&mut self, at: SimTime, action: A) {
-            let rounded = SimTime::new(at.nanos().unwrap().div_ceil(self.tick) * self.tick);
-            self.entries.push(Entry(rounded, self.seq, action));
-            self.seq += 1;
-        }
-        pub(crate) fn pop(&mut self) -> Option<(SimTime, A)> {
-            self.entries.pop().map(|e| (e.0, e.2))
-        }
+
+    pub(super) fn push(&mut self, at: SimTime, action: A) {
+        let ticks = at.nanos().expect("finite event time").div_ceil(self.tick);
+        // The insertion index breaks ties independently of the action payload.
+        self.queue.push(Reverse((
+            SimTime::new(ticks * self.tick),
+            self.actions.len(),
+        )));
+        self.actions.push(Some(action));
+    }
+
+    pub(super) fn pop(&mut self) -> Option<(SimTime, A)> {
+        let Reverse((at, index)) = self.queue.pop()?;
+        Some((
+            at,
+            self.actions[index].take().expect("unique insertion index"),
+        ))
     }
 }
-pub(crate) use independent::Calendar;

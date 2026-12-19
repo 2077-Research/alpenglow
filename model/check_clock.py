@@ -22,11 +22,14 @@ def main():
             shutil.copyfile(ROOT.parent / name, root / name)
         for name in ("src", "benches", ".cargo"):
             shutil.copytree(ROOT.parent / name, root / name)
-        simulator = root / "src/bin/simulations/discrete_event_simulator.rs"
-        text = simulator.read_text()
-        start = text.index("/// The queued unit")
-        end = text.index("/// Information about the environment", start)
-        simulator.write_text(text[:start] + (ROOT / "checks/heap.rs").read_text() + text[end:])
+        pipeline = root / "src/bin/simulations/alpenglow/latency/study/pipeline.rs"
+        source = pipeline.read_text()
+        calendar_import = "use crate::discrete_event_simulator::Calendar;"
+        if source.count(calendar_import) != 1:
+            raise RuntimeError("cannot identify the pipeline calendar import")
+        shutil.copyfile(ROOT / "checks/heap.rs", pipeline.with_name("heap.rs"))
+        heap_import = '#[path = "heap.rs"] mod heap; use heap::Calendar;'
+        pipeline.write_text(source.replace(calendar_import, heap_import))
         target = ROOT / "target/heap"
         subprocess.run(["cargo", "build", "--release", "--offline", "--locked", "--features",
                         "cli,simulations", "--bin", "simulations", "--target-dir", target, "-j", "4"],
