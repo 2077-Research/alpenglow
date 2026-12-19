@@ -11,6 +11,7 @@ import json
 import math
 import zipfile
 from collections import defaultdict
+
 from inputs import ROOT, cache
 from streaming import production_window, tag_times
 from suite import (CONTROL_TICKS, FILES, HEIGHTS, LONG, MODES, MS, OUTPUT, PACES, PAIRED, TICK,
@@ -145,6 +146,15 @@ def medians(soft, hard):
     return dict(samples=len(soft), soft_p50_ms=quantiles(soft)[0], hard_p50_ms=quantiles(hard)[0])
 
 
+def pooled(trials):
+    """Pools client observations and measurement windows across seeds, one mode at a time."""
+    for mode in MODES:
+        clients = [row for tags, _ in trials for row in tags[mode]]
+        windows = [details[mode] for _, details in trials if details]
+        soft, hard = latencies(clients)
+        yield mode, soft, hard, rates(windows) if windows else {}
+
+
 def workload_report():
     rows = []
     with zipfile.ZipFile(WORKLOADS) as z:
@@ -152,13 +162,11 @@ def workload_report():
         for group in workload_groups():
             case = group[0]
             trials = [read_trial(z, c) for c in group]
-            for mode in MODES:
-                pairs = [latencies(clients[mode]) for clients, _ in trials]
-                soft, hard = ([t for pair in pairs for t in pair[i]] for i in (0, 1))
+            for mode, soft, hard, stats in pooled(trials):
                 rows.append(dict(map=case.roster, slot_ms=case.slot_ms, sends=case.sends,
                                  application_kib=case.sends / 8, shred_bytes=case.sends + 303,
                                  consensus="nominal" if case.nominal else "measured", mode=mode,
-                                 **medians(soft, hard), **rates([w[mode] for _, w in trials])))
+                                 **medians(soft, hard), **stats))
     write_csv("workloads.csv", rows)
 
 
@@ -172,9 +180,7 @@ def site_report():
             for (before, _), (after, _) in zip(independent, capped, strict=True):
                 assert before["stock"] == after["stock"]
             for label, trials in (("independent", independent), ("10 Gbit/s", capped)):
-                for mode in MODES:
-                    hard = [t for clients, _ in trials for t in latencies(clients[mode])[1]]
-                    stats = rates([windows[mode] for _, windows in trials])
+                for mode, _, hard, stats in pooled(trials):
                     rows.append(dict(map=name, slot_ms=pace, site=label, mode=mode, samples=len(hard),
                                      production_s=stats["production_s"], min_backlog_delta=stats["min_backlog_delta"],
                                      max_backlog_delta=stats["max_backlog_delta"], hard_p50_ms=quantiles(hard, 4)[0],
@@ -185,24 +191,29 @@ def site_report():
 def summarize():
     site_report()
     workload_report()
-    samples = defaultdict(lambda: ([], []))
-    windows = defaultdict(list)
-    per_seed = []
+    groups = defaultdict(list)
+    for case in cases():
+        groups[case.roster, case.slot_ms, case.replay_pct, case.load, case.heights].append(case)
+
+    summary, per_seed = [], {}
     with zipfile.ZipFile(RAW) as z:
         assert z.testzip() is None
-        for case in cases():
-            name, pace, pct, seed, load, count, *_ = case
-            clients, details = read_trial(z, case)
-            for mode in MODES:
-                k = (name, pace, pct, load, count, mode)
-                soft, hard = latencies(clients[mode])
-                samples[k][0].extend(soft)
-                samples[k][1].extend(hard)
-                if details:
-                    windows[k].append(details[mode])
-                per_seed.append(dict(map=name, slot_ms=pace, replay_pct=pct, load=load,
-                                     heights=count if details else "", mode=mode, seed=seed,
-                                     **medians(soft, hard), **details.get(mode, {})))
+        for (name, pace, pct, load, count), group in groups.items():
+            assert tuple(case.seed for case in group) == PAIRED
+            config = dict(map=name, slot_ms=pace, replay_pct=pct, load=load,
+                          heights=count if load == "stream" else "")
+            trials = [read_trial(z, case) for case in group]
+            for case, (clients, details) in zip(group, trials, strict=True):
+                for mode in MODES:
+                    per_seed[case, mode] = dict(**config, mode=mode, seed=case.seed,
+                                                **medians(*latencies(clients[mode])),
+                                                **details.get(mode, {}))
+            for mode, soft, hard, stats in pooled(trials):
+                row = dict(**config, mode=mode, seeds=len(group), samples=len(soft))
+                for label, times in (("soft", soft), ("hard", hard)):
+                    for (p, _), value in zip(PERCENTILES, quantiles(times), strict=True):
+                        row[f"{label}_p{p}_ms"] = value
+                summary.append(dict(**row, **stats))
         precision = []
         for case, tick in controls((TICK, *CONTROL_TICKS)):
             clients, _ = read_trial(z, case, tick)
@@ -211,19 +222,8 @@ def summarize():
                                       replay_pct=case.replay_pct, tick_ns=tick,
                                       mode=mode, **medians(*latencies(clients[mode]))))
         write_csv("precision.csv", precision)
-    write_csv("seeds.csv", per_seed)
-    summary = []
-    for group, (soft, hard) in samples.items():
-        name, pace, pct, load, count, mode = group
-        row = dict(map=name, slot_ms=pace, replay_pct=pct, load=load, heights=count if load == "stream" else "",
-                   mode=mode, seeds=len(PAIRED), samples=len(soft))
-        for label, times in (("soft", soft), ("hard", hard)):
-            for (p, _), value in zip(PERCENTILES, quantiles(times), strict=True):
-                row[f"{label}_p{p}_ms"] = value
-        if load == "stream":
-            row.update(rates(windows[group]))
-        summary.append(row)
-    write_csv("summary.csv",summary)
+    write_csv("seeds.csv", [per_seed[c, mode] for c in cases() for mode in MODES])
+    write_csv("summary.csv", summary)
     return summary
 
 
