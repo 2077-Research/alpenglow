@@ -169,10 +169,6 @@ impl<P: Protocol> SimulationEngine<P> {
         // simulation loop
         for stage in stages {
             for event in stage.events(self.builder.params()) {
-                timings.initialize(event, num_val);
-            }
-
-            for event in stage.events(self.builder.params()) {
                 let dep_timings = event
                     .dependencies(self.builder.params())
                     .into_iter()
@@ -189,9 +185,8 @@ impl<P: Protocol> SimulationEngine<P> {
                     resources,
                     &self.environment,
                 );
-                for (validator, latency) in latencies.iter().enumerate() {
-                    timings.record(event, *latency, ValidatorIndex::new(validator as u64));
-                }
+                assert_eq!(latencies.len(), num_val, "one timing per validator");
+                timings.set(event, latencies);
             }
         }
     }

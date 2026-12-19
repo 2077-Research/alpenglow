@@ -38,6 +38,13 @@ struct Block {
     finalized: Vec<SimTime>,
 }
 
+fn wait_for(times: &mut [SimTime], required: &[SimTime]) {
+    assert_eq!(times.len(), required.len());
+    for (t, &at) in times.iter_mut().zip(required) {
+        *t = (*t).max(at);
+    }
+}
+
 struct Chain<'a> {
     engine: Engine,
     instance: &'a LatencySimInstance,
@@ -174,9 +181,7 @@ impl<'a> Chain<'a> {
             } else {
                 &prev.votes
             };
-            for (v, t) in votes.iter_mut().enumerate() {
-                *t = (*t).max(parent[v]);
-            }
+            wait_for(&mut votes, parent);
         }
         q.push(
             *votes.iter().min().expect("nonempty roster"),
@@ -190,10 +195,7 @@ impl<'a> Chain<'a> {
         use LatencyTestStage::{Final1, Final2};
         let mut rows = Timings::default();
         let b = &mut self.blocks[h];
-        rows.initialize(Block, b.votes.len());
-        for (v, &at) in b.votes.iter().enumerate() {
-            rows.record(Block, at, id(v));
-        }
+        rows.set(Block, std::mem::take(&mut b.votes));
         self.resources.network.begin_matrix();
         self.engine.run_stages(
             self.instance,
@@ -203,27 +205,19 @@ impl<'a> Chain<'a> {
         );
         // A certificate can arrive ahead of the data. A final vote still
         // requires this validator's local state and parent evidence.
-        b.notar = rows
-            .get(LatencyEvent::Notar)
-            .expect("missing notarization row")
-            .to_vec();
-        rows.initialize(LatencyEvent::Notar, b.votes.len());
-        for (v, &at) in b.notar.iter().enumerate() {
-            rows.record(LatencyEvent::Notar, at.max(b.votes[v]), id(v));
-        }
+        b.votes = rows.take(Block);
+        b.notar = rows.take(Notar);
+        let mut ready = b.notar.clone();
+        wait_for(&mut ready, &b.votes);
+        rows.set(Notar, ready);
         self.engine.run_stages(
             self.instance,
             &mut rows,
             &mut self.resources,
             [Final1, Final2],
         );
-        b.finalized = rows
-            .get(Final)
-            .expect("missing finality row")
-            .iter()
-            .zip(&b.votes)
-            .map(|(&t, &vote)| t.max(vote))
-            .collect();
+        b.finalized = rows.take(Final);
+        wait_for(&mut b.finalized, &b.votes);
         self.account(h);
         let obs = self.opts.observer;
         let bytes =

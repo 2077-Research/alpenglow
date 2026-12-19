@@ -17,8 +17,6 @@ use std::io::{BufWriter, Write};
 use std::ops::{Add, AddAssign};
 use std::path::Path;
 
-use alpenglow::ValidatorIndex;
-
 use crate::discrete_event_simulator::{Event, Protocol, SimulationEnvironment, Stage};
 
 /// Simulated time in nanoseconds.
@@ -121,29 +119,19 @@ impl<E: Event> Timings<E> {
         }
     }
 
-    /// Initializes the timing vector for the given event to infinity.
-    pub(crate) fn initialize(&mut self, event: E, num_val: usize) {
-        self.event_timings
-            .insert(event, vec![SimTime::NEVER; num_val]);
+    /// Stores the complete validator row returned by an event.
+    pub(crate) fn set(&mut self, event: E, row: Vec<SimTime>) {
+        self.event_timings.insert(event, row);
+    }
+
+    /// Removes a completed row for use by the next stage or slot.
+    pub(crate) fn take(&mut self, event: E) -> Vec<SimTime> {
+        self.event_timings.remove(&event).expect("event has run")
     }
 
     /// Deletes all the rows from the [`HashMap`].
     pub(crate) fn clear(&mut self) {
         self.event_timings.clear();
-    }
-
-    /// Records the latency for the given event and validator.
-    pub(crate) fn record(&mut self, event: E, timing: SimTime, validator: ValidatorIndex) {
-        let vec = self
-            .event_timings
-            .get_mut(&event)
-            .expect("event row should be initialized");
-        let entry = vec
-            .get_mut(validator.as_usize())
-            .expect("validator index should be in range");
-        if timing < *entry {
-            *entry = timing;
-        }
     }
 
     /// Returns the start time.
@@ -343,8 +331,7 @@ mod tests {
     fn timings() {
         let mut timings = Timings::<LatencyEvent>::default();
         let event = LatencyEvent::BlockSent;
-        timings.initialize(event, 2);
-        timings.record(event, SimTime::new(10), ValidatorIndex::new(0));
+        timings.set(event, vec![SimTime::new(10), SimTime::NEVER]);
         assert_eq!(timings.get(event).unwrap()[0], SimTime::new(10));
         assert_eq!(timings.get(event).unwrap()[1], SimTime::NEVER);
     }
