@@ -6,7 +6,8 @@ import tempfile
 from pathlib import Path
 
 from inputs import cache
-from streaming import LONG, OUTPUT, Trial, check_trial, run
+from suite import LONG, OUTPUT, Trial
+from streaming import check_trial, run
 
 
 def main():

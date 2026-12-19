@@ -11,7 +11,7 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import NullLocator, StrMethodFormatter
 
 from stream_report import RAW, csv_rows
-from streaming import LONG, MODES, MS, OUTPUT, PACES, PAIRED, ROOT, Trial
+from suite import LONG, MODES, MS, OUTPUT, PACES, PAIRED, ROOT, Trial
 
 ROSTERS = {"diverse": "504 equal-stake validators", "solana": "638 Solana-weighted validators"}
 # Background, foreground, neutral grays and cyan accents from https://2077.xyz/.

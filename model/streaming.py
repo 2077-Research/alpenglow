@@ -11,48 +11,16 @@ import gzip
 import io
 import json
 import random
-import os
 import subprocess
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
-from functools import partial
 from itertools import product
 from pathlib import Path
-from typing import NamedTuple
 
-from inputs import ROOT, BINARY, MAPS, cache, load_inputs
+from inputs import BINARY, MAPS, cache, load_inputs, site_rate
 from check_trials import check_stock, records as rows
-
-PACES = (200, 100, 50, 20, 10, 1, 0.5, 0)
-PAIRED = (307, 331, 359)
-MS = 1000000
-OUTPUT = ROOT / "results"
-MODES = ("stock", "one", "eight")
-TICK = 1
-HEIGHTS = 128
-ISOLATED_DRAWS = 16
-LONG = 512
-DEFAULT_SENDS = 512
-FILES = ("clients.csv.gz", "blocks.csv.gz", "windows.json")
-
-
-class Trial(NamedTuple):
-    roster: str
-    slot_ms: float
-    replay_pct: int
-    seed: int
-    load: str = "stream"
-    heights: int = HEIGHTS
-    draws: int = ISOLATED_DRAWS
-    sends: int = DEFAULT_SENDS
-    nominal: bool = False
-
-    @property
-    def key(self):
-        return "-".join(map(str, (*self[:-1], "nominal" if self.nominal else "measured")))
-
-    def directory(self, base, tick_ns=TICK):
-        return base / f"runs-{tick_ns}" / self.key
+from suite import (DEFAULT_SENDS, FILES, HEIGHTS, ISOLATED_DRAWS, MS, OUTPUT,
+                   PACES, PAIRED, TICK, Trial, archives)
 
 
 def write_rows(out, records):
@@ -125,14 +93,14 @@ def sample_clients(blocks, case, tick_ns, validators):
                     return
 
 
-def run_nodes(work, inputs, case, index=0, tick_ns=TICK, binary=BINARY, *, detail=False):
+def run_nodes(work, inputs, case, index=0, tick_ns=TICK, binary=BINARY, *, detail=False, site_bps=0):
     idle = case.load == "idle"
     command = [binary, "--fixture", inputs[0], "--output", work, "--paired",
                "--blocks", str(8 if idle else case.heights), "--offset", str(4 * index),
                "--observer", str(inputs[2]), "--slot-ns", str(int(case.slot_ms * MS)),
                "--replay-pct", str(case.replay_pct), "--tick-ns", str(tick_ns),
                "--sends-per-block", str(case.sends),
-               "--site-bps", os.environ.get("MODEL_SITE_BPS", "0")]
+               "--site-bps", str(site_bps)]
     if case.nominal:
         command.append("--nominal-consensus")
     if idle:
@@ -196,11 +164,11 @@ def tag_times(seed, end):
         yield t + rng.randrange(5 * MS)
 
 
-def run(case: Trial, tick_ns=TICK, *, root=None, binary=BINARY):
+def run(case: Trial, tick_ns=TICK, site_bps=0, *, root=None, binary=BINARY):
     idle = case.load == "idle"
     if root is None and binary != BINARY:
         raise ValueError("alternative binaries need a separate trial directory")
-    base = cache() if root is None else root
+    base = cache(site_bps) if root is None else root
     dest = case.directory(base, tick_ns)
     if all((dest / name).is_file() for name in FILES):
         return dest
@@ -212,7 +180,7 @@ def run(case: Trial, tick_ns=TICK, *, root=None, binary=BINARY):
         export.mkdir()
         clients, blocks, windows = [], [], []
         for i in range(case.draws if idle else 1):
-            result = run_nodes(work / f"case-{i}", inputs, case, i, tick_ns, binary)
+            result = run_nodes(work / f"case-{i}", inputs, case, i, tick_ns, binary, site_bps=site_bps)
             for mode, (probes, events, window) in result.items():
                 clients.extend(dict(mode=mode,draw=i,**r) for r in probes)
                 blocks.extend(dict(mode=mode,draw=i,**r) for r in events)
@@ -285,34 +253,47 @@ def smoke_trial(work):
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("action",choices=["smoke","run"])
-    ap.add_argument("--workers",type=int,default=3)
-    clock=ap.add_mutually_exclusive_group()
+    commands = ap.add_subparsers(dest="action", required=True)
+    commands.add_parser("smoke")
+    suite = commands.add_parser("suite", help="run all published cases once")
+    run_parser = commands.add_parser("run", help="run a custom grid")
+    for command in (suite, run_parser):
+        command.add_argument("--workers", type=int, default=3)
+    run_parser.add_argument("--site-bps", type=int, default=site_rate())
+    clock=run_parser.add_mutually_exclusive_group()
     clock.add_argument("--tick-us",type=int)
     clock.add_argument("--tick-ns",type=int,default=TICK)
-    ap.add_argument("--heights",type=int,default=HEIGHTS)
-    ap.add_argument("--sends-per-block", type=int, nargs="+", default=[DEFAULT_SENDS])
-    ap.add_argument("--nominal-consensus", action="store_true")
-    ap.add_argument("--draws",type=int,default=ISOLATED_DRAWS)
-    ap.add_argument("--maps",nargs="+",choices=MAPS,default=MAPS)
-    ap.add_argument("--paces",nargs="+",type=float,default=PACES)
-    ap.add_argument("--replay",nargs="+",type=int,choices=(0,25,50),default=(25,0,50))
-    ap.add_argument("--seeds",nargs="+",type=int,default=PAIRED)
-    ap.add_argument("--loads",nargs="+",choices=("idle","stream"),default=("stream","idle"))
+    run_parser.add_argument("--heights",type=int,default=HEIGHTS)
+    run_parser.add_argument("--sends-per-block", type=int, nargs="+", default=[DEFAULT_SENDS])
+    run_parser.add_argument("--nominal-consensus", action="store_true")
+    run_parser.add_argument("--draws",type=int,default=ISOLATED_DRAWS)
+    run_parser.add_argument("--maps",nargs="+",choices=MAPS,default=MAPS)
+    run_parser.add_argument("--paces",nargs="+",type=float,default=PACES)
+    run_parser.add_argument("--replay",nargs="+",type=int,choices=(0,25,50),default=(25,0,50))
+    run_parser.add_argument("--seeds",nargs="+",type=int,default=PAIRED)
+    run_parser.add_argument("--loads",nargs="+",choices=("idle","stream"),default=("stream","idle"))
     args=ap.parse_args()
-    tick=args.tick_ns if args.tick_us is None else args.tick_us*1000
-    if tick <= 0 or not 16 <= args.heights <= 768 or args.heights % 8 or not 0 < args.draws <= 96:
-        ap.error("use a positive tick, 16–768 heights in multiples of 8 and 1–96 draws")
-    if any(n < 4 or n > 1020 or n % 4 for n in args.sends_per_block):
-        ap.error("sends per block must be a multiple of 4 in 4..=1020")
     if args.action == "smoke":
         smoke()
         return
-    cases = [Trial(m, float(p), r, s, load, args.heights, args.draws, sends, args.nominal_consensus)
-             for m, p, r, s, load, sends in product(args.maps, args.paces, args.replay, args.seeds, args.loads, args.sends_per_block)]
+    if args.action == "suite":
+        jobs = dict.fromkeys((case, tick, rate) for _, rate, trials in archives()
+                             for case, tick in trials)
+    else:
+        tick=args.tick_ns if args.tick_us is None else args.tick_us*1000
+        if tick <= 0 or not 16 <= args.heights <= 768 or args.heights % 8 or not 0 < args.draws <= 96:
+            ap.error("use a positive tick, 16–768 heights in multiples of 8 and 1–96 draws")
+        if any(n < 4 or n > 1020 or n % 4 for n in args.sends_per_block):
+            ap.error("sends per block must be a multiple of 4 in 4..=1020")
+        if not 0 <= args.site_bps < 2**64:
+            ap.error("site bandwidth must fit in a nonnegative u64")
+        axes = args.maps, args.paces, args.replay, args.seeds, args.loads, args.sends_per_block
+        jobs = [(Trial(m, float(p), r, seed, load, args.heights, args.draws, sends,
+                       args.nominal_consensus), tick, args.site_bps)
+                for m, p, r, seed, load, sends in product(*axes)]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        list(pool.map(partial(run,tick_ns=tick),cases,chunksize=1))
+        list(pool.map(run, *zip(*jobs)))
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()

@@ -8,7 +8,8 @@ import subprocess
 import tempfile
 
 from inputs import ROOT
-from streaming import OUTPUT, Trial, check_trial, run
+from suite import OUTPUT, Trial
+from streaming import check_trial, run
 
 
 def main():

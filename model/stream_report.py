@@ -11,24 +11,16 @@ import json
 import math
 import zipfile
 from collections import defaultdict
-from itertools import product
-
 from inputs import ROOT, cache
-from streaming import (HEIGHTS, LONG, MAPS, MODES, MS, OUTPUT, PACES, PAIRED, TICK,
-                       Trial, production_window, tag_times)
+from streaming import production_window, tag_times
+from suite import (CONTROL_TICKS, FILES, HEIGHTS, LONG, MODES, MS, OUTPUT, PACES, PAIRED, TICK,
+                   archives, cases, controls, site_groups, workload_groups)
+
 
 PERCENTILES = ((50, .5), (95, .95), (99, .99), (999, .999))
 RAW = OUTPUT / "trials.zip"
 WORKLOADS = OUTPUT / "workloads.zip"
-FILES = ("blocks.csv.gz", "clients.csv.gz", "windows.json")
-CONTROL_TICKS = (1000, 10000)
-
-
-def cases():
-    for name, pace, seed in product(MAPS, PACES, PAIRED):
-        for pct, load in product((0,25,50), ("idle","stream")):
-            yield Trial(name, float(pace), pct, seed, load)
-        yield Trial(name, float(pace), 25, seed, heights=LONG)
+SITE = OUTPUT / "site-trials.zip"
 
 
 def pack_trials(destination, base, trials):
@@ -38,27 +30,16 @@ def pack_trials(destination, base, trials):
         for case, tick in trials:
             folder = case.key
             prefix = "" if tick == TICK else f"tick-{tick}/"
-            for file in FILES:
+            for file in sorted(FILES):
                 data = (case.directory(base, tick) / file).read_bytes()
                 z.writestr(zipfile.ZipInfo(f"{prefix}{folder}/{file}"), data)
     temporary.replace(destination)
 
 
-def controls(ticks):
-    for name, tick in product(MAPS, ticks):
-        yield Trial(name, .5, 25, 307), tick
-
-
-def workload_groups():
-    for name, pace, sends, nominal in product(MAPS, (20., 1.), (248, 512, 960), (False, True)):
-        yield [Trial(name, pace, 25, seed, heights=LONG, sends=sends, nominal=nominal)
-               for seed in PAIRED]
-
-
 def pack():
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    pack_trials(RAW, cache(), [(case, TICK) for case in cases()] + list(controls(CONTROL_TICKS)))
-    pack_trials(WORKLOADS, cache(), ((case, TICK) for group in workload_groups() for case in group))
+    for name, rate, trials in archives():
+        pack_trials(OUTPUT / name, cache(rate), trials)
     smoke=cache()/"smoke"
     with zipfile.ZipFile(OUTPUT/"smoke.zip","w",compression=zipfile.ZIP_DEFLATED) as z:
         for path in sorted(smoke.rglob("*.csv")):
@@ -98,7 +79,7 @@ def read_trial(z, case, tick=TICK):
     folder = ("" if tick == TICK else f"tick-{tick}/") + case.key
     if case.slot_ms == 0 and case.replay_pct != 25 and case.heights == HEIGHTS:
         other = case._replace(replay_pct=25).key
-        for file in FILES:
+        for file in sorted(FILES):
             assert z.read(f"{folder}/{file}") == z.read(f"{other}/{file}")
 
     blocks = defaultdict(list)
@@ -181,7 +162,28 @@ def workload_report():
     write_csv("workloads.csv", rows)
 
 
+def site_report():
+    rows = []
+    with zipfile.ZipFile(RAW) as original, zipfile.ZipFile(SITE) as site:
+        for inputs in site_groups():
+            name, pace = inputs[0].roster, inputs[0].slot_ms
+            independent = [read_trial(original, case) for case in inputs]
+            capped = [read_trial(site, case) for case in inputs]
+            for (before, _), (after, _) in zip(independent, capped, strict=True):
+                assert before["stock"] == after["stock"]
+            for label, trials in (("independent", independent), ("10 Gbit/s", capped)):
+                for mode in MODES:
+                    hard = [t for clients, _ in trials for t in latencies(clients[mode])[1]]
+                    stats = rates([windows[mode] for _, windows in trials])
+                    rows.append(dict(map=name, slot_ms=pace, site=label, mode=mode, samples=len(hard),
+                                     production_s=stats["production_s"], min_backlog_delta=stats["min_backlog_delta"],
+                                     max_backlog_delta=stats["max_backlog_delta"], hard_p50_ms=quantiles(hard, 4)[0],
+                                     blocks_s=stats["blocks_s"]))
+    write_csv("site.csv", rows)
+
+
 def summarize():
+    site_report()
     workload_report()
     samples = defaultdict(lambda: ([], []))
     windows = defaultdict(list)
@@ -278,10 +280,11 @@ def render(rows):
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("action",choices=("pack","report"))
+    ap.add_argument("action",choices=("pack","report","checksums"))
     args=ap.parse_args()
     if args.action=="pack":
         pack()
+    elif args.action=="checksums":
         checksums()
     else:
         render(summarize())

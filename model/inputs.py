@@ -16,16 +16,25 @@ BINARY = ROOT.parent / "target/release/simulations"
 MAPS = ("diverse", "solana")
 
 @lru_cache(None)
-def binary_digest():
-    return hashlib.sha256(BINARY.read_bytes()).hexdigest()[:16]
+def study_digest():
+    """Changing the simulator, client sampler or fixture manifest invalidates cached trials."""
+    digest = hashlib.sha256(BINARY.read_bytes())
+    for name in ("inputs.py", "inputs/index.json", "streaming.py", "suite.py", "check_trials.py"):
+        digest.update((ROOT / name).read_bytes())
+    return digest.hexdigest()[:16]
 
-def cache():
+
+def site_rate():
+    raw = os.environ.get("MODEL_SITE_BPS", "0")
+    if not raw.isascii() or not raw.isdecimal() or int(raw) >= 2**64:
+        raise ValueError("MODEL_SITE_BPS must be a nonnegative integer within u64")
+    return int(raw)
+
+
+def cache(rate=0):
     if os.environ.get("MODEL_HANDOFF", "deadline") != "deadline":
         raise ValueError("only MODEL_HANDOFF=deadline is supported")
-    rate = os.environ.get("MODEL_SITE_BPS", "0")
-    if not rate.isascii() or not rate.isdecimal() or int(rate) >= 2**64:
-        raise ValueError("MODEL_SITE_BPS must be a nonnegative integer within u64")
-    directory = ROOT / "target/study" / binary_digest() / f"site-{int(rate)}"
+    directory = ROOT / "target/study" / study_digest() / f"site-{rate}"
     directory.mkdir(parents=True, exist_ok=True)
     return directory
 
