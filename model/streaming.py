@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from inputs import ROOT, BINARY, MAPS, cache, load_inputs
+from check_trials import check_stock, records as rows
 
 PACES = (200, 100, 50, 20, 10, 1, 0.5, 0)
 PAIRED = (307, 331, 359)
@@ -54,30 +55,26 @@ class Trial(NamedTuple):
         return base / f"runs-{tick_ns}" / self.key
 
 
-def rows(path):
-    with path.open() as f:
-        return [{k: int(v) for k, v in r.items()} for r in csv.DictReader(f)]
+def write_rows(out, records):
+    writer = csv.DictWriter(out, fieldnames=list(records[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(records)
 
 
 def archive_csv(path, records):
     buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=list(records[0]), lineterminator="\n")
-    writer.writeheader()
-    writer.writerows(records)
+    write_rows(buf, records)
     path.write_bytes(gzip.compress(buf.getvalue().encode(), mtime=0))
 
 
-def measure(source, checkpoints, batch, load):
-    blocks = rows(source / "blocks.csv")
-    wan = blocks if source == checkpoints else rows(checkpoints / "blocks.csv")
+def measure(blocks, tags, wan, batch, load):
     hard = [row["receipt_ns"] for row in wan for _ in range(batch)]
     assert len(hard) == len(blocks)
     assert all(t >= r["seal_ns"] for r, t in zip(blocks, hard))
     events = [dict(height=i+1, open_ns=r["start_ns"], seal_ns=r["seal_ns"], hard_ns=t)
               for i, (r,t) in enumerate(zip(blocks, hard))]
-    clients = rows(source / "clients.csv")
+    clients = [dict(tag, hard_ns=hard[tag["slot"]]) for tag in tags]
     for p in clients:
-        p["hard_ns"] = hard[p["slot"]]
         assert p["submit_ns"] <= p["at_leader_ns"] <= p["included_ns"] <= p["hard_ns"]
         assert p["soft_ns"] >= p["included_ns"]
     if load == "idle":
@@ -106,29 +103,26 @@ def production_window(events):
     return lo, hi, rates
 
 
-def sample_clients(source, case, tick_ns, validators):
+def sample_clients(blocks, case, tick_ns, validators):
     """Tag a subset of the fixed background payload without changing block sizes."""
-    blocks = rows(source / "blocks.csv")
     tags = iter([0]) if case.load == "idle" else tag_times(case.seed, blocks[-1]["seal_ns"] + 1)
     submit = next(tags)
     free = 0
-    with (source / "clients.csv").open("w") as out:
-        writer = csv.writer(out, lineterminator="\n")
-        writer.writerow(("submit_ns", "at_leader_ns", "included_ns", "slot", "soft_ns"))
-        for block in blocks:
-            for group in range(1, 5):
-                deadline = block["start_ns"] + int(case.slot_ms * MS) * group // 4
-                release = block["seal_ns"] if group == 4 else -(-deadline // tick_ns) * tick_ns
-                for _ in range(case.sends // 4):
-                    start = max(submit, free)
-                    arrival = start + block["access_ns"] + (block["leader"] + 1) * 1024
-                    if arrival > release:
-                        break
-                    writer.writerow((submit, arrival, release, block["slot"], block["soft_ns"]))
-                    free = start + validators * 1024
-                    submit = next(tags, None)
-                    if submit is None:
-                        return
+    for block in blocks:
+        for group in range(1, 5):
+            deadline = block["start_ns"] + int(case.slot_ms * MS) * group // 4
+            release = block["seal_ns"] if group == 4 else -(-deadline // tick_ns) * tick_ns
+            for _ in range(case.sends // 4):
+                start = max(submit, free)
+                arrival = start + block["access_ns"] + (block["leader"] + 1) * 1024
+                if arrival > release:
+                    break
+                yield dict(submit_ns=submit, at_leader_ns=arrival, included_ns=release,
+                           slot=block["slot"], soft_ns=block["soft_ns"])
+                free = start + validators * 1024
+                submit = next(tags, None)
+                if submit is None:
+                    return
 
 
 def run_nodes(work, inputs, case, index=0, tick_ns=TICK, binary=BINARY, *, detail=False):
@@ -146,11 +140,23 @@ def run_nodes(work, inputs, case, index=0, tick_ns=TICK, binary=BINARY, *, detai
     if detail:
         command.append("--detail")
     subprocess.run(command, check=True)
-    stock, lan = work / "stock", work / "lan"
-    first = work / "single" if idle else lan
-    for source in dict.fromkeys((stock, lan, first)):
-        sample_clients(source, case, tick_ns, inputs[1])
-    return {"stock": (stock, stock, 1), "one": (first, work / "one", 1), "eight": (lan, work / "eight", 8)}
+
+    def source(name):
+        blocks = rows(work / name / "blocks.csv")
+        tags = list(sample_clients(blocks, case, tick_ns, inputs[1]))
+        if detail:
+            with (work / name / "clients.csv").open("w") as out:
+                write_rows(out, tags)
+        return blocks, tags
+
+    stock = source("stock")
+    lan = source("lan")
+    first = source("single") if idle else lan
+    return {
+        "stock": measure(*stock, stock[0], 1, case.load),
+        "one": measure(*first, rows(work / "one/blocks.csv"), 1, case.load),
+        "eight": measure(*lan, rows(work / "eight/blocks.csv"), 8, case.load),
+    }
 
 
 def publish(source, dest):
@@ -206,9 +212,8 @@ def run(case: Trial, tick_ns=TICK, *, root=None, binary=BINARY):
         export.mkdir()
         clients, blocks, windows = [], [], []
         for i in range(case.draws if idle else 1):
-            paths = run_nodes(work / f"case-{i}", inputs, case, i, tick_ns, binary)
-            for mode, paths_for_mode in paths.items():
-                probes, events, window = measure(*paths_for_mode, case.load)
+            result = run_nodes(work / f"case-{i}", inputs, case, i, tick_ns, binary)
+            for mode, (probes, events, window) in result.items():
                 clients.extend(dict(mode=mode,draw=i,**r) for r in probes)
                 blocks.extend(dict(mode=mode,draw=i,**r) for r in events)
                 if window:
@@ -232,14 +237,12 @@ def smoke():
 def smoke_trial(work):
     case = Trial("smoke", 20., 25, 307, heights=64)
     inputs = load_inputs(case.roster, case.seed)
-    paths = run_nodes(work, inputs, case, detail=True)
-    result = {mode: measure(*files, "stream") for mode, files in paths.items()}
+    result = run_nodes(work, inputs, case, detail=True)
     _, count, observer, _ = inputs
     source = rows(work / "lan/replicas.csv")
     starts = rows(work / "lan/blocks.csv")
     assert len(source) == count * len(starts) == 256
     assert all(row["first_shred_ns"] < row["seal_ns"] for row in starts)
-    from check_trials import check_stock
     check_stock(work / "stock", 20 * MS)
     check_stock(work / "lan", 20 * MS)
     assert all(row["soft_ns"] == row["receipt_ns"] for row in starts)
