@@ -10,8 +10,8 @@ from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from matplotlib.ticker import NullLocator, StrMethodFormatter
 
-from stream_report import LONG, RAW, csv_rows, key
-from streaming import MODES, MS, OUTPUT, PACES, PAIRED, ROOT
+from stream_report import RAW, csv_rows
+from suite import LONG, MODES, MS, OUTPUT, PACES, PAIRED, ROOT, Trial
 
 ROSTERS = {"diverse": "504 equal-stake validators", "solana": "638 Solana-weighted validators"}
 # Background, foreground, neutral grays and cyan accents from https://2077.xyz/.
@@ -19,7 +19,7 @@ BACKGROUND = "#0a0a0a"
 FOREGROUND = "#fafafa"
 
 SERIES = {
-    "stock": ("Stock Alpenglow", "#b4b4b4", "o", "-"),
+    "stock": ("Alpenglow baseline", "#b4b4b4", "o", "-"),
     "one": ("Collision, 1 block", FOREGROUND, "^", "--"),
     "eight": ("Collision, 8 blocks", "#0cdee9", "D", "-"),
 }
@@ -41,7 +41,7 @@ def plot(rows):
     metrics = [
         ("soft_p50_ms", "Soft finality\np50 (ms)", (5, 10, 30, 100, 300)),
         ("hard_p50_ms", "Hard finality\np50 (ms)", (100, 300, 1000, 3000, 10000)),
-        ("blocks_s", "Hard-finalized\nblocks/s", (0, 40, 80, 120, 160)),
+        ("blocks_s", "Hard-finalized\nblocks/s", (0, 50, 100, 150, 200)),
     ]
     for col, (roster, title) in enumerate(ROSTERS.items()):
         axes[0, col].set_title(title + " per tier", size=12, weight="semibold", pad=10, color=FOREGROUND)
@@ -70,7 +70,7 @@ def plot(rows):
                 ax.set_yscale("log")
                 ax.yaxis.set_minor_locator(NullLocator())
             else:
-                ax.set_ylim(bottom=0)
+                ax.set_ylim(bottom=-5)
             ax.set_yticks(ticks)
             ax.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
             ax.set_xticks(range(len(PACES)), [f"{slot:g}" for slot in PACES])
@@ -89,7 +89,7 @@ def soft_overhead(archive, roster, slot):
     """Median time past the configured deadline across tagged sends, in milliseconds."""
     samples = []
     for seed in PAIRED:
-        folder = key((roster, float(slot), 25, seed, "stream", LONG))
+        folder = Trial(roster, float(slot), 25, seed, heights=LONG).key
         opened = {r["height"] - 1: r["open_ns"]
                   for mode, r in csv_rows(archive, folder + "/blocks.csv.gz") if mode == "one"}
         for mode, r in csv_rows(archive, folder + "/clients.csv.gz"):

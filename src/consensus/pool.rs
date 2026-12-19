@@ -799,7 +799,8 @@ mod tests {
 
         let slot = slot.next();
         ctx.add_notar_votes(slot, &GENESIS_BLOCK_HASH, 0..6).await;
-        ctx.add_notar_fallback_votes(slot, &GENESIS_BLOCK_HASH, 6..7).await;
+        ctx.add_notar_fallback_votes(slot, &GENESIS_BLOCK_HASH, 6..7)
+            .await;
         let certs = ctx.pool.get_certs(slot..=slot);
         assert_eq!(certs.len(), 1);
         assert!(matches!(certs[0], Cert::NotarFallback(_)));

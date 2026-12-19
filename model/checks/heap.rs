@@ -1,45 +1,42 @@
 // Copyright (c) Anza Technology, Inc.
 // SPDX-License-Identifier: Apache-2.0
 
-//! Independent reference queue for verifying the calendar in a complete run.
-use super::{Event, Time};
-use std::{cmp::Ordering, collections::BinaryHeap};
-struct Entry(Time, u64, Event);
-impl Ord for Entry {
-    fn cmp(&self, rhs: &Self) -> Ordering {
-        (rhs.0, rhs.1).cmp(&(self.0, self.1))
-    }
+//! Independent stable queue for the bounded geographic clock check.
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+use super::SimTime;
+
+pub(super) struct Calendar<A> {
+    tick: u64,
+    queue: BinaryHeap<Reverse<(SimTime, usize)>>,
+    actions: Vec<Option<A>>,
 }
-impl PartialOrd for Entry {
-    fn partial_cmp(&self, rhs: &Self) -> Option<Ordering> {
-        Some(self.cmp(rhs))
-    }
-}
-impl PartialEq for Entry {
-    fn eq(&self, rhs: &Self) -> bool {
-        (self.0, self.1) == (rhs.0, rhs.1)
-    }
-}
-impl Eq for Entry {}
-pub struct Clock {
-    tick: Time,
-    seq: u64,
-    entries: BinaryHeap<Entry>,
-}
-impl Clock {
-    pub fn new(tick: Time) -> Self {
+
+impl<A> Calendar<A> {
+    pub(super) fn new(tick: u64) -> Self {
         Self {
             tick,
-            seq: 0,
-            entries: BinaryHeap::new(),
+            queue: BinaryHeap::new(),
+            actions: Vec::new(),
         }
     }
-    pub fn push(&mut self, at: Time, e: Event) {
-        let rounded = ((at + self.tick - 1) / self.tick) * self.tick;
-        self.entries.push(Entry(rounded, self.seq, e));
-        self.seq += 1;
+
+    pub(super) fn push(&mut self, at: SimTime, action: A) {
+        let ticks = at.nanos().expect("finite event time").div_ceil(self.tick);
+        // The insertion index breaks ties independently of the action payload.
+        self.queue.push(Reverse((
+            SimTime::new(ticks * self.tick),
+            self.actions.len(),
+        )));
+        self.actions.push(Some(action));
     }
-    pub fn next(&mut self) -> Option<(Time, Event)> {
-        self.entries.pop().map(|e| (e.0, e.2))
+
+    pub(super) fn pop(&mut self) -> Option<(SimTime, A)> {
+        let Reverse((at, index)) = self.queue.pop()?;
+        Some((
+            at,
+            self.actions[index].take().expect("unique insertion index"),
+        ))
     }
 }

@@ -1,1 +1,2 @@
-336 trial groups, 336 rows, 843,513 tagged observations; quantiles, both rate windows and both independent trial digests agree.
+summary.csv verified across 336 trial groups, 336 rows, 841,986 tagged observations. Quantiles and both rate windows agree.
+workloads.csv verified across 72 trial groups, 72 rows, 317,426 tagged observations. Quantiles and both rate windows agree.

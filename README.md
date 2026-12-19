@@ -1,52 +1,50 @@
 # Collision on Alpenglow
 
-Collision gives clients a soft receipt from a local Alpenglow committee. A second, geographically distributed committee replays the certified blocks and finalizes them in checkpoints. This Rust event model compares that design with stock Alpenglow, which produces and finalizes blocks in one geographic committee. Each Collision tier has the same validator count and stake distribution as the stock committee. [Model](model/README.md) · [Changes from stock](model/CHANGES.md)
+This study extends [Quentin Kniep’s Alpenglow latency simulator](model/STOCK.md) to continuous production. The baseline uses one geographic committee. [Collision](model/CHANGES.md) adds an equally sized LAN committee that produces and certifies application blocks. The WAN committee replays them and finalizes one commitment per block or per eight blocks. A single event calendar drives the comparison. Upstream alone times one slot per latency trial.
+
+## Client results at a 20 ms slot
+
+Each row pools three 512-block simulations with 25% replay and 512 synthetic sends per block (64 KiB). Latencies are medians from submission to receipt. The rate counts unique source blocks delivered with hard proof during the middle half of production. Each LAN sender has an independent uplink in this table.
+
+| Validators per tier | System | Soft p50 (ms) | Hard p50 (ms) | Hard-finalized blocks/s |
+|---|---|---:|---:|---:|
+| 504 equal-stake | Alpenglow baseline | 301.7 | 563.6 | 10.0 |
+| 504 equal-stake | Collision, 1 block | 15.0 | 9,548.2 | 16.9 |
+| 504 equal-stake | Collision, 8 blocks | 15.0 | 418.1 | 50.0 |
+| 638 Solana-weighted | Alpenglow baseline | 96.6 | 124.9 | 27.1 |
+| 638 Solana-weighted | Collision, 1 block | 19.1 | 196.7 | 46.6 |
+| 638 Solana-weighted | Collision, 8 blocks | 19.1 | 206.4 | 48.0 |
+
+The baseline soft receipt is a leader promise. Both Collision modes share the same LAN quorum receipt. On the equal-stake map, one-block checkpoints fell behind by 164–168 blocks per window. Eight-block checkpoints delivered earlier work during the window, which explains a rate above the 48.5 blocks/s production rate. On the Solana-weighted map, eight-block checkpoints raised the hard delivery rate but increased median hard latency.
+
+**A shared uplink changes the result.** With a single [10 Gbit/s site link](model/results/site.csv), eight-block Collision delivered 36.9 and 29.3 blocks/s respectively. The backlog grew by 56–64 and 96–104 blocks per window. These rates do not represent sustained capacity. Every LAN validator uploads a complete certified block to its WAN partner regardless of checkpoint cadence.
+
+**Vote timing and block size.** The [audit](model/AUDIT.md) compares upstream’s two scheduled broadcasts with the validator’s single notarization vote stream. These results use one broadcast for the 60% and 80% thresholds. [Workload controls](model/results/workloads.csv) cover 31, 64 and 120 KiB and compare measured message sizes with upstream’s nominal sizes.
+
+### Effect of block size
+
+Eight-block checkpoints on the 638-validator map with independent uplinks illustrate the effect on the client. Shorter slots put more pressure on sender bandwidth.
+
+| Data per block | Sends | 20 ms slot soft / hard p50 | 1 ms slot soft / hard p50 |
+|---|---:|---:|---:|
+| 31 KiB | 248 | 18.4 / 202.7 ms | 55.3 / 223.4 ms |
+| 64 KiB | 512 | 19.1 / 206.4 ms | 102.1 / 224.1 ms |
+| 120 KiB | 960 | 20.4 / 210.1 ms | 176.7 / 271.1 ms |
+
+At 1 ms the backlog grew in some trials. These medians describe 512-block runs. [Per-profile rates and queue growth](model/results/workloads.csv) · [Raw events](model/results/workloads.zip)
 
 ## Slot-time sweep
 
-![Client soft and hard finality and hard-finalized blocks per second for stock Alpenglow and Collision across eight slot settings on both validator maps](slot-sweep.png)
+![Client p50 finality and hard-finalized source blocks per second across both maps](slot-sweep.png)
 
-Latency runs from client submission to receipt. Stock soft finality is a signed leader promise. Collision soft finality is a LAN quorum receipt shared by both checkpoint cadences. Hard finality includes delivery of the block data and quorum proof. The rate counts source blocks whose hard receipts arrived during the middle half of production.
+Hollow markers flag growing outstanding work in at least two seeds. Latency axes are logarithmic. At zero slot time only network service, handoffs and proof delivery remain. These are honest, reliable-delivery simulations with modeled replay and sender reservations. They do not measure a live validator deployment.
 
-In both soft-finality panels, the white triangles (one block) sit on the cyan diamonds (eight blocks). Both settings give each transaction the same LAN receipt. WAN checkpoint frequency changes when the hard receipt arrives.
+[All slot times](model/results/README.md) · [Quantiles and counts](model/results/summary.csv) · [Raw traces](model/results/trials.zip) · [Method](model/results/METHOD.md) · [Build and controls](model/README.md)
 
-Each point combines three seeds with 512 continuously produced blocks per seed, 248 synthetic sends per block and a follower replay budget of 25% of the slot. The model assumes honest validators and reliable delivery. The latency axes use log scales. Slot settings are equally spaced on the chart. Hollow points flag a growing hard-finality backlog in at least two seeds. At 0 ms, production and replay take zero simulated time. Network and proof delivery still take time.
-
-[Full sweep tables](model/results/README.md) · [Percentiles and sample counts](model/results/summary.csv) · [Raw events](model/results/trials.zip) · [Method and reproduction commands](model/results/METHOD.md)
-
-## Collision soft finality
-
-The one-block and eight-block columns show median time from **transaction submission** to the client’s soft receipt, in milliseconds. **Overhead** measures from **block opening** to that receipt, then subtracts one configured slot. The percentage expresses that extra time as a share of the slot. For example, at a 20 ms slot the median receipt arrived 23.81 ms after block opening on the 504-validator map (+19.1%) and 28.55 ms after opening on the 638-validator map (+42.7%). Transactions can arrive partway through a slot.
-
-| Slot (ms) | 504 · 1 block | 504 · 8 blocks | 504 overhead | 638 · 1 block | 638 · 8 blocks | 638 overhead |
-|---:|---:|---:|---:|---:|---:|---:|
-| 200 | 117.7 | 117.7 | 15.06 ms (+7.5%) | 122.6 | 122.6 | 19.80 ms (+9.9%) |
-| 100 | 60.7 | 60.7 | 8.81 ms (+8.8%) | 65.4 | 65.4 | 13.55 ms (+13.5%) |
-| 50 | 32.2 | 32.2 | 5.69 ms (+11.4%) | 36.9 | 36.9 | 10.42 ms (+20.8%) |
-| 20 | 15.0 | 15.0 | 3.81 ms (+19.1%) | 19.7 | 19.7 | 8.55 ms (+42.7%) |
-| 10 | 9.4 | 9.4 | 3.19 ms (+31.9%) | 14.0 | 14.0 | 7.92 ms (+79.2%) |
-| 1 | 4.3 | 4.3 | 2.75 ms (+275.2%) | 135.0 | 135.0 | 93.59 ms (+9,358.7%) |
-| 0.5 | 4.5 | 4.5 | 3.10 ms (+620.7%) | 143.5 | 143.5 | 100.80 ms (+20,160.0%) |
-| 0 | 6.0 | 6.0 | 4.13 ms (n/a) | 146.0 | 146.0 | 104.41 ms (n/a) |
-
-At 0 ms, percentage overhead is undefined. The table pools tagged sends from the same three seeded runs as the plot. [Raw client and block events](model/results/trials.zip)
-
-**Why did the 638-validator LAN slow down at short slots?** With a 1 ms slot, the median wait *after the block sealed* was 7.34 ms for an isolated block and 93.59 ms under continuous production. The validator sending the receipt shares its outbound link with votes, shreds and uploads. The model gives that validator 1 Gbit/s on the Solana-weighted map and 10 Gbit/s on the equal-stake map. WAN finalization is a later, separate step. [Bandwidth model](model/src/main.rs) · [Receipt delivery](model/src/source.rs)
-
-## Reproduce the results
-
-Run the full sweep from the repository root with Bash, Rust (Cargo and rustc), and Python 3. The repository includes the validator rosters, network delays and leader schedules used for the published run. [Frozen inputs](model/inputs/) · [Toolchain versions and run parameters](model/results/run.json)
+## Reproduce
 
 ```bash
-bash model/reproduce.sh
-```
-
-The script builds the event model, runs the stock and Collision trials, and verifies the reported client latency and hard-finalized block rates against the raw events. It writes the tables and traces to `model/results/`.
-
-To check the results already in the repository, run the verifier directly. To also regenerate `slot-sweep.png` and print the soft-finality table, run the second command with Matplotlib installed.
-
-```bash
-python3 -B model/check_results.py
+WORKERS=10 bash model/reproduce.sh
 python3 -B model/plot_results.py
 ```
 

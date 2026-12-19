@@ -12,18 +12,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 INDEX = json.loads((ROOT / "inputs/index.json").read_text())
 
-BINARY = ROOT / "target/release/alpenglow-model"
+BINARY = ROOT.parent / "target/release/simulations"
 MAPS = ("diverse", "solana")
 
 @lru_cache(None)
-def binary_digest():
-    return hashlib.sha256(BINARY.read_bytes()).hexdigest()[:16]
+def study_digest():
+    """Changing the simulator, client sampler or fixture manifest invalidates cached trials."""
+    digest = hashlib.sha256(BINARY.read_bytes())
+    for name in ("inputs.py", "inputs/index.json", "streaming.py", "suite.py", "check_trials.py"):
+        digest.update((ROOT / name).read_bytes())
+    return digest.hexdigest()[:16]
 
-def cache():
-    handoff = os.environ.get("MODEL_HANDOFF", "deadline")
-    if handoff not in ("deadline", "reference"):
-        raise ValueError("MODEL_HANDOFF must be deadline or reference")
-    directory = ROOT / "target/study" / binary_digest() / handoff / ("site-" + os.environ.get("MODEL_SITE_BPS", "0"))
+
+def site_rate():
+    raw = os.environ.get("MODEL_SITE_BPS", "0")
+    if not raw.isascii() or not raw.isdecimal() or int(raw) >= 2**64:
+        raise ValueError("MODEL_SITE_BPS must be a nonnegative integer within u64")
+    return int(raw)
+
+
+def cache(rate=0):
+    if os.environ.get("MODEL_HANDOFF", "deadline") != "deadline":
+        raise ValueError("only MODEL_HANDOFF=deadline is supported")
+    directory = ROOT / "target/study" / study_digest() / f"site-{rate}"
     directory.mkdir(parents=True, exist_ok=True)
     return directory
 
@@ -44,6 +55,7 @@ def load_inputs(name, seed):
         tmp.write_bytes(raw)
         tmp.replace(path)
     return base, info["n"], info["observer"], base / "draws"
+
 
 if __name__ == "__main__":
     import sys

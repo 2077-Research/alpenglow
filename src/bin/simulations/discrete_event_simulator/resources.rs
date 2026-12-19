@@ -35,6 +35,12 @@ impl Resources {
 #[derive(Clone, Debug)]
 pub(crate) struct Resource {
     next_free: Vec<SimTime>,
+    // A matrix operation books future transmissions at many different times.
+    // Later slots may use idle gaps but cannot move a reservation already used
+    // to calculate an arrival. Within an operation retain upstream stage order.
+    bookings: Option<Vec<Vec<(SimTime, SimTime)>>>,
+    pub(crate) peak: u64,
+    pub(crate) bytes: u64,
 }
 
 impl Resource {
@@ -44,7 +50,18 @@ impl Resource {
     pub(crate) fn new(num_validators: usize) -> Self {
         Self {
             next_free: vec![SimTime::ZERO; num_validators],
+            bookings: None,
+            peak: 0,
+            bytes: 0,
         }
+    }
+
+    pub(crate) fn begin_matrix(&mut self) {
+        self.next_free.fill(SimTime::ZERO);
+        self.bookings
+            .get_or_insert_with(|| vec![Vec::new(); self.next_free.len()]);
+        self.peak = 0;
+        self.bytes = 0;
     }
 
     /// Returns the next time this resource will be free.
@@ -67,8 +84,41 @@ impl Resource {
         target_start_time: SimTime,
         duration: SimTime,
     ) -> SimTime {
-        let actual_start_time = self.time_next_free_after(validator, target_start_time);
+        let mut actual_start_time = self.time_next_free_after(validator, target_start_time);
+        if let Some(bookings) = &mut self.bookings {
+            let row = &mut bookings[validator.as_usize()];
+            let mut i = row.partition_point(|&(_, end)| end <= actual_start_time);
+            while i < row.len() && row[i].0 < actual_start_time + duration {
+                actual_start_time = row[i].1;
+                i += 1;
+            }
+            row.insert(i, (actual_start_time, actual_start_time + duration));
+            self.peak = self.peak.max(
+                actual_start_time
+                    .nanos()
+                    .expect("finite serialization time")
+                    - target_start_time
+                        .nanos()
+                        .expect("finite serialization time"),
+            );
+        }
         self.reserve(validator, actual_start_time, duration)
+    }
+
+    pub(crate) fn send(
+        &mut self,
+        v: ValidatorIndex,
+        at: SimTime,
+        bytes: usize,
+        env: &super::SimulationEnvironment,
+    ) -> SimTime {
+        let duration = env.transmission_delay(bytes, v);
+        self.bytes += bytes as u64;
+        let end = self.schedule(v, at, duration);
+        SimTime::new(
+            end.nanos().expect("finite serialization time")
+                - duration.nanos().expect("finite serialization time"),
+        )
     }
 
     /// Reserves the resource for `duration` starting at `start_time`.
@@ -87,6 +137,22 @@ impl Resource {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preserve_reservations_across_matrices() {
+        let mut network = Resource::new(1);
+        let sender = ValidatorIndex::new(0);
+        let book = |net: &mut Resource, start, duration| {
+            net.schedule(sender, SimTime::new(start), SimTime::new(duration))
+        };
+        network.begin_matrix();
+        assert_eq!(book(&mut network, 10, 5), SimTime::new(15));
+        network.begin_matrix();
+        assert_eq!(book(&mut network, 2, 8), SimTime::new(10));
+        assert_eq!(book(&mut network, 8, 2), SimTime::new(17));
+        network.begin_matrix();
+        assert_eq!(book(&mut network, 0, 3), SimTime::new(20));
+    }
 
     #[test]
     fn basic() {

@@ -783,6 +783,60 @@ mod tests {
     }
 
     #[test]
+    fn study_wire_sizes() {
+        use crate::consensus::{ConsensusMessage, Vote};
+        use crate::shredder::{RegularShredder, Shredder};
+        use crate::types::slice::create_slice_with_invalid_txs;
+        for n in [4, 504, 638] {
+            let (sks, info) = create_signers(n);
+            let slot = Slot::genesis();
+            let votes = create_notar_votes(slot, &GENESIS_BLOCK_HASH, &sks, 0);
+            let finals = create_final_votes(slot, &sks, 0);
+            let messages = [
+                ConsensusMessage::Vote(Vote::Notar(votes[0].clone())),
+                ConsensusMessage::Vote(Vote::Final(finals[0].clone())),
+                ConsensusMessage::Cert(Cert::Notar(NotarCert::try_new(&votes, &info).unwrap())),
+                ConsensusMessage::Cert(Cert::FastFinal(
+                    FastFinalCert::try_new(&votes, &info).unwrap(),
+                )),
+                ConsensusMessage::Cert(Cert::Final(FinalCert::try_new(&finals, &info).unwrap())),
+                ConsensusMessage::Cert(Cert::NotarFallback(
+                    NotarFallbackCert::try_new(&votes, &[], &info).unwrap(),
+                )),
+            ];
+            let lengths = messages.map(|msg| crate::serialize(&msg).len());
+            let bitmap = 8 * info.len().div_ceil(64);
+            assert_eq!(
+                lengths,
+                [
+                    152,
+                    120,
+                    168 + bitmap,
+                    168 + bitmap,
+                    136 + bitmap,
+                    170 + bitmap
+                ]
+            );
+            println!(
+                "{n} validators, bytes for notar vote, final vote, notar, fast, final, fallback certificates = {lengths:?}"
+            );
+        }
+        let mut shredder = RegularShredder::default();
+        let key = signature::SecretKey::new(&mut rand::rng());
+        for bytes in [7945, 7985, 8192, 16384, 16433, 30769, 32767] {
+            let slice = create_slice_with_invalid_txs(bytes);
+            let shreds = shredder.shred(&slice, &key).unwrap();
+            let sizes: Vec<_> = shreds
+                .iter()
+                .map(|s| crate::serialize(s.as_shred()).len())
+                .collect();
+            let expected = 301 + 2 * (bytes / 64 + 1);
+            assert!(sizes.iter().all(|&size| size == expected));
+            println!("slice bytes = {bytes}, serialized shred bytes = {expected}");
+        }
+    }
+
+    #[test]
     fn create() {
         let (sks, info) = create_signers(100);
 

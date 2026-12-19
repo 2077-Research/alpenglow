@@ -9,7 +9,6 @@ use std::marker::PhantomData;
 
 use alpenglow::ValidatorIndex;
 use alpenglow::disseminator::rotor::{QuorumSamplingStrategy, SamplingStrategy};
-use alpenglow::shredder::MAX_DATA_PER_SHRED;
 
 use super::{RotorInstance, RotorInstanceBuilder, RotorParams};
 use crate::discrete_event_simulator::{
@@ -153,7 +152,7 @@ impl Event for LatencyEvent {
             Self::BlockSent => {
                 let mut timings = vec![start_time; environment.num_validators()];
                 let block_bytes =
-                    instance.params.slices * instance.params.shreds * MAX_DATA_PER_SHRED;
+                    instance.params.slices * instance.params.shreds * environment.shred_bytes;
                 let tx_time = environment.transmission_delay(block_bytes, instance.leader);
                 let finished_sending_time =
                     resources
@@ -170,8 +169,10 @@ impl Event for LatencyEvent {
                 }
                 for (relay_offset, &relay) in instance.relays[*slice].iter().enumerate() {
                     let shred_send_index = slice * instance.params.shreds + relay_offset + 1;
-                    let tx_delay = environment
-                        .transmission_delay(shred_send_index * MAX_DATA_PER_SHRED, instance.leader);
+                    let tx_delay = environment.transmission_delay(
+                        shred_send_index * environment.shred_bytes,
+                        instance.leader,
+                    );
                     timings[relay.as_usize()] += tx_delay;
                 }
                 timings
@@ -180,11 +181,10 @@ impl Event for LatencyEvent {
                 let mut timings = dependency_timings[0].to_vec();
                 for &relay in &instance.relays[*slice] {
                     let timing = &mut timings[relay.as_usize()];
-                    let total_bytes = environment.num_validators() * MAX_DATA_PER_SHRED;
-                    let total_tx_delay = environment.transmission_delay(total_bytes, relay);
-                    let start_time = resources.network.time_next_free_after(relay, *timing);
-                    resources.network.schedule(relay, *timing, total_tx_delay);
-                    *timing = start_time;
+                    let total_bytes = environment.num_validators() * environment.shred_bytes;
+                    *timing = resources
+                        .network
+                        .send(relay, *timing, total_bytes, environment);
                 }
                 timings
             }
@@ -196,8 +196,10 @@ impl Event for LatencyEvent {
                         .map(|relay| {
                             let prop_delay = environment
                                 .propagation_delay(*relay, ValidatorIndex::new(recipient as u64));
-                            let tx_delay = environment
-                                .transmission_delay((recipient + 1) * MAX_DATA_PER_SHRED, *relay);
+                            let tx_delay = environment.transmission_delay(
+                                (recipient + 1) * environment.shred_bytes,
+                                *relay,
+                            );
                             dependency_timings[0][relay.as_usize()] + prop_delay + tx_delay
                         })
                         .min()
@@ -214,11 +216,14 @@ impl Event for LatencyEvent {
                         shred_timings[i] = dependency_timings[0][relay.as_usize()]
                             + environment
                                 .propagation_delay(*relay, ValidatorIndex::new(recipient as u64))
-                            + environment
-                                .transmission_delay((recipient + 1) * MAX_DATA_PER_SHRED, *relay);
+                            + environment.transmission_delay(
+                                (recipient + 1) * environment.shred_bytes,
+                                *relay,
+                            );
                     }
-                    shred_timings.sort_unstable();
-                    *timing = shred_timings[instance.params.data_shreds - 1];
+                    *timing = *shred_timings
+                        .select_nth_unstable(instance.params.data_shreds - 1)
+                        .1;
                 }
                 timings
             }

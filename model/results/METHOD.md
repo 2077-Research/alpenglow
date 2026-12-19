@@ -1,35 +1,48 @@
-# Experiment
+# Reproducing the experiment
 
-The Rust executable uses the original slot deadline for source handoffs. It derives its other scheduling rules from the audited C++ model at `b6260666c4a2977a91a38b5d3ffe81853a9ab95c`. Validator time is simulated. Votes carry stake and modeled wire sizes. The model measures the arrival of sufficient evidence and its source preimage at a subscriber. It assumes honest validators and reliable delivery. It does not execute application code, run validator processes or charge CPU time for signatures.
+These are simulated client latencies and source-block delivery rates. The [extended baseline](../STOCK.md) and [Collision](../CHANGES.md) call the Rust Alpenglow latency stages. The [vote and message audit](../AUDIT.md) describes the correction and how to compare it with the original adapter. The independent model is archived at `25311a1` and the prior two-broadcast sweep at `8bc55ac`. Their message sizes and scheduling differ from this series.
 
-Each source block contains 248 synthetic sends, split into four groups of 62. Each group uses 32 data and 32 coding shreds of 551 modeled wire bytes. The reference implementation generated the frozen leaders and relays. The producer streams groups during its slot. A new leader can start with the previous block’s replayed state. The first three groups stream from that start. Stock and Collision LAN release the final group at the later of the slot’s original deadline and the incoming leader’s receipt of matching parent evidence. The WAN proposes a checkpoint as soon as its existing replay and consensus conditions permit. All modes charge sender serialization across successive slots. The default rate is 10 Gbit/s times the validator’s stake relative to average, with a 1 Gbit/s floor. The previous ready leader window supplies the starting parent.
+## Run
 
-Stock uses one geographic committee. Collision pairs an equally sized LAN committee with the WAN committee. Each LAN node uploads the complete certified block to its partner immediately after it has the evidence. The normal experiment gives each sender its own uplink. A separate run imposes a shared 10 Gbit/s site uplink. WAN replicas begin replay after the full authenticated block arrives and the preceding state is ready. One- and eight-block commitments are 192 bytes. WAN voting uses the same modeled stake rules and never builds a second application block.
-
-Stock soft is a leader's signed inclusion promise. Collision soft is the LAN quorum receipt. Hard requires fast evidence or a matching notarization and final certificate, including authenticated lineage for earlier source blocks. Each response includes its modeled proof and application preimage. The subscriber is in Düsseldorf. The geographic inputs include measured RTTs and explicitly identified historical proxies. LAN propagation between distinct nodes is 0.5 ms. The LAN observer returns its receipt over a 0.5 ms client link. Stock and WAN observers use 0.5 ms plus their one-way geographic link to the client. This totals 1.000 ms on the equal-stake map and 3.192 ms on the Solana-weighted map for every seed. The benchmark derives these values from the frozen routes. The optional CLI argument `RECEIPT_RETURN_NS` overrides only the observer return leg.
-
-In each WAN `blocks.csv` row, `executed_ns` is the observer’s replay completion for the last source block in that checkpoint. `checkpoint_ready_ns` is when it has both that state and the checkpoint proposal. In the historical C++ trace, `executed_ns` held this latter timestamp. The throughput and finality tables use source seals and client receipts.
-
-The headline uses three frozen seeds, 512 source heights per seed, 25% replay and slot times of 200, 100, 50, 20, 10, 1, 0.5 and 0 ms. Sensitivity runs use 128 heights and replay budgets of 0%, 25% and 50%. Isolated trials use 16 leader placements per seed. Shorter slots also reduce modeled replay CPU. At zero the network still charges bytes and propagation. Tagged submissions sample a fixed background of full blocks. Throughput counts unique source heights receiving a hard receipt during the middle half of production. The seed table also gives identical-clock windows, queue growth and empty common intervals. Growth in the outstanding prefix means that a longer observation window is needed to establish sustained capacity.
-
-Run the full experiment with `bash model/reproduce.sh` from the repository root. The individual sweep commands are below. This rerun used `WORKERS=12`. The [run manifest](run.json) records the executable hash, input revision, compiler, machine, and commands used for these results.
+Use the Rust and Python versions in [run.json](run.json). The script uses offline Cargo with locked dependencies. On a new checkout, populate the dependency cache once with `cargo fetch --locked`. The study includes all route, stake and draw fixtures.
 
 ```bash
-cargo build --release --locked --manifest-path model/Cargo.toml
-python3 -B model/streaming.py smoke
-python3 -B model/streaming.py run --workers 12
-python3 -B model/streaming.py run --workers 12 --heights 512 --replay 25 --loads stream
-python3 -B model/streaming.py run --workers 12 --tick-us 1 --paces 0.5 --replay 25 --seeds 307 --loads stream
-python3 -B model/streaming.py run --workers 12 --tick-us 10 --paces 0.5 --replay 25 --seeds 307 --loads stream
-MODEL_SITE_BPS=10000000000 python3 -B model/streaming.py run --workers 12 --paces 20 0.5 --heights 512 --replay 25 --loads stream
-python3 -B model/stream_report.py pack
-python3 -B model/stream_report.py report
-python3 -B model/site_report.py pack
-python3 -B model/site_report.py
+WORKERS=10 bash model/reproduce.sh
+python3 -B model/plot_results.py
 ```
 
-The full experiment selects `MODEL_HANDOFF=deadline`. To reproduce the earlier timer restart for a single trial or sweep, set `MODEL_HANDOFF=reference` when running the model or `streaming.py run`. The two rules use separate trial caches. [Previous reference-timer results](https://github.com/2077-Research/alpenglow/tree/9370b786a2d85f276148cdae5c69c024b8fa3054/model/results)
+The second command requires Matplotlib. To check the archived evidence without a Rust build, run the following from the repository root.
 
-The direct C++ comparison selects the reference timer automatically. Run `python3 -B model/parity.py /path/to/paired-stream`. To reproduce the archived full comparison, run `python3 -B model/compare_results.py /path/to/cpp/results/paired --rust-results /path/to/previous/rust/results` with the reference-timer results directory linked above. The current sweep has its own independent checks. [Direct reference check](parity.json) · [Historical archive comparison](comparison.json) · [Deadline-sweep verification](verification.txt)
+```bash
+(cd model/results && sha256sum -c checksums.sha256)
+python3 -B model/check_results.py
+```
 
-The direct executable comparison checks the observer’s WAN replay time against an independent reconstruction from the original LAN deliveries. It compares checkpoint readiness against the historical block timestamp and requires all other block fields, client rows and binary paired uploads to agree. The four-node case also checks every consensus, replay and replica trace.
+[reproduce.sh](../reproduce.sh) lists every sweep and control command. [check_upstream.py](../check_upstream.py) compares 21 original one-slot timing matrices. [check_isolation.py](../check_isolation.py) compares 16 heights on each map with and without Collision, and accepts a second baseline binary for a cross-branch check. The [heap control](clock-check.txt) changes only the calendar implementation. The [repeat](repeat.txt) reruns a 512-block case in a fresh directory. [Verification](verification.txt) recomputes the pooled results from the raw observations.
+
+## Data and timing
+
+* Each source block has four 32-of-64 Rotor slices. The headline uses 512 synthetic 128-byte sends per block, 128 per slice, and serialized shreds of 815 bytes. Each LAN sender uploads 65,612 data bytes and a modeled proof. The [wire audit](../AUDIT.md) gives the assumptions for fast and slow outcomes.
+* [Workload controls](workloads.csv) cover 31, 64 and 120 KiB of application data at 20 and 1 ms slots. They use the same draws and workload on both message profiles. The measured profile uses the serializer audit. The nominal profile keeps the upstream 192-byte vote and 448-byte certificate. Both use the same corrected vote schedule and workload-dependent shreds.
+* The baseline uses one geographic committee. Collision adds an equally sized co-located committee. All share the roster, stake, leader and relay draws. Frozen links include measured RTTs and proxies, documented for [504 validators](../inputs/diverse/coverage.json) and [638 validators](../inputs/solana/coverage.json).
+* The Düsseldorf subscriber uses 0.5 ms LAN access. Geographic access also includes the leader or observer’s one-way route. The observer return leg is 1.000 ms on the equal-stake map and 3.192 ms on the Solana-weighted map. Sender serialization applies to the entire response.
+* The [driver](../streaming.py) tags one send at a seeded random instant per 5 ms interval against a fixed full-block background. Tags occupy existing positions. They are joined to simulated slice deadlines after the run. Client fanout charges 1,024 ns per recipient in index order. A tag can enter the next eligible slice on reaching its leader. Idle trials start production when the tag arrives. Latency runs from submission to receipt. A leader promise and a LAN quorum proof give different guarantees.
+* The scheduler processes **matrix events**, preserving per-validator arrival times. Earlier reservations take priority even when another stage later requests an overlapping interval. This makes contention an approximation. The same queue drives both tiers with no file handoff. CPU work for signatures, real application execution, malicious behavior, packet loss and retransmission are outside the experiment.
+* Slots span 200, 100, 50, 20, 10, 1, 0.5 and 0 ms. The comparison uses three seeds, 512 heights each and 25% replay. Controls use 128 heights with replay at 0%, 25% and 50%, or 16 idle placements per seed. Zero slots also remove replay CPU. The [clock control](precision.csv) varies event rounding. The [site control](site.csv) adds one shared 10 Gbit/s upload link to the default independent links.
+
+## Reading the tables
+
+Headline latency pools tags submitted between the first and third quartile seal times in each trial and follows their receipts through drain. Percentiles use nearest rank. Hard throughput counts each source height once, by its receipt in the same production window, divided by elapsed simulated seconds pooled across seeds. A batch may deliver earlier production within that window. Finalizing a backlog can temporarily raise the rate above production.
+
+[summary.csv](summary.csv) also reports a matched clock interval common to all modes where available and the rate between receipt quartiles. [seeds.csv](seeds.csv) gives production and outstanding heights at the start, midpoint and end. A dagger flags growth above the larger of two batches or 5% of production in at least two seeds. An unflagged finite run does not establish sustained capacity. Machine scheduling changes wall-clock runtime only.
+
+## Workload controls
+
+The [raw workload archive](workloads.zip) contains 72 trial groups, including 12 shared with the main archive. There are 412 unique groups across all archives. At short slots, read the production rate, changes in outstanding blocks and receipt-quartile service rate alongside window throughput. The rate during production depends on how long the production window lasts.
+
+To reproduce the workload grid independently, run both commands from the repository root after building. Trial paths include both settings to prevent cache collisions.
+
+```bash
+python3 -B model/streaming.py run --heights 512 --replay 25 --loads stream --paces 20 1 --sends-per-block 248 512 960
+python3 -B model/streaming.py run --heights 512 --replay 25 --loads stream --paces 20 1 --sends-per-block 248 512 960 --nominal-consensus
+```
