@@ -33,3 +33,23 @@ WORKERS=10 bash model/reproduce.sh
 Trials under `model/target/study` are reusable only for the same executable, fixture manifest and client sampling code. [stream_report.py](stream_report.py) rebuilds the tables from the archives. The independent [verification script](check_results.py) recomputes the client quantiles and delivery rates.
 
 [Results](results/README.md) · [Workload comparison](results/workloads.csv) · [Measurement method](results/METHOD.md) · [Raw events](results/trials.zip)
+
+## Refactor verification
+
+On 19 December 2026, baseline `a0af879` and paired simulator `a30f4a9` agreed on all 18,272 validator rows in the two 16-height isolation checks. Using the harness through `77a8126`, the full sweep reproduced the four archives, tables and chart from `886b702` byte for byte. [run.json](results/run.json) retains the original run’s provenance.
+
+```bash
+python3 -B model/check_isolation.py ../alpenglow-baseline/target/release/simulations
+WORKERS=9 nice -n 10 bash model/reproduce.sh
+python3 -B model/plot_results.py
+git diff --exit-code 886b702 -- model/results slot-sweep.png
+```
+
+Simulator resource use was measured separately with GNU time on one logical CPU. Four interleaved runs per build used the 504-validator map, seed 307, 128 blocks, 20 ms slots, 25% replay and 512 sends. The baseline comparison starts at `16131b5` and the paired comparison at `886b702`.
+
+| Simulator | Median peak RSS before → after (KiB) | Median user + system CPU before → after (s) |
+|---|---:|---:|
+| Baseline | 23,678 → 21,634 | 0.39 → 0.39 |
+| Paired | 52,098 → 46,250 | 1.035 → 1.025 |
+
+These short samples support a memory reduction. Concurrent workloads and timer resolution limit conclusions about CPU speed.
