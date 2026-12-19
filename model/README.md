@@ -28,4 +28,8 @@ python3 -B model/check_isolation.py
 WORKERS=10 bash model/reproduce.sh
 ```
 
+[suite.py](suite.py) defines the published cases and archive order. The runner executes each distinct case once, including the 12 cases shared across two archives. Use `python3 -B model/streaming.py run --help` to choose a custom grid. The optional `--site-bps` cap is in bits per second. Zero leaves the individual sender limits in place.
+
+Trials under `model/target/study` are reusable only for the same executable, fixture manifest and client sampling code. [stream_report.py](stream_report.py) rebuilds the tables from the archives. The independent [verification script](check_results.py) recomputes the client quantiles and delivery rates.
+
 [Results](results/README.md) · [Workload comparison](results/workloads.csv) · [Measurement method](results/METHOD.md) · [Raw events](results/trials.zip)
